@@ -132,6 +132,7 @@ textarea[aria-invalid="true"]:focus,
     margin: 0;
 }
 
+.report-filter-row > .dispatcher-dropdown,
 .report-filter-row select,
 .report-filter-row input,
 .report-filter-row button {
@@ -375,6 +376,7 @@ nav[role="navigation"] svg {
     .report-filter-row { grid-template-columns: 1fr; }
 
     .report-filter-row label,
+    .report-filter-row > .dispatcher-dropdown,
     .report-filter-row select,
     .report-filter-row input,
     .report-filter-row button,

@@ -82,6 +82,10 @@
     outline: none;
 }
 
+.status-modal-field .dispatcher-dropdown {
+    margin-bottom: var(--space-3, .75rem);
+}
+
 .required-asterisk {
     color: var(--danger, #D92200);
     font-weight: 700;

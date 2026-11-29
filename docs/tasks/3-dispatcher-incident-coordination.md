@@ -94,8 +94,9 @@ map, and recording status changes through completion.
   read, and mark all notifications as read. Notifications only appear and count
   while their incident is in Reported status; they disappear after the status
   advances.
-- `TASK3-010` Dispatcher select controls use one inline dropdown component with
-  consistent styling, viewport-aware menus, and keyboard navigation.
+- `TASK3-010` Dispatcher select controls, including the Add Update category,
+  use one inline dropdown component with consistent styling, viewport-aware
+  menus, and keyboard navigation.
 - `TASK3-011` The dispatcher account forms use the available content width, and
   the dashboard footer identifies the signed-in dispatcher by username.
 - `TASK3-012` Local map attribution is compact by default and remains expandable.
@@ -104,7 +105,8 @@ map, and recording status changes through completion.
 - `TASK3-014` Dispatcher action buttons share status-filter hover feedback, and
   incident rows use View buttons with refined severity/status badges.
 - `TASK3-015` Incident Category and Status dropdowns share Barangay hover behavior;
-  Filter, Clear, and My Account actions match the incident View button style.
+  the status action menu shares their hover feedback, and Filter, Clear, and My
+  Account actions match the incident View button style.
 
 ## Implementation Checklist
 
@@ -130,8 +132,9 @@ map, and recording status changes through completion.
   lists recent incident category, barangay, severity, and relative time, and
   supports opening incidents, marking notifications read, and reduced-motion-
   aware arrival animation.
-- [x] `TASK3-010` Incident filters use the shared keyboard-accessible
-  dropdown component; the incident barangay filter supports searching options.
+- [x] `TASK3-010` Incident filters and the Add Update category use the shared
+  keyboard-accessible dropdown component; the incident barangay filter
+  supports searching options.
 - [x] `TASK3-011` Dispatcher account forms use the available content width, and
   the dashboard footer displays the signed-in dispatcher's username.
 - [x] `TASK3-012` Map attribution uses a compact expandable control.
@@ -140,7 +143,8 @@ map, and recording status changes through completion.
 - [x] `TASK3-014` Dispatcher buttons share status-filter hover feedback; incident
   rows use View buttons and refined severity/status badges.
 - [x] `TASK3-015` Incident dropdown hover is consistent across Category, Status,
-  and Barangay; Filter, Clear, and My Account buttons use the View style.
+  Barangay, and the status action menu; Filter, Clear, and My Account buttons
+  use the View style.
 - [x] Automated Dispatcher feature tests pass: 5 tests and 24 assertions.
 - [x] Manual browser acceptance completed for login, dashboard, queue filters,
   Clear, incident details, status history, local map layers, popup close

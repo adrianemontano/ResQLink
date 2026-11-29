@@ -16,21 +16,35 @@
         <form class="card volunteer-form-card" method="POST" action="{{ route('volunteer.incidents.store') }}" enctype="multipart/form-data" novalidate>
             @csrf
             <div class="volunteer-section-head">Incident details</div>
-            <div class="volunteer-field-row"><x-volunteer-field label="Category" name="category" type="select" :options="['Flood', 'Earthquake', 'Landslide', 'Fire']" required /><div class="volunteer-field"><label for="barangay">Barangay <span class="required-asterisk" aria-hidden="true">*</span></label><input id="barangay" name="barangay" list="barangay-options" value="{{ old('barangay') }}" placeholder="Search a barangay" autocomplete="off" required data-barangay-field><datalist id="barangay-options"></datalist>@error('barangay')<small>{{ $message }}</small>@enderror</div></div>
+            <div class="volunteer-field-row">
+                <x-volunteer-field label="Category" name="category" type="select" :options="['Flood', 'Earthquake', 'Landslide', 'Fire']" required />
+                <div class="volunteer-field">
+                    <label for="barangay-dropdown-trigger">Barangay <span class="required-asterisk" aria-hidden="true">*</span></label>
+                    <x-dropdown
+                        id="barangay-dropdown"
+                        name="barangay"
+                        :options="[]"
+                        :value="old('barangay', '')"
+                        placeholder="Search a barangay"
+                        searchable
+                        required
+                    />
+                    @error('barangay')<small>{{ $message }}</small>@enderror
+                </div>
+            </div>
             <div class="volunteer-field-row"><div class="volunteer-field"><label for="nearest_landmark">Nearest landmark <span class="required-asterisk" aria-hidden="true">*</span></label><input id="nearest_landmark" name="nearest_landmark" list="landmark-options" value="{{ old('nearest_landmark') }}" placeholder="Enter a landmark or select one after pinning" autocomplete="off" required data-landmark-field><datalist id="landmark-options"></datalist>@error('nearest_landmark')<small>{{ $message }}</small>@enderror</div><x-volunteer-field label="Affected persons" name="affected_population" type="number" min="0" placeholder="Estimated count" required /></div>
             <div class="volunteer-section-head volunteer-section-head-spaced">Location &amp; severity <span>Set on map or enter manually</span></div>
             <div class="volunteer-field-row"><x-volunteer-field label="Latitude" name="latitude" type="number" step="any" min="-90" max="90" required placeholder="e.g. 10.3157" /><x-volunteer-field label="Longitude" name="longitude" type="number" step="any" min="-180" max="180" required placeholder="e.g. 123.8854" /></div>
             <x-volunteer-field label="Impact radius (metres)" name="impact_radius" type="number" step="any" min="0.01" :value="300" required placeholder="Enter radius or use map slider" />
             <p class="volunteer-synced-note">ⓘ Place a pin and adjust the map slider to fill these fields, or enter the location and radius manually.</p>
+            @include('volunteer.incidents.partials.photo-field')
             <x-volunteer-field label="Notes" name="notes" type="textarea" placeholder="Anything dispatchers should know before they respond" required />
             <div class="volunteer-field">
-                <label for="media">Photo or Video Evidence <span style="font-weight: 400; color: var(--text-muted);">(Optional)</span></label>
+                <label for="media">Additional photos or videos <span style="font-weight: 400; color: var(--text-muted);">(Optional)</span></label>
                 <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
                     <input id="media" type="file" name="media[]" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" multiple>
-                    <input id="camera-capture" type="file" name="media[]" accept="image/jpeg,image/png,image/webp" capture="environment" hidden>
-                    <button type="button" class="button" id="take-photo-btn" onclick="document.getElementById('camera-capture').click()">Take a photo</button>
                 </div>
-                <small style="color: var(--text-muted);">Optional. Upload up to 5 photos (JPG, PNG, WEBP) or videos (MP4, MOV, WEBM), max 25 MB each.</small>
+                <small style="color: var(--text-muted);">Upload up to 5 additional photos (JPG, PNG, WEBP) or videos (MP4, MOV, WEBM), max 25 MB each.</small>
                 @error('media')<small>{{ $message }}</small>@enderror
                 @error('media.*')<small>{{ $message }}</small>@enderror
             </div>

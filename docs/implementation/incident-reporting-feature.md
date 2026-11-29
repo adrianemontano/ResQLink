@@ -27,6 +27,28 @@ incident structure through `/volunteer/incidents/create`. The web form posts to
 incident data, severity, timestamp, and `Reported` status.
 The volunteer incident list uses the shared 10/25/50 pagination controls and
 preserves the selected page size when navigating pages.
+The required incident Category and Barangay fields use the shared dropdown
+component with consistent hover styling and inline required-field validation.
+Barangay search options come from the local map dataset, and map selection
+continues to synchronize the form value.
+
+## TASK2 — Optional incident photo capture
+
+**Assigned owner:** Adriane
+
+The volunteer incident form lets a verified volunteer optionally take a photo
+with the device camera or choose a JPEG/PNG image from the gallery. On phones
+and tablets the camera control uses the device's rear-camera capture. On
+supported desktop browsers it opens an in-page webcam dialog; if camera access
+is unavailable or denied, the form falls back to choosing a photo file. A local
+preview can be removed or retaken before submission.
+
+Large images are resized in the browser to reduce upload failures on servers
+with small PHP upload limits. The existing `StoreIncidentRequest` still
+validates the image, and `IncidentSubmissionService` stores it with the
+incident on Laravel's private local disk. The existing multi-file photo/video
+evidence field remains available for additional attachments. Camera access in
+desktop browsers requires HTTPS or a trusted local origin such as `localhost`.
 
 Development testing requires an active volunteer user with a related
 `volunteer_profiles.verification_status` value of `verified`.
@@ -82,6 +104,8 @@ external map APIs are not permitted.
 - `TASK2-001`–`TASK2-005`: `StoreIncidentRequest` and API incident controller.
 - `TASK2-006`–`TASK2-007`: `IncidentSeverityService` and this document.
 - `TASK2-008`: API controller assigns `Reported` and `reported_at`.
+- `TASK2-011`: Volunteer photo capture assets, `StoreIncidentRequest`, and
+  `IncidentSubmissionService`.
 
 ## TASK2 volunteer map behavior
 

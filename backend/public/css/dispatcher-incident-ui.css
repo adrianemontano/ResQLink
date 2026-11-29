@@ -152,7 +152,12 @@
 .dispatcher-ui .dashboard-main .status-actions-row .status-dropdown-menu button.status-dropdown-item:hover,
 .dispatcher-ui .dashboard-main .status-actions-row .status-dropdown-menu button.status-dropdown-item:focus-visible {
     background: var(--surface-alt, #f5f0eb) !important;
-    box-shadow: inset 0 0 0 1px var(--border, #ede2d8) !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
+.dispatcher-ui .dashboard-main .status-actions-row .status-dropdown-menu button.status-dropdown-item:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--rosewood, #5a0006) !important;
 }
 
 .incident-filter-row .dispatcher-dropdown-menu {

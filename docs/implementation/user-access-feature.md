@@ -49,6 +49,8 @@ default disk under `volunteer-documents`; they are not exposed on the public
 disk. The current upload action saves `file_path`, `original_filename`, and
 server-detected `mime_type`. The model also represents review status, reviewer,
 and review time, but review and protected download actions remain to be added.
+Admin role and document-type selectors use the shared dropdown component;
+document types already uploaded for a volunteer remain disabled.
 
 ## Routes and permissions
 

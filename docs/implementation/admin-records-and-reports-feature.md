@@ -98,6 +98,8 @@ the dispatcher views so both workspaces display identical values.
 `date=YYYY-MM-DD`. Invalid values are rejected by validation. The date selects
 the day, the week containing that date, or the month containing that date; it
 defaults to today in `config('app.timezone')`.
+The incident category/status filters and report-period selector use the shared
+dropdown component so their option hover behavior matches the other roles.
 
 Report data is built by `app/Services/AdminIncidentReportService.php`. Windows
 use the configured application timezone (currently `UTC`) and include their

@@ -219,12 +219,18 @@ label > .dispatcher-dropdown {
     display: none;
 }
 
-.dispatcher-dropdown-option:hover,
-.dispatcher-dropdown-option:focus-visible,
-.dispatcher-dropdown-option.is-active {
+.dispatcher-dropdown-option:hover:not(:disabled),
+.dispatcher-dropdown-option:focus-visible:not(:disabled),
+.dispatcher-dropdown-option.is-active:not(:disabled) {
     background: var(--surface-alt, #F5F0EB);
     color: var(--rosewood, #5A0006);
     outline: none;
+}
+
+.dispatcher-dropdown-option:disabled {
+    color: var(--text-muted);
+    cursor: not-allowed;
+    opacity: .65;
 }
 
 .dispatcher-dropdown-option:focus-visible {

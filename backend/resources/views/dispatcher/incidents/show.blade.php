@@ -196,13 +196,15 @@
                             </div>
 
                             <div class="field status-modal-field">
-                                <label for="update-modal-category">Category <span class="required-asterisk" aria-hidden="true">*</span></label>
-                                <select id="update-modal-category" name="category" required class="status-modal-select">
-                                    <option value="" disabled {{ old('category') ? '' : 'selected' }}>Select a category</option>
-                                    @foreach (\App\Models\IncidentHistory::UPDATE_CATEGORIES as $category)
-                                        <option value="{{ $category }}" {{ old('category') === $category ? 'selected' : '' }}>{{ $category }}</option>
-                                    @endforeach
-                                </select>
+                                <label for="update-modal-category-trigger">Category <span class="required-asterisk" aria-hidden="true">*</span></label>
+                                <x-dropdown
+                                    id="update-modal-category"
+                                    name="category"
+                                    :options="array_combine(\App\Models\IncidentHistory::UPDATE_CATEGORIES, \App\Models\IncidentHistory::UPDATE_CATEGORIES)"
+                                    :value="old('category', '')"
+                                    placeholder="Select a category"
+                                    required
+                                />
                                 @error('category')
                                     <div class="status-modal-error" role="alert">{{ $message }}</div>
                                 @enderror
@@ -354,7 +356,7 @@
 
 @push('scripts')
     <script src="{{ asset('js/dispatcher-status-confirmation.js') }}" defer></script>
-    <script src="{{ asset('js/dispatcher-incident-update.js') }}" defer></script>
+    <script src="{{ asset('js/dispatcher-incident-update.js') }}?v=20261128-dropdown" defer></script>
     <script src="{{ asset('js/dispatch-modal.js') }}" defer></script>
     <script src="{{ asset('js/dispatcher-incident-completion.js') }}" defer></script>
     <script src="{{ asset('js/dispatcher-incident-history.js') }}" defer></script>
@@ -365,5 +367,5 @@
 @push('styles')
     @include('dispatcher.incidents.partials.status-styles')
     <link rel="stylesheet" href="{{ asset('css/dispatcher-incident-history.css') }}?v=20261128-3">
-    <link rel="stylesheet" href="{{ asset('css/dispatcher-incident-ui.css') }}?v=20261128-3">
+    <link rel="stylesheet" href="{{ asset('css/dispatcher-incident-ui.css') }}?v=20261130-2">
 @endpush

@@ -10,8 +10,10 @@
     const noteError = document.getElementById('update-note-error');
     const modalError = document.getElementById('update-modal-error');
     const confirmButton = document.getElementById('update-confirm-button');
+    const categoryValue = form?.querySelector('#update-modal-category [data-dropdown-value]');
+    const categoryTrigger = form?.querySelector('#update-modal-category [data-dropdown-trigger]');
 
-    if (!modal || !form || !trigger || !notes || !noteCounter || !noteError || !modalError || !confirmButton) {
+    if (!modal || !form || !trigger || !notes || !noteCounter || !noteError || !modalError || !confirmButton || !categoryValue || !categoryTrigger) {
         return;
     }
 
@@ -29,6 +31,7 @@
         notes.removeAttribute('aria-invalid');
         noteError.textContent = '';
         modalError.textContent = '';
+        categoryTrigger.removeAttribute('aria-invalid');
     };
 
     const showError = (message, isNoteError = false) => {
@@ -50,8 +53,7 @@
         clearErrors();
         modal.hidden = false;
         document.body.classList.add('status-modal-open');
-        const categorySelect = form.querySelector('select[name="category"]');
-        requestAnimationFrame(() => (categorySelect || notes).focus());
+        requestAnimationFrame(() => categoryTrigger.focus());
     };
 
     const closeModal = () => {
@@ -95,14 +97,19 @@
         }
     });
 
+    categoryValue.addEventListener('change', () => {
+        categoryTrigger.removeAttribute('aria-invalid');
+        if (categoryValue.value.trim()) modalError.hidden = true;
+    });
+
     form.addEventListener('submit', async event => {
         event.preventDefault();
         clearErrors();
 
-        const categorySelect = form.querySelector('select[name="category"]');
-        if (!categorySelect?.value.trim()) {
+        if (!categoryValue.value.trim()) {
             showError('Please select a category.');
-            categorySelect?.focus();
+            categoryTrigger.setAttribute('aria-invalid', 'true');
+            categoryTrigger.focus();
             return;
         }
         if (!notes.value.trim()) {
@@ -123,6 +130,7 @@
             if (!response.ok) {
                 const noteMessage = data.errors?.notes?.[0];
                 const categoryMessage = data.errors?.category?.[0];
+                if (categoryMessage) categoryTrigger.setAttribute('aria-invalid', 'true');
                 showError(noteMessage || categoryMessage || data.message || 'The update could not be saved.', Boolean(noteMessage));
                 return;
             }

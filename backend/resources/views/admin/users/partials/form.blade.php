@@ -1,3 +1,15 @@
+@php
+    $roleOptions = $roles->mapWithKeys(fn ($role) => [
+        $role->id => match ($role->name) {
+            'admin' => 'Admin',
+            'dispatcher' => 'Dispatcher',
+            'volunteer' => 'Barangay Responder',
+            default => ucfirst((string) $role->name),
+        },
+    ])->all();
+    $selectedRoleId = old('role_id', $managedUser?->role_id ?? $roles->first()?->id ?? '');
+@endphp
+
 <div class="field">
     <label for="name">Name <span class="required-asterisk" aria-hidden="true">*</span></label>
     <input id="name" name="name" value="{{ old('name', $managedUser?->name) }}" autocomplete="name" required>
@@ -31,22 +43,15 @@
 </div>
 
 <div class="field">
-    <label for="role_id">Role <span class="required-asterisk" aria-hidden="true">*</span></label>
-    <select id="role_id" name="role_id" required>
-        @foreach ($roles as $role)
-            <option value="{{ $role->id }}" @selected((int) old('role_id', $managedUser?->role_id) === $role->id)>
-                @php
-                    $roleLabel = match ($role->name) {
-                        'admin' => 'Admin',
-                        'dispatcher' => 'Dispatcher',
-                        'volunteer' => 'Barangay Responder',
-                        default => ucfirst((string) $role->name),
-                    };
-                @endphp
-                {{ $roleLabel }}
-            </option>
-        @endforeach
-    </select>
+    <label for="role_id-dropdown-trigger">Role <span class="required-asterisk" aria-hidden="true">*</span></label>
+    <x-dropdown
+        id="role_id-dropdown"
+        name="role_id"
+        :options="$roleOptions"
+        :value="$selectedRoleId"
+        placeholder="Select a role"
+        required
+    />
     @error('role_id')
         <div class="error-text">{{ $message }}</div>
     @enderror

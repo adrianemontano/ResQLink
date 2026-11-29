@@ -17,8 +17,34 @@
             @csrf
             @method('PATCH')
             <div class="volunteer-section-head">Incident details</div>
-            <div class="volunteer-field-row"><x-volunteer-field label="Category" name="category" type="select" :options="['Flood', 'Earthquake', 'Landslide', 'Fire']" required disabled :value="$incident->category" /><div class="volunteer-field"><label for="barangay">Barangay</label><input id="barangay" name="barangay" list="barangay-options" value="{{ old('barangay', $incident->barangay) }}" placeholder="Search a barangay" autocomplete="off" required data-barangay-field><datalist id="barangay-options"></datalist>@error('barangay')<small>{{ $message }}</small>@enderror</div></div>
-            <div class="volunteer-field-row"><div class="volunteer-field"><label for="nearest_landmark">Nearest landmark</label><input id="nearest_landmark" name="nearest_landmark" list="landmark-options" value="{{ old('nearest_landmark', $incident->nearest_landmark) }}" placeholder="Enter a landmark or select one after pinning" autocomplete="off" required data-landmark-field data-sync><datalist id="landmark-options"></datalist>@error('nearest_landmark')<small>{{ $message }}</small>@enderror</div><div class="volunteer-field"><label for="affected_population">Affected persons</label><input id="affected_population" name="affected_population" type="number" min="0" placeholder="Estimated count" required value="{{ old('affected_population', $incident->affected_population) }}" data-barangay-field></div></div>
+            <div class="volunteer-field-row">
+                <x-volunteer-field label="Category" name="category" type="select" :options="['Flood', 'Earthquake', 'Landslide', 'Fire']" required disabled :value="$incident->category" />
+                <div class="volunteer-field">
+                    <label for="barangay-dropdown-trigger">Barangay</label>
+                    <x-dropdown
+                        id="barangay-dropdown"
+                        name="barangay"
+                        :options="[]"
+                        :value="old('barangay', $incident->barangay)"
+                        placeholder="Search a barangay"
+                        searchable
+                        required
+                    />
+                    @error('barangay')<small>{{ $message }}</small>@enderror
+                </div>
+            </div>
+            <div class="volunteer-field-row">
+                <div class="volunteer-field">
+                    <label for="nearest_landmark">Nearest landmark</label>
+                    <input id="nearest_landmark" name="nearest_landmark" list="landmark-options" value="{{ old('nearest_landmark', $incident->nearest_landmark) }}" placeholder="Enter a landmark or select one after pinning" autocomplete="off" required data-landmark-field data-sync>
+                    <datalist id="landmark-options"></datalist>
+                    @error('nearest_landmark')<small>{{ $message }}</small>@enderror
+                </div>
+                <div class="volunteer-field">
+                    <label for="affected_population">Affected persons</label>
+                    <input id="affected_population" name="affected_population" type="number" min="0" placeholder="Estimated count" required value="{{ old('affected_population', $incident->affected_population) }}">
+                </div>
+            </div>
             <div class="volunteer-section-head volunteer-section-head-spaced">Location & severity <span>Set on map or enter manually</span></div>
             <div class="volunteer-field-row"><div class="volunteer-field"><label for="latitude">Latitude</label><input id="latitude" name="latitude" type="number" step="any" min="-90" max="90" required readonly value="{{ old('latitude', $incident->latitude) }}" data-location></div><div class="volunteer-field"><label for="longitude">Longitude</label><input id="longitude" name="longitude" type="number" step="any" min="-180" max="180" required readonly value="{{ old('longitude', $incident->longitude) }}" data-location></div></div>
             <x-volunteer-field label="Impact radius (metres)" name="impact_radius" type="number" step="any" min="0.01" :value="max(300, old('impact_radius', $incident->impact_radius))" required placeholder="Enter radius or use map slider" />

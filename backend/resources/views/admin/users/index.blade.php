@@ -11,21 +11,26 @@
     </div>
 
     <form class="card filter-row admin-user-filter-row" method="GET" action="{{ route('admin.users.index') }}">
-        <label>Role
-            <select name="role">
-                <option value="all" @selected($roleFilter === 'all')>All</option>
-                <option value="admin" @selected($roleFilter === 'admin')>Admin</option>
-                <option value="barangay-responder" @selected($roleFilter === 'barangay-responder')>Barangay Responder</option>
-                <option value="dispatcher" @selected($roleFilter === 'dispatcher')>Dispatcher</option>
-            </select>
-        </label>
-        <label>Status
-            <select name="status">
-                <option value="all" @selected($statusFilter === 'all')>All</option>
-                <option value="active" @selected($statusFilter === 'active')>Active</option>
-                <option value="inactive" @selected($statusFilter === 'inactive')>Inactive</option>
-            </select>
-        </label>
+        <div class="admin-user-filter-field">
+            <label for="admin-user-role-dropdown-trigger">Role</label>
+            <x-dropdown
+                id="admin-user-role-dropdown"
+                name="role"
+                :options="['all' => 'All', 'admin' => 'Admin', 'barangay-responder' => 'Barangay Responder', 'dispatcher' => 'Dispatcher']"
+                :value="$roleFilter"
+                placeholder="All roles"
+            />
+        </div>
+        <div class="admin-user-filter-field">
+            <label for="admin-user-status-dropdown-trigger">Status</label>
+            <x-dropdown
+                id="admin-user-status-dropdown"
+                name="status"
+                :options="['all' => 'All', 'active' => 'Active', 'inactive' => 'Inactive']"
+                :value="$statusFilter"
+                placeholder="All statuses"
+            />
+        </div>
         <div class="filter-actions-group">
             <button class="button secondary dispatcher-view-button" type="submit">Filter</button>
             <a class="button secondary dispatcher-view-button" href="{{ route('admin.users.index') }}">Clear</a>

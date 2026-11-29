@@ -7,6 +7,8 @@
         'archived' => 'Archived / Historical',
     ];
     $currentScope = $filters['scope'] ?? 'all';
+    $categoryOptions = collect($categories)->mapWithKeys(fn ($category) => [$category => $category])->all();
+    $statusOptions = collect($statuses)->mapWithKeys(fn ($status) => [$status => $status])->all();
 @endphp
 
 @section('content')
@@ -26,21 +28,23 @@
         <input id="incident-search" name="search" value="{{ $filters['search'] ?? '' }}"
             placeholder="ID, reporter, category, location, persons, radius, date, notes, status, or severity">
 
-        <label for="incident-category" class="sr-only">Category</label>
-        <select id="incident-category" name="category">
-            <option value="">All categories</option>
-            @foreach ($categories as $category)
-                <option value="{{ $category }}" @selected(($filters['category'] ?? '') === $category)>{{ $category }}</option>
-            @endforeach
-        </select>
+        <label for="incident-category-dropdown-trigger" class="sr-only">Category</label>
+        <x-dropdown
+            id="incident-category-dropdown"
+            name="category"
+            :options="$categoryOptions"
+            :value="$filters['category'] ?? ''"
+            placeholder="All categories"
+        />
 
-        <label for="incident-status" class="sr-only">Status</label>
-        <select id="incident-status" name="status">
-            <option value="">All statuses</option>
-            @foreach ($statuses as $status)
-                <option value="{{ $status }}" @selected(($filters['status'] ?? '') === $status)>{{ $status }}</option>
-            @endforeach
-        </select>
+        <label for="incident-status-dropdown-trigger" class="sr-only">Status</label>
+        <x-dropdown
+            id="incident-status-dropdown"
+            name="status"
+            :options="$statusOptions"
+            :value="$filters['status'] ?? ''"
+            placeholder="All statuses"
+        />
 
         <div class="filter-actions-group">
             <button class="button secondary dispatcher-view-button" type="submit">Filter</button>

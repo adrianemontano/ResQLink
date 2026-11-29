@@ -300,7 +300,7 @@
 
 .dispatcher-ui .dashboard-main .button:not(.disabled):hover,
 .dispatcher-ui .dashboard-main .button:not(.secondary):not(.danger):not(.disabled):hover,
-.dispatcher-ui .dashboard-main button:not(:disabled):not(.notification-bell-btn):not(.dispatcher-dropdown-trigger):not(.dispatcher-dropdown-option):not([class*="maplibregl-ctrl"]):hover,
+.dispatcher-ui .dashboard-main button:not(:disabled):not(.notification-bell-btn):not(.dispatcher-dropdown-trigger):not(.dispatcher-dropdown-option):not(.status-dropdown-item):not([class*="maplibregl-ctrl"]):hover,
 .dispatcher-ui .dashboard-main .btn:not(:disabled):not(.disabled):hover {
     background: var(--accent-light) !important;
     border-color: var(--tangelo) !important;
@@ -312,7 +312,7 @@
 
 .dispatcher-ui .dashboard-main .button:active,
 .dispatcher-ui .dashboard-main .button:not(.secondary):not(.danger):not(.disabled):active,
-.dispatcher-ui .dashboard-main button:not(:disabled):not(.notification-bell-btn):not(.dispatcher-dropdown-trigger):not(.dispatcher-dropdown-option):not([class*="maplibregl-ctrl"]):active,
+.dispatcher-ui .dashboard-main button:not(:disabled):not(.notification-bell-btn):not(.dispatcher-dropdown-trigger):not(.dispatcher-dropdown-option):not(.status-dropdown-item):not([class*="maplibregl-ctrl"]):active,
 .dispatcher-ui .dashboard-main .btn:not(:disabled):not(.disabled):active {
     background: var(--accent-light) !important;
     border-color: var(--tangelo) !important;
@@ -322,7 +322,7 @@
 }
 
 .dispatcher-ui .dashboard-main .button:focus-visible,
-.dispatcher-ui .dashboard-main button:not(.dispatcher-dropdown-trigger):not(.dispatcher-dropdown-option):focus-visible,
+.dispatcher-ui .dashboard-main button:not(.dispatcher-dropdown-trigger):not(.dispatcher-dropdown-option):not(.status-dropdown-item):focus-visible,
 .dispatcher-ui .dashboard-main .btn:focus-visible {
     box-shadow: var(--focus-ring);
     outline: none;

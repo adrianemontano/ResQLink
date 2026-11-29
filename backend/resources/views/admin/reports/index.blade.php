@@ -28,12 +28,14 @@
     </div>
 
     <form class="card report-filter-row" method="GET" action="{{ route('admin.reports.index') }}">
-        <label for="report-period">Reporting period</label>
-        <select id="report-period" name="period">
-            <option value="daily" @selected($period === 'daily')>Daily</option>
-            <option value="weekly" @selected($period === 'weekly')>Weekly</option>
-            <option value="monthly" @selected($period === 'monthly')>Monthly</option>
-        </select>
+        <label for="report-period-dropdown-trigger">Reporting period</label>
+        <x-dropdown
+            id="report-period-dropdown"
+            name="period"
+            :options="['daily' => 'Daily', 'weekly' => 'Weekly', 'monthly' => 'Monthly']"
+            :value="$period"
+            placeholder="Select a reporting period"
+        />
         <label for="report-date">Date in selected period</label>
         <input id="report-date" type="date" name="date" value="{{ $date }}">
         <button type="submit">Generate Report</button>

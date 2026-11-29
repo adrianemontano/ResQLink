@@ -37,7 +37,10 @@ dispatch actions, new updates, and history-note edits are blocked. The completio
 confirmation appears immediately after the status update. The activity table
 hides its Team column; team names are shown above the notes when a history
 entry's View dialog is opened. Incident filter menus, the status action menu, and
-the team search use consistent rounded panels, option spacing, and hover states.
+the team search use consistent rounded panels, option spacing, and warm hover
+states.
+The Add Update category menu uses the shared dropdown component and matching
+option hover behavior.
 The history table uses a compact layout, and Update and Cancelled Dispatch
 entries use rounded status badges with a leading dot, matching the Received
 badge style. The Update Status and Add Update controls use compact sizing and

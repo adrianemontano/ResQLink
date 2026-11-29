@@ -37,4 +37,11 @@ class StoreIncidentRequest extends FormRequest
             ],
         ];
     }
+
+    public function messages(): array
+    {
+        return [
+            'photo.uploaded' => 'The photo could not be uploaded, usually because it is too large. Please take it again.',
+        ];
+    }
 }
