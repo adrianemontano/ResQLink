@@ -6,6 +6,7 @@ import {
     maplibregl,
     radiusPolygon,
 } from './map/local-map';
+import './volunteer-incident-photo';
 
 document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('[data-volunteer-map]').forEach(initializeMap));
 
@@ -54,27 +55,69 @@ function addBarangayLayers(map, data, hoverPopup) {
 function bindBarangaySearch(map, wrapper, data) {
     if (!data?.features?.length) return;
     const mapSearch = wrapper.querySelector('[data-barangay-search]');
-    const formField = document.querySelector('[data-barangay-field]');
-    const datalist = document.querySelector('#barangay-options');
-    const features = data.features.map((feature) => ({ feature, name: barangayName(feature) }));
-    features.forEach(({ name }) => {
-        if (!datalist || [...datalist.options].some((option) => option.value === name)) return;
-        const option = document.createElement('option');
-        option.value = name;
-        datalist.append(option);
-    });
+    const dropdown = document.querySelector('#barangay-dropdown');
+    const formField = dropdown?.querySelector('[data-dropdown-value]');
+    const trigger = dropdown?.querySelector('[data-dropdown-trigger]');
+    const features = data.features
+        .map((feature) => ({ feature, name: barangayName(feature) }))
+        .filter(({ name }) => name);
+    if (dropdown) populateBarangayDropdown(dropdown, features, formField?.value || '');
+
     const select = (value) => {
         const match = features.find(({ name }) => name.toLowerCase() === value.trim().toLowerCase());
         if (!match) return;
         const bounds = featureBounds(match.feature);
         if (bounds) map.fitBounds(bounds, { padding: 35, maxZoom: 15, animate: true });
         highlightBarangay(map, match.feature);
-        if (formField) formField.value = match.name;
+        if (formField) setBarangayDropdownValue(formField, match.name);
         if (mapSearch) mapSearch.value = match.name;
     };
     mapSearch?.addEventListener('change', () => select(mapSearch.value));
     mapSearch?.addEventListener('keydown', (event) => { if (event.key === 'Enter') select(mapSearch.value); });
     formField?.addEventListener('change', () => select(formField.value));
+    trigger?.addEventListener('change', () => select(trigger.value));
+}
+
+function populateBarangayDropdown(dropdown, features, selectedValue) {
+    const menu = dropdown.querySelector('.dispatcher-dropdown-menu');
+    const emptyState = dropdown.querySelector('[data-dropdown-empty]');
+    if (!menu || !emptyState) return;
+
+    const addedNames = new Set();
+    features.forEach(({ name }) => {
+        if (addedNames.has(name)) return;
+        addedNames.add(name);
+
+        const option = document.createElement('button');
+        option.type = 'button';
+        option.className = 'dispatcher-dropdown-option';
+        option.setAttribute('role', 'option');
+        option.setAttribute('aria-selected', String(name === selectedValue));
+        option.setAttribute('data-dropdown-option', '');
+        option.dataset.value = name;
+        option.dataset.label = name;
+        option.tabIndex = -1;
+        option.textContent = name;
+        menu.insertBefore(option, emptyState);
+    });
+}
+
+function setBarangayDropdownValue(field, value) {
+    const dropdown = field.closest('[data-dispatcher-dropdown]');
+    const trigger = dropdown?.querySelector('[data-dropdown-trigger]');
+    if (!trigger) return;
+
+    const changed = field.value !== value || trigger.value !== value;
+    field.value = value;
+    trigger.value = value;
+    dropdown.querySelectorAll('[data-dropdown-option]').forEach((option) => {
+        option.setAttribute('aria-selected', String(option.dataset.value === value));
+    });
+
+    if (changed) {
+        field.dispatchEvent(new Event('input', { bubbles: true }));
+        field.dispatchEvent(new Event('change', { bubbles: true }));
+    }
 }
 
 function barangayName(feature) {
@@ -151,7 +194,7 @@ function bindFormControls(map, wrapper) {
     const slider = wrapper.querySelector('[data-radius-slider]');
     const radiusValue = wrapper.querySelector('[data-radius-value]');
     const noPin = wrapper.querySelector('[data-no-pin]');
-    const barangayField = document.querySelector('[data-barangay-field]');
+    const barangayField = document.querySelector('#barangay-dropdown [data-dropdown-value]');
     const landmarkField = document.querySelector('[data-landmark-field]');
     let marker;
     let circleSource;
@@ -182,7 +225,7 @@ function bindFormControls(map, wrapper) {
         latitude.value = Number(position.lat).toFixed(7);
         longitude.value = Number(position.lng).toFixed(7);
         const barangay = findBarangayAtPosition(map, position);
-        if (barangay && barangayField) barangayField.value = barangayName(barangay);
+        if (barangay && barangayField) setBarangayDropdownValue(barangayField, barangayName(barangay));
         updateLandmarkChoices(map, position, barangay, landmarkField);
     };
     map.on('click', placePin);

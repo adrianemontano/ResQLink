@@ -22,6 +22,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const menu = dropdown.querySelector('.dispatcher-dropdown-menu');
         const options = visibleOptions(dropdown);
         if (trigger.disabled || options.length === 0) return;
+        const selectableOptions = enabledOptions(dropdown);
 
         dropdown.classList.add('is-open');
         menu.hidden = false;
@@ -29,10 +30,10 @@ document.addEventListener('DOMContentLoaded', () => {
         positionMenu(dropdown, menu);
         options.forEach((option) => { option.tabIndex = -1; });
 
-        const activeOption = focusSelected
-            ? options.find((option) => option.getAttribute('aria-selected') === 'true') || options[0]
-            : options[0];
-        if (moveFocus) {
+        const activeOption = selectableOptions.find((option) =>
+            focusSelected && option.getAttribute('aria-selected') === 'true'
+        ) || selectableOptions[0];
+        if (moveFocus && activeOption) {
             setActiveOption(dropdown, activeOption);
         }
     }
@@ -56,8 +57,12 @@ document.addEventListener('DOMContentLoaded', () => {
             .filter((option) => !option.hidden);
     }
 
+    function enabledOptions(dropdown) {
+        return visibleOptions(dropdown).filter((option) => !option.disabled);
+    }
+
     function setActiveOption(dropdown, option) {
-        if (!option) return;
+        if (!option || option.disabled) return;
         dropdown.querySelectorAll('[data-dropdown-option]').forEach((item) => {
             item.classList.remove('is-active');
             item.tabIndex = -1;
@@ -69,6 +74,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function selectOption(dropdown, option) {
+        if (option.disabled) return;
         const trigger = dropdown.querySelector('[data-dropdown-trigger]');
         const valueInput = dropdown.querySelector('[data-dropdown-value]');
         const value = option.dataset.value;
@@ -95,7 +101,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!option.hidden) matches++;
         });
         dropdown.querySelector('[data-dropdown-empty]').hidden = matches > 0;
-        return visibleOptions(dropdown);
+        return enabledOptions(dropdown);
     }
 
     dropdowns.forEach((dropdown) => {
@@ -105,24 +111,30 @@ document.addEventListener('DOMContentLoaded', () => {
         const menu = dropdown.querySelector('.dispatcher-dropdown-menu');
         const options = dropdown.querySelectorAll('[data-dropdown-option]');
 
-        options.forEach((option) => {
-            option.tabIndex = -1;
-            option.addEventListener('click', () => selectOption(dropdown, option));
-            option.addEventListener('keydown', (event) => {
-                const visible = visibleOptions(dropdown);
-                const index = visible.indexOf(option);
-                if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-                    event.preventDefault();
-                    const direction = event.key === 'ArrowDown' ? 1 : -1;
-                    setActiveOption(dropdown, visible[(index + direction + visible.length) % visible.length]);
-                } else if (event.key === 'Home' || event.key === 'End') {
-                    event.preventDefault();
-                    setActiveOption(dropdown, event.key === 'Home' ? visible[0] : visible.at(-1));
-                } else if (event.key === 'Escape') {
-                    event.preventDefault();
-                    closeDropdown(dropdown, true);
-                }
-            });
+        options.forEach((option) => { option.tabIndex = -1; });
+
+        dropdown.addEventListener('click', (event) => {
+            const option = event.target.closest('[data-dropdown-option]');
+            if (option && dropdown.contains(option)) selectOption(dropdown, option);
+        });
+
+        dropdown.addEventListener('keydown', (event) => {
+            const option = event.target.closest('[data-dropdown-option]');
+            if (!option || !dropdown.contains(option)) return;
+
+            const visible = enabledOptions(dropdown);
+            const index = visible.indexOf(option);
+            if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                event.preventDefault();
+                const direction = event.key === 'ArrowDown' ? 1 : -1;
+                setActiveOption(dropdown, visible[(index + direction + visible.length) % visible.length]);
+            } else if (event.key === 'Home' || event.key === 'End') {
+                event.preventDefault();
+                setActiveOption(dropdown, event.key === 'Home' ? visible[0] : visible[visible.length - 1]);
+            } else if (event.key === 'Escape') {
+                event.preventDefault();
+                closeDropdown(dropdown, true);
+            }
         });
 
         trigger.addEventListener('click', () => {
@@ -147,7 +159,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             } else if (searchable && ['ArrowDown', 'ArrowUp'].includes(event.key)) {
                 event.preventDefault();
-                const visible = visibleOptions(dropdown);
+                const visible = enabledOptions(dropdown);
                 if (menu.hidden) {
                     openDropdown(dropdown, event.key === 'ArrowUp');
                 } else {

@@ -20,6 +20,10 @@ class DashboardController extends Controller
                 ->subMonths($monthsAgo));
         $firstMonth = $months->first();
         $lastMonth = $months->last()->endOfMonth();
+        $driver = \Illuminate\Support\Facades\DB::connection()->getDriverName();
+        $monthExpr = $driver === 'sqlite'
+            ? "strftime('%Y-%m', COALESCE(reported_at, created_at))"
+            : "DATE_FORMAT(COALESCE(reported_at, created_at), '%Y-%m')";
         $monthlyCounts = Incident::query()
             ->where(function ($query) use ($firstMonth, $lastMonth): void {
                 $query->whereBetween('reported_at', [$firstMonth, $lastMonth])
@@ -28,9 +32,9 @@ class DashboardController extends Controller
                             ->whereBetween('created_at', [$firstMonth, $lastMonth]);
                     });
             })
-            ->get(['reported_at', 'created_at'])
-            ->countBy(fn (Incident $incident): string => ($incident->reported_at ?? $incident->created_at)
-                ->format('Y-m'));
+            ->selectRaw("{$monthExpr} as month, COUNT(*) as total")
+            ->groupBy('month')
+            ->pluck('total', 'month');
         $incidentTrend = $months->map(fn (CarbonImmutable $month): array => [
             'label' => $month->format('M'),
             'total' => $monthlyCounts->get($month->format('Y-m'), 0),
@@ -38,7 +42,7 @@ class DashboardController extends Controller
 
         $statusBreakdown = Incident::query()
             ->leftJoin('incident_statuses', 'incident_statuses.id', '=', 'incidents.status_id')
-            ->selectRaw("COALESCE(NULLIF(incident_statuses.name, ''), ?) as label, COUNT(*) as total", ['Unassigned'])
+            ->selectRaw("COALESCE(NULLIF(incident_statuses.name, ''), NULLIF(incidents.status, ''), ?) as label, COUNT(*) as total", ['Unassigned'])
             ->groupBy('label')
             ->orderByDesc('total')
             ->orderBy('label')
@@ -51,7 +55,7 @@ class DashboardController extends Controller
 
         $categoryBreakdown = Incident::query()
             ->leftJoin('incident_categories', 'incident_categories.id', '=', 'incidents.category_id')
-            ->selectRaw("COALESCE(NULLIF(incident_categories.name, ''), ?) as label, COUNT(*) as total", ['Other'])
+            ->selectRaw("COALESCE(NULLIF(incident_categories.name, ''), NULLIF(incidents.category, ''), ?) as label, COUNT(*) as total", ['Other'])
             ->groupBy('label')
             ->orderByDesc('total')
             ->orderBy('label')
@@ -64,7 +68,7 @@ class DashboardController extends Controller
 
         $severityBreakdown = Incident::query()
             ->leftJoin('severity_levels', 'severity_levels.id', '=', 'incidents.severity_id')
-            ->selectRaw("COALESCE(NULLIF(severity_levels.name, ''), ?) as label, COUNT(*) as total", ['Unspecified'])
+            ->selectRaw("COALESCE(NULLIF(severity_levels.name, ''), NULLIF(incidents.severity, ''), ?) as label, COUNT(*) as total", ['Unspecified'])
             ->groupBy('label')
             ->orderByDesc('total')
             ->orderBy('label')
@@ -81,13 +85,21 @@ class DashboardController extends Controller
             ->leftJoin('severity_levels', 'severity_levels.id', '=', 'incidents.severity_id')
             ->leftJoin('incident_statuses', 'incident_statuses.id', '=', 'incidents.status_id')
             ->select('incidents.*')
-            ->selectRaw("NULLIF(incident_categories.name, '') as category")
-            ->selectRaw("NULLIF(barangays.name, '') as barangay")
-            ->selectRaw("NULLIF(severity_levels.name, '') as severity")
-            ->selectRaw("NULLIF(incident_statuses.name, '') as status")
+            ->selectRaw("COALESCE(NULLIF(incident_categories.name, ''), NULLIF(incidents.category, '')) as category")
+            ->selectRaw("COALESCE(NULLIF(barangays.name, ''), NULLIF(incidents.barangay, '')) as barangay")
+            ->selectRaw("COALESCE(NULLIF(severity_levels.name, ''), NULLIF(incidents.severity, '')) as severity")
+            ->selectRaw("COALESCE(NULLIF(incident_statuses.name, ''), NULLIF(incidents.status, '')) as status")
             ->orderByRaw('COALESCE(incidents.reported_at, incidents.created_at) DESC')
             ->limit(5)
             ->get();
+
+        // Single query for all incident counts instead of 3 separate COUNT queries
+        $incidentCounts = Incident::query()
+            ->selectRaw("COUNT(*) as total, SUM(status = ?) as completed", [Incident::STATUS_COMPLETED])
+            ->first();
+        $totalIncidents = (int) $incidentCounts->total;
+        $completedIncidents = (int) $incidentCounts->completed;
+        $openIncidents = $totalIncidents - $completedIncidents;
 
         return view('admin.dashboard', [
             'totalVolunteers' => (clone $volunteerQuery)->count(),
@@ -97,22 +109,9 @@ class DashboardController extends Controller
                     ->orWhereHas('volunteerProfile', fn ($profileQuery) => $profileQuery->where('verification_status', '!=', 'verified'));
             })->count(),
             'totalDispatchers' => User::query()->whereRelation('role', 'name', 'dispatcher')->count(),
-            'totalIncidents' => Incident::query()->count(),
-            'openIncidents' => Incident::query()
-                ->leftJoin('incident_statuses', 'incident_statuses.id', '=', 'incidents.status_id')
-                ->whereRaw(
-                    "COALESCE(NULLIF(incident_statuses.name, ''), '') = ''
-                    OR COALESCE(NULLIF(incident_statuses.name, ''), '') != ?",
-                    [Incident::STATUS_COMPLETED]
-                )
-                ->count(),
-            'completedIncidents' => Incident::query()
-                ->leftJoin('incident_statuses', 'incident_statuses.id', '=', 'incidents.status_id')
-                ->whereRaw(
-                    "NULLIF(incident_statuses.name, '') = ?",
-                    [Incident::STATUS_COMPLETED]
-                )
-                ->count(),
+            'totalIncidents' => $totalIncidents,
+            'openIncidents' => $openIncidents,
+            'completedIncidents' => $completedIncidents,
             'statusBreakdown' => $statusBreakdown,
             'categoryBreakdown' => $categoryBreakdown,
             'severityBreakdown' => $severityBreakdown,

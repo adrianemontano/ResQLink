@@ -48,6 +48,11 @@ the current repository.
 | Dispatcher Incident Management page | Newly submitted incident appears in the incident table used by Task 3 |
 | Dispatcher Incident Details panel | Submitted fields, map location, impact radius, severity, and status are available to the details view |
 
+The volunteer web form's required Category and Barangay fields use the shared
+dropdown component, with consistent hover styling and inline required-field
+validation. Barangay search options come from the local map dataset, and map
+selection continues to synchronize the form value.
+
 The `resqgroup.html` reference places the resulting incident data in the
 Dispatcher `Incidents` tab, `Incident Map` tab, and right-side `Incident Details`
 panel. Do not add the prototype's mobile view to this plan.
@@ -85,6 +90,8 @@ web workflow to submit incident data.
   dispatcher judgment or official emergency assessment.
 - `TASK2-008` A newly accepted incident receives the `Reported` workflow status.
 - `TASK2-009` The volunteer dashboard presents analytics and recent reports scoped to the signed-in volunteer.
+- `TASK2-011` A verified volunteer can optionally capture or select an incident
+  photo; the browser previews and resizes large images before upload.
 
 ## Expected implementation outputs
 
@@ -115,6 +122,8 @@ The feature is complete when:
   details view.
 - The volunteer dashboard shows only that volunteer's report totals, status
   totals, recent reports, category breakdown, and six-month reporting trend.
+- A volunteer can submit an optional JPEG/PNG photo with an incident; the photo
+  is validated and stored privately with that incident.
 - Unauthorized users cannot submit incidents.
 - The requirement-to-code mapping and severity rules are documented.
 
@@ -152,3 +161,8 @@ requirements are added.
 - **`TASK2-008`** An accepted incident receives an identifier, timestamp, and initial `Reported` status.
   - Frontend: Display the identifier, timestamp, and status.
   - Backend: Generate the identifier, persist the timestamp, and assign `Reported`.
+- **`TASK2-011`** A volunteer can optionally attach an incident photo.
+  - Frontend: Offer camera/gallery selection, a removable preview, and
+    client-side resizing for large images.
+  - Backend: Validate the uploaded image and store it with the incident on the
+    private local disk.

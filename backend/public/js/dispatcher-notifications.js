@@ -99,9 +99,11 @@ document.addEventListener('DOMContentLoaded', () => {
                         <div class="notification-item-meta">
                             <span>Barangay: ${escapeHtml(data.barangay || 'Not provided')}</span>
                         </div>
-                        <div class="notification-item-time">${escapeHtml(notification.created_at || '')}</div>
                     </a>
-                    ${readButton}
+                    <div class="notification-item-footer">
+                        <span class="notification-item-time">${escapeHtml(notification.created_at || '')}</span>
+                        ${readButton}
+                    </div>
                 </article>`;
         }).join('');
     }
@@ -139,6 +141,8 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape' && !dropdown.hidden) closeDropdown(true);
     });
+
+    window.addEventListener('resqlink:incident-status-updated', loadNotifications);
 
     list.addEventListener('click', async (event) => {
         const readButton = event.target.closest('[data-notification-read]');
@@ -253,7 +257,7 @@ document.addEventListener('DOMContentLoaded', () => {
             toast.style.opacity = '0';
             toast.style.transform = 'translateX(360px)';
             window.setTimeout(() => toast.remove(), 300);
-        }, 8000);
+        }, 5000);
     }
 
     async function pollNotifications() {
@@ -262,11 +266,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const data = await requestJson(url);
             lastTimestamp = data.timestamp;
             updateUnreadCount(data.unread_count);
+            if (!dropdown.hidden) await loadNotifications();
 
             if (Array.isArray(data.new_alerts) && data.new_alerts.length > 0) {
                 data.new_alerts.forEach(showToast);
                 animateBell();
-                if (!dropdown.hidden) await loadNotifications();
             }
         } catch (error) {
             console.error('Failed to check for new dispatcher notifications.', error);

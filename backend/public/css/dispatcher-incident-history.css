@@ -1,0 +1,101 @@
+.history-table-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.history-table-wrapper table {
+    table-layout: fixed;
+    width: 100%;
+    min-width: 600px;
+}
+
+.history-table-wrapper table thead th {
+    font-size: 10px;
+    padding: 10px 8px;
+    text-align: left;
+    vertical-align: middle;
+}
+
+.history-table-wrapper table thead th:nth-child(1) {
+    width: 25%;
+}
+
+.history-table-wrapper table thead th:nth-child(2) {
+    width: 22%;
+}
+
+.history-table-wrapper table thead th:nth-child(3) {
+    width: 29%;
+    text-align: left;
+}
+
+.history-table-wrapper table tbody td {
+    font-size: 12px;
+    padding: 10px 8px;
+    vertical-align: middle;
+}
+
+.history-table-wrapper table tbody td:nth-child(1) .badge {
+    box-sizing: border-box;
+    max-width: 100%;
+    white-space: nowrap;
+}
+
+.history-table-wrapper table tbody td:nth-child(3) {
+    white-space: nowrap;
+}
+
+.history-table-wrapper table tbody td:nth-child(4) {
+    text-align: right;
+}
+
+.history-notes-view-btn {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--rosewood);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 14px;
+    text-decoration: none;
+}
+
+.history-notes-view-btn:hover {
+    background: var(--surface-alt);
+    border-color: var(--rosewood);
+}
+
+.history-notes-view-btn:focus-visible {
+    outline: 2px solid var(--rosewood);
+    outline-offset: 2px;
+}
+
+.history-notes-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+    flex-wrap: wrap;
+}
+
+.history-notes-meta span {
+    font-size: 14px;
+    color: var(--text-label);
+}
+
+.history-notes-meta .badge {
+    white-space: nowrap;
+}
+
+.history-notes-content {
+    background: var(--surface-alt);
+    border-radius: var(--radius-sm);
+    line-height: 1.6;
+    padding: var(--space-4);
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    overflow-wrap: anywhere;
+    max-height: 300px;
+    overflow-y: auto;
+}

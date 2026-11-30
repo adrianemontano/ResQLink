@@ -45,6 +45,8 @@ The HTML reference presents `Incident Records` and `Reports` as Admin sidebar
 tabs. The Laravel implementation may split them into resource pages, provided
 the same navigation labels, filters, tables, and report summaries remain easy
 to find.
+Admin incident category/status filters and the report-period selector use the
+shared dropdown styling and matching option hover behavior.
 
 ## System requirements covered
 

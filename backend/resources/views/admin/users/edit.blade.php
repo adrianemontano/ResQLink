@@ -11,7 +11,7 @@
 
     <div class="split">
         <section class="card">
-            <form method="POST" action="{{ route('admin.users.update', $managedUser) }}">
+            <form method="POST" action="{{ route('admin.users.update', $managedUser) }}" novalidate>
                 @csrf
                 @method('PUT')
                 @include('admin.users.partials.form')
@@ -26,21 +26,21 @@
             <h2>Reset Password</h2>
             <p>Set a new temporary password for this account.</p>
 
-            <form method="POST" action="{{ route('admin.users.password', $managedUser) }}">
+            <form method="POST" action="{{ route('admin.users.password', $managedUser) }}" novalidate>
                 @csrf
                 @method('PATCH')
 
                 <div class="field">
-                    <label for="password">Temporary Password (user must change on next sign in)</label>
-                    <input id="password" name="password" type="password" autocomplete="new-password">
+                    <label for="password">Temporary Password (user must change on next sign in) <span class="required-asterisk" aria-hidden="true">*</span></label>
+                    <input id="password" name="password" type="password" autocomplete="new-password" required>
                     @error('password')
                         <div class="error-text">{{ $message }}</div>
                     @enderror
                 </div>
 
                 <div class="field">
-                    <label for="password_confirmation">Confirm New Password</label>
-                    <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password">
+                    <label for="password_confirmation">Confirm New Password <span class="required-asterisk" aria-hidden="true">*</span></label>
+                    <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" required>
                 </div>
 
                 <div class="actions">
