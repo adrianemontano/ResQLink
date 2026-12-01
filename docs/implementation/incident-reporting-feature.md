@@ -47,8 +47,15 @@ Large images are resized in the browser to reduce upload failures on servers
 with small PHP upload limits. The existing `StoreIncidentRequest` still
 validates the image, and `IncidentSubmissionService` stores it with the
 incident on Laravel's private local disk. The existing multi-file photo/video
-evidence field remains available for additional attachments. Camera access in
-desktop browsers requires HTTPS or a trusted local origin such as `localhost`.
+evidence field remains available for additional attachments, up to five files
+at 25 MB each. PHP must allow `upload_max_filesize=25M` and
+`post_max_size=150M`; otherwise a large POST is rejected before Laravel
+validation runs. Before submission, the form checks attachment count and size,
+shows which files exceed the limit, and disables Submit until the volunteer
+chooses replacement files or clears the selection. Laravel keeps the matching
+server-side validation. Local setup instructions identify where to set these
+PHP limits. Camera access in desktop browsers requires HTTPS or a trusted local
+origin such as `localhost`.
 
 Development testing requires an active volunteer user with a related
 `volunteer_profiles.verification_status` value of `verified`.

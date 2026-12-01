@@ -39,15 +39,10 @@
             <p class="volunteer-synced-note">ⓘ Place a pin and adjust the map slider to fill these fields, or enter the location and radius manually.</p>
             @include('volunteer.incidents.partials.photo-field')
             <x-volunteer-field label="Notes" name="notes" type="textarea" placeholder="Anything dispatchers should know before they respond" required />
-            <div class="volunteer-field">
-                <label for="media">Additional photos or videos <span style="font-weight: 400; color: var(--text-muted);">(Optional)</span></label>
-                <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-                    <input id="media" type="file" name="media[]" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" multiple>
-                </div>
-                <small style="color: var(--text-muted);">Upload up to 5 additional photos (JPG, PNG, WEBP) or videos (MP4, MOV, WEBM), max 25 MB each.</small>
-                @error('media')<small>{{ $message }}</small>@enderror
-                @error('media.*')<small>{{ $message }}</small>@enderror
-            </div>
+            @include('volunteer.incidents.partials.media-field', [
+                'label' => 'Additional photos or videos',
+                'hint' => 'Upload up to 5 photos or videos, max 25 MB each.',
+            ])
             <div class="volunteer-form-footer"><button class="button" type="submit" data-submit-incident>Submit Incident Report</button></div>
         </form>
         <section class="card volunteer-map-card"><div class="volunteer-map-head"><h2>Mark the incident</h2><span>Tap to place a pin, drag the slider to set radius</span></div><div class="volunteer-map-wrap" data-volunteer-map><div class="volunteer-map-search"><input type="search" placeholder="Search a barangay" data-barangay-search aria-label="Search a local barangay"></div><div class="volunteer-map" data-map-canvas aria-label="Offline Cebu City barangay map"></div><div class="volunteer-no-pin" data-no-pin>⌖<span>Tap anywhere on the map to place the incident location</span></div><div class="volunteer-map-controls"><div><strong>Impact radius</strong><span><b data-radius-value>300</b> m</span></div><input type="range" min="100" max="3000" step="50" value="300" data-radius-slider><small>Local map data • no external tiles required</small></div></div></section>

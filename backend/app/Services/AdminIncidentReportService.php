@@ -8,6 +8,7 @@ use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Schema;
 
 class AdminIncidentReportService
 {
@@ -22,6 +23,9 @@ class AdminIncidentReportService
         [$from, $until] = $this->periodBounds($period, $selectedDate->setTimezone($timezone));
         $scope = $this->incidentScope($from, $until);
         $total = (clone $scope)->count();
+        $teamDispatchesAvailable = Schema::hasTable('response_teams')
+            && Schema::hasTable('incident_histories')
+            && Schema::hasColumn('incident_histories', 'response_team_id');
 
         return [
             'period' => $period,
@@ -34,7 +38,8 @@ class AdminIncidentReportService
             'byBarangay' => $this->distribution(clone $scope, 'barangay'),
             'byStatus' => $this->distribution(clone $scope, 'status'),
             'bySeverity' => $this->distribution(clone $scope, 'severity'),
-            'byTeam' => $this->teamDispatches($from, $until),
+            'byTeam' => $teamDispatchesAvailable ? $this->teamDispatches($from, $until) : collect(),
+            'teamDispatchesAvailable' => $teamDispatchesAvailable,
             'responseMetrics' => $this->responseMetrics(clone $scope),
             'byFrequency' => $this->frequency(clone $scope, $from, $until),
             'hasIncidents' => $total > 0,

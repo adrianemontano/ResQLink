@@ -107,10 +107,18 @@ displays the timezone and window boundaries. Queries use `reported_at`, falling
 back to `created_at` for legacy incidents where `reported_at` is null.
 
 Reports calculate total incidents and distributions by category, barangay, and
-status from persisted incidents in the selected window. Frequency is the count
-per calendar date; each date in the window is returned, including dates with a
-zero count. An empty window returns zero total, empty distributions, zero
-frequency for each date, and an explicit empty-state message.
+status and severity from persisted incidents in the selected window. The page
+also shows average time to receive, dispatch, and complete, plus dispatch counts
+by response team from incident history. Frequency is the count per calendar
+date; each date in the window is returned, including dates with a zero count.
+An empty window returns zero total, empty distributions, zero frequency for
+each date, and an explicit empty-state message.
+
+The response-team summary requires the `response_teams` table and the
+`incident_histories.response_team_id` column. If either is missing, the report
+page still renders and explains that pending database migrations are needed;
+other report summaries remain available. Once the response-team migrations are
+applied, the chart reports dispatch counts or its normal no-dispatches state.
 
 ## Task 4 implementation-step mapping
 
@@ -123,8 +131,10 @@ frequency for each date, and an explicit empty-state message.
    available, with actor/status history where present.
 5. Defined daily, Monday-based weekly, and monthly input behavior in the
    configured application timezone with exclusive end boundaries.
-6. Calculated totals, category/barangay/status distributions, and daily
-   frequency from persisted data.
+6. Calculated totals, category/barangay/status/severity distributions, response
+   intervals, response-team dispatch counts, and daily frequency from persisted
+   data.
 7. Added zero-filled date frequency and an explicit empty-period message.
-8. Kept Task 2/3 data contracts unchanged and documented routes, reports, and
+8. Kept the report available when optional response-team schema is missing.
+9. Kept Task 2/3 data contracts unchanged and documented routes, reports, and
    permissions here.

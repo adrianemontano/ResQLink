@@ -113,18 +113,22 @@
 
     <section class="chart-card" aria-label="Dispatches by response team">
         <h2 class="chart-title">Dispatches by response team</h2>
-        @forelse ($byTeam as $index => $row)
-            @php $teamTotal = max(1, $byTeam->sum('total')); $percent = round($row->total / $teamTotal * 100); @endphp
-            <div class="bar-row">
-                <div class="bar-label">{{ $row->label }}</div>
-                <div class="bar-track">
-                    <div class="bar-fill" style="width: {{ $percent }}%; background: {{ $categoryPalette[$index % count($categoryPalette)] }};"></div>
-                    <strong class="bar-value">{{ $row->total }} ({{ $percent }}%)</strong>
+        @if ($teamDispatchesAvailable)
+            @forelse ($byTeam as $index => $row)
+                @php $teamTotal = max(1, $byTeam->sum('total')); $percent = round($row->total / $teamTotal * 100); @endphp
+                <div class="bar-row">
+                    <div class="bar-label">{{ $row->label }}</div>
+                    <div class="bar-track">
+                        <div class="bar-fill" style="width: {{ $percent }}%; background: {{ $categoryPalette[$index % count($categoryPalette)] }};"></div>
+                        <strong class="bar-value">{{ $row->total }} ({{ $percent }}%)</strong>
+                    </div>
                 </div>
-            </div>
-        @empty
-            <p>No team dispatches recorded for this period.</p>
-        @endforelse
+            @empty
+                <p>No team dispatches recorded for this period.</p>
+            @endforelse
+        @else
+            <p>Response team data is unavailable. Apply pending database migrations to enable this summary.</p>
+        @endif
     </section>
 
     <section class="chart-card" aria-label="Incidents by severity">

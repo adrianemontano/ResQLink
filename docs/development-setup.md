@@ -43,6 +43,14 @@ The volunteer incident form and dispatcher incident map share MapLibre and a
 local TileServer GL process. Their packages are declared in
 `backend/package.json`.
 
+The incident form accepts up to five additional media files, each up to 25 MB.
+Before starting Laravel, configure the loaded `php.ini` with
+`upload_max_filesize=25M` and `post_max_size=150M`. Run `php --ini` from
+`backend/` to find the loaded file. The request limit must cover all selected
+attachments and multipart form data; otherwise PHP rejects the request before
+Laravel can validate it. Restart the Laravel server after changing these
+settings.
+
 ## Map view quick start
 
 Run the dependency installation once from the repository root:

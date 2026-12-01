@@ -6,9 +6,13 @@ import {
     maplibregl,
     radiusPolygon,
 } from './map/local-map';
+import { bindIncidentAttachmentValidation } from './volunteer-incident-attachments';
 import './volunteer-incident-photo';
 
-document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('[data-volunteer-map]').forEach(initializeMap));
+document.addEventListener('DOMContentLoaded', () => {
+    bindIncidentAttachmentValidation();
+    document.querySelectorAll('[data-volunteer-map]').forEach(initializeMap);
+});
 
 async function initializeMap(wrapper) {
     const map = createLocalMap(wrapper.querySelector('[data-map-canvas]'));
