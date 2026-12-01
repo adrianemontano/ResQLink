@@ -1,19 +1,7 @@
 # ResQLink Mobile Application Implementation Guide
 
-<<<<<<< HEAD
-**Status:** Plan only; do not generate Expo source as part of the migration
+**Status:** Stage 1 and backend Sanctum implemented; Stage 2 is next
 **Platform:** Expo + React Native + TypeScript, Android first
-=======
-> **Implementation update:** This guide is the original feature roadmap. The
-> current app already includes login, hashed bearer-token API access, required
-> temporary-password changes, incident submission, and optional compressed
-> photo upload. Follow `mobile-application-scope.md` and the November 2026
-> dispatcher enhancements for current routes. Sanctum-specific steps below are
-> superseded; interactive MapLibre picker and offline sync remain future work.
-
-**Platform:** Flutter, with Android as the first target  
-**Related work:** `TASK1` user access and volunteer management; `TASK2` incident reporting and severity assessment
->>>>>>> origin/jassy
 
 ## Before implementation
 
@@ -30,15 +18,14 @@ pin a speculative combination.
 
 ## Stage 1 — Expo foundation
 
-1. Create a task-scoped branch and generate a fresh Expo TypeScript application
-   at repository-root `mobile/`.
-2. Configure Expo Router and a feature-oriented structure.
-3. Establish typed environment configuration for API and map-style URLs.
-4. Install the approved dependencies with Expo-compatible versions: Axios,
-   Expo Router, `expo-secure-store`, `expo-location`, `expo-dev-client`, and
-   `@maplibre/maplibre-react-native`.
-5. Add the MapLibre config plugin to app configuration.
-6. Document the selected versions and why they are compatible.
+Implemented with Expo `58.0.23`, React Native `0.88.1`, TypeScript `6.0.3`,
+MapLibre React Native `11.5.1`, Expo Router, Axios, SecureStore, Location, and
+Expo Dev Client. The Android package is `com.resqlink.volunteer`; public local
+URLs are declared through `mobile/.env.example`.
+
+The checked-in foundation includes Expo Router, typed API/map environment
+configuration, locked dependencies, and the MapLibre config plugin in
+`mobile/app.json`. The physical Android build and MapLibre proof remain pending.
 
 Never put Laravel secrets, database credentials, signing material, or passwords
 in Expo public environment values. Commit dependency lockfiles once created.
@@ -71,18 +58,19 @@ changes. Use Metro reload for TS/JS-only edits.
 
 ### Backend contract
 
-TASK1 must implement and document JSON token operations before mobile login is
-called complete. Proposed paths are:
+TASK1 has implemented these JSON token operations:
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
 | POST | `/api/mobile/login` | Validate volunteer and issue token |
 | GET | `/api/mobile/user` | Return current volunteer |
 | POST | `/api/mobile/logout` | Revoke current token |
+| PUT | `/api/mobile/password` | Replace a temporary password |
 
-These endpoints do not currently exist. Keep existing web session login and
-logout unchanged. Require active status, volunteer role, and verified volunteer
-profile before issuing a token.
+These endpoints use Sanctum personal access tokens. Existing web session login
+and logout remain unchanged. Laravel requires an active account, volunteer
+role, and verified volunteer profile before issuing a token. A temporary
+password blocks incident submission until `PUT /api/mobile/password` succeeds.
 
 ### Client work
 
@@ -110,8 +98,8 @@ profile before issuing a token.
 8. Show confirmation based on Laravel's response.
 
 Expo must not send trusted reporter identity, severity, timestamps, or initial
-status. Laravel derives them. The current incident route exists but still needs
-alignment to the mobile Sanctum/JSON contract.
+status. Laravel derives them. The incident route now uses the mobile Sanctum
+contract and requires the `incidents:create` token ability.
 
 ## Stage 5 — Testing and verification
 

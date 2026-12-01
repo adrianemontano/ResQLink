@@ -135,7 +135,7 @@ class AdminRecordsAndReportsTest extends TestCase
 
         $response->assertOk();
         $this->assertSame(16, $response->viewData('incidents')->total());
-        $this->assertSame(1, $response->viewData('incidents')->count());
+        $this->assertSame(6, $response->viewData('incidents')->count());
         $response->assertSee('category=Flood', false)->assertSee('search=Lahug', false);
     }
 
@@ -208,7 +208,7 @@ class AdminRecordsAndReportsTest extends TestCase
         $response->assertOk()
             ->assertSee('2026-08-10 00:00')
             ->assertSee('2026-08-11 00:00')
-            ->assertSee('UTC. Weekly periods run Monday through Sunday.');
+            ->assertSee('Asia/Manila. Weekly periods run Monday through Sunday.');
         $this->assertSame(3, $response->viewData('totalIncidents'));
         $this->assertSame(2, $response->viewData('byCategory')->first()->total);
         $this->assertSame('Lahug', $response->viewData('byBarangay')->first()->label);
@@ -261,7 +261,7 @@ class AdminRecordsAndReportsTest extends TestCase
         $response->assertOk()
             ->assertSee('2026-08-01 00:00')
             ->assertSee('2026-09-01 00:00')
-            ->assertSee('UTC. Weekly periods run Monday through Sunday.');
+            ->assertSee('Asia/Manila. Weekly periods run Monday through Sunday.');
         $this->assertSame(2, $response->viewData('totalIncidents'));
         $this->assertCount(31, $response->viewData('byFrequency'));
     }

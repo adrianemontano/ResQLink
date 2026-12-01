@@ -10,11 +10,17 @@ use Illuminate\Support\Facades\Schema;
 class VolunteerSeeder extends Seeder
 {
     private const DEFAULT_USERNAME = 'volunteer';
+
     private const DEFAULT_PASSWORD = 'Volunteer@12345';
+
     private const DEFAULT_EMAIL = 'volunteer@resqlink.local';
+
     private const DEFAULT_NAME = 'Barangay Responder';
+
     private const DEFAULT_FIRST_NAME = 'Community';
+
     private const DEFAULT_LAST_NAME = 'Volunteer';
+
     private const DEFAULT_BARANGAY = 'Lahug';
 
     public function run(): void

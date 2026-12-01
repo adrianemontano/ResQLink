@@ -1,6 +1,16 @@
 @php
     $profile = $managedUser->volunteerProfile;
     $documents = $profile->documents->keyBy('document_type');
+    $availableDocumentType = collect(\App\Models\VolunteerDocument::TYPES)
+        ->keys()
+        ->first(fn ($type) => ! $documents->has($type));
+    $selectedDocumentType = old('document_type', $availableDocumentType ?? '');
+    if (
+        ! array_key_exists((string) $selectedDocumentType, \App\Models\VolunteerDocument::TYPES)
+        || $documents->has((string) $selectedDocumentType)
+    ) {
+        $selectedDocumentType = $availableDocumentType ?? '';
+    }
 @endphp
 
 <h2>Barangay Responder Documents</h2>
@@ -62,12 +72,16 @@
 <form method="POST" action="{{ route('admin.users.documents.store', $managedUser) }}" enctype="multipart/form-data">
     @csrf
     <div class="field">
-        <label for="document_type">Document type <span class="required-asterisk" aria-hidden="true">*</span></label>
-        <select id="document_type" name="document_type" required>
-            @foreach (\App\Models\VolunteerDocument::TYPES as $type => $label)
-                <option value="{{ $type }}" @selected(old('document_type') === $type) @disabled($documents->has($type))>{{ $label }}</option>
-            @endforeach
-        </select>
+        <label for="document_type-dropdown-trigger">Document type <span class="required-asterisk" aria-hidden="true">*</span></label>
+        <x-dropdown
+            id="document_type-dropdown"
+            name="document_type"
+            :options="\App\Models\VolunteerDocument::TYPES"
+            :disabled-options="$documents->keys()->all()"
+            :value="$selectedDocumentType"
+            placeholder="Select a document type"
+            required
+        />
         @error('document_type')
             <div class="error-text">{{ $message }}</div>
         @enderror

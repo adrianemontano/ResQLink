@@ -8,6 +8,7 @@ use App\Http\Requests\UpdateIncidentRequest;
 use App\Models\Incident;
 use App\Services\IncidentSubmissionService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
@@ -34,18 +35,28 @@ class IncidentController extends Controller
 
     public function index(): View
     {
+        $requestedPerPage = request()->query('per_page');
+        $perPage = in_array($requestedPerPage, ['10', '25', '50'], true)
+            ? (int) $requestedPerPage
+            : 10;
         $user = Auth::user();
-        $incidents = Incident::where('volunteer_id', $user->getKey())
-            ->orWhere('reported_by', $user->getKey())
+        abort_unless($user?->hasRole('volunteer'), 403);
+        $incidents = Incident::query()
+            ->where(function ($query) use ($user): void {
+                $query->where('volunteer_id', $user->getKey())
+                    ->orWhere('reported_by', $user->getKey());
+            })
             ->latest('reported_at')
-            ->get();
+            ->paginate($perPage)
+            ->withQueryString();
 
-        return view('volunteer.incidents.index', compact('incidents'));
+        return view('volunteer.incidents.index', compact('incidents', 'perPage'));
     }
 
     public function edit(Incident $incident): View
     {
         $this->verifyVolunteerOwnsIncident($incident);
+        $incident->load('photos');
 
         return view('volunteer.incidents.edit', compact('incident'));
     }
@@ -57,10 +68,27 @@ class IncidentController extends Controller
         $this->verifyVolunteerOwnsIncident($incident);
 
         $data = $request->validated();
+        $mediaFiles = $data['media'] ?? [];
+        unset($data['media']);
 
         $incident->update($data);
 
-        return redirect()->route('volunteer.dashboard')
+        foreach (is_array($mediaFiles) ? $mediaFiles : [] as $file) {
+            if ($file instanceof UploadedFile) {
+                $mime = $file->getMimeType() ?: 'image/jpeg';
+                $mediaType = str_starts_with($mime, 'video/') ? 'video' : 'image';
+                $path = $file->store('incident-photos', 'local');
+                $incident->photos()->create([
+                    'file_path' => $path,
+                    'original_name' => $file->getClientOriginalName(),
+                    'mime_type' => $mime,
+                    'media_type' => $mediaType,
+                    'size' => $file->getSize(),
+                ]);
+            }
+        }
+
+        return redirect()->route('volunteer.incidents.index')
             ->with('status', 'Incident report updated successfully.');
     }
 

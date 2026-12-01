@@ -8,8 +8,13 @@ changes from a remote branch. Run application commands from `backend/`.
 For future mobile work, also install a Node version supported by the selected
 Expo SDK, Android Studio and its compatible Android SDK/JDK tooling, and Android
 platform tools. Exact versions must be selected and recorded during the
-Expo/React Native/MapLibre compatibility proof of concept; the Expo application
-has not yet been generated.
+Expo/React Native/MapLibre compatibility proof of concept. The Expo SDK 58
+foundation is generated under `mobile/`; its physical-device MapLibre proof is
+still pending.
+
+The Laravel Sanctum mobile API is implemented. Contributors updating an
+existing database must also follow
+[`mobile/sanctum-migration-guide.md`](mobile/sanctum-migration-guide.md).
 
 ## Planned Expo Android workflow
 
@@ -186,37 +191,38 @@ After successful seeding, use these accounts:
 The values can be overridden by the corresponding `DEFAULT_*` variables in
 `.env`.
 
-## Volunteer Flutter app
+## Volunteer Expo app
 
-Install Flutter packages from `mobile/` after pulling changes:
+The Android-first Expo foundation lives in `mobile/`. From that directory,
+install its locked dependencies and configure the public development URLs:
 
 ```powershell
-cd mobile
-flutter pub get
+npm.cmd install
+Copy-Item .env.example .env.local
 ```
 
-For an Android emulator with Laravel running on the development host, the app
-defaults to `http://10.0.2.2:8000/api`. Override this with
-`--dart-define=RESQLINK_API_URL=https://your-api.example/api` for other targets.
-Android network security allows cleartext only for `10.0.2.2` and `localhost`
-for emulator development; production builds must use HTTPS. Mobile login returns a 30-day
-bearer token stored in Flutter secure storage. Admin-created accounts must
-change their temporary password before submitting an incident.
+Set `EXPO_PUBLIC_API_BASE_URL` to the Laravel `/api` address and
+`EXPO_PUBLIC_MAP_STYLE_URL` to the local TileServer style. A physical phone
+must use the laptop's reachable LAN address; `localhost` refers to the phone.
+Never put credentials, bearer tokens, database details, or Laravel secrets in
+Expo public environment variables.
 
-The incident form can attach an optional camera/gallery JPG or PNG. Flutter
-resizes and JPEG-compresses it before upload; Laravel independently validates
-the detected image type and a 5 MB maximum, then stores it on the private local
-disk. Only authenticated dispatchers/admins can stream or download that file.
+MapLibre requires an Expo Development Build, so Expo Go cannot verify the map.
+After configuring Android tooling, build with
+`npx.cmd expo run:android --device` and start Metro with
+`npx.cmd expo start --dev-client`. The mobile interface and API integration are
+still pending; Laravel's Sanctum endpoints are documented in the
+[migration guide](mobile/sanctum-migration-guide.md). Use HTTPS outside local
+development.
 
 ## Pending database migrations
 
-This enhancement adds password-change fields, Laravel database notifications,
-private incident-photo metadata, and hashed mobile access tokens. Review the
-migration files and configured database before applying them. From `backend/`,
-use `php artisan migrate` on an existing database; do not use `migrate:fresh`
-unless that database is disposable. Existing `incident_histories` already
-contains status, actor, and timestamp data and is reused for Dispatcher
-resolution-time reporting.
+This merge adds Sanctum's personal access-token table, removes the retired
+custom mobile-token table, and adds response-team and dispatch-tracking schema.
+Review the migration files and configured database before applying them. From
+`backend/`, use `php artisan migrate` on an existing database; do not use
+`migrate:fresh` unless that database is disposable. Existing
+`incident_histories` continues to provide status, actor, and timestamp history.
 
 ### Mock defense dataset & verification
 

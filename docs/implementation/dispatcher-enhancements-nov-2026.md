@@ -7,14 +7,14 @@ This change set extends the existing ResQLink Notify–Receive–Dispatch workfl
 - **Notifications:** database notifications with authenticated 11-second polling. It uses existing Laravel sessions and avoids introducing WebSocket infrastructure for the current prototype. High/Critical items receive stronger red treatment and a distinct sound pattern; sound is optional/mutable.
 - **Status history:** reuse `incident_histories` (`status_id`, `changed_by`, `changed_at`, `notes`) as the source for stage and resolution timing. No duplicate `incident_status_logs` table is added.
 - **My Account:** Admins, Dispatchers, and Volunteers can edit their own profile and password. Password changes require the new password and confirmation, but not the current password; reusing the existing password is rejected. Account creation, activation, and password resets for other people remain Admin-only.
-- **Flutter tokens:** use random 256-bit bearer tokens stored only as SHA-256 hashes in `mobile_access_tokens`, with 30-day expiry and last-used time. The exact bearer is only returned at login and should be stored in platform secure storage. Admin password reset invalidates existing mobile tokens.
+- **Mobile tokens:** the API now issues Laravel Sanctum personal access tokens with a 30-day expiry and abilities. The retired custom `mobile_access_tokens` table is dropped by migration; volunteers must log in again. The Expo client foundation is present, while its login and incident UI integration remains pending.
 - **Reports:** the Dispatcher Reports module is removed. Admin reports and their PDF/XLSX exports remain available.
 - **Time:** timestamps are displayed and grouped in `Asia/Manila`; configure `APP_TIMEZONE=Asia/Manila`.
 - **Photo:** accepted types are JPEG/PNG up to 5 MB after client-side resize/compression and server validation. Files are stored on Laravel's private `local` disk and streamed only through authenticated Dispatcher/Admin routes.
 
 ## Database migration proposal / implementation
 
-Existing pending migrations in this change set add `users.must_change_password`, nullable `users.password_changed_at`, Laravel's standard `notifications` table, `incident_photos` metadata, and `mobile_access_tokens`. Incidents already have `volunteer_id` and `reported_at`; `incident_histories` already provides the status/actor/time audit trail and is reused for timing analytics. Do not duplicate these fields/tables.
+The mobile authentication migration creates Sanctum's `personal_access_tokens` table and removes the retired `mobile_access_tokens` table. The response-team migrations add response teams, incident/team assignments, and dispatch tracking. Existing incident histories continue to provide the status/actor/time audit trail; do not duplicate these fields or tables.
 
 Apply the pending migrations only after reviewing the target database. `migrate:fresh` is destructive and must only be used on a disposable database.
 
@@ -30,6 +30,9 @@ Apply the pending migrations only after reviewing the target database. `migrate:
 
 ## Setup notes
 
-After pulling these changes, install Laravel dependencies with `composer install`, run `php artisan migrate`, clear config cache, and run `flutter pub get` from `mobile/`. For Android emulator local development, use API base `http://10.0.2.2:8000/api`; set `RESQLINK_API_URL` with `--dart-define` as needed. The Android manifest permits cleartext only to support local HTTP development; production must use HTTPS and disable cleartext traffic. Verify `ZipArchive` is enabled before XLSX export.
+8. **Status Dropdown & Dedicated Dispatch Screens:** Verify the 'Update status' dropdown matches the mockup with four actions: Reported, Cancel Dispatch, Dispatched (Re-dispatch team), and Completed. Verify that 'Dispatched (Re-dispatch team)' and 'Cancel Dispatch' navigate to dedicated full-page screens with search filters, multi-select checkboxes for teams, and note inputs.
+9. **Volunteer Camera Capture:** Verify that on the Volunteer incident create page, the 'Take a photo' button triggers direct camera capture alongside file selection.
+
+After pulling these changes, install Laravel dependencies with `composer install`, review and apply pending migrations, then clear config cache. From `mobile/`, run `npm.cmd install`, copy `.env.example` to `.env.local`, and set the public API and map-style URLs to reachable development services. MapLibre requires an Expo Development Build; Expo Go is not sufficient. Use HTTPS outside local development. Verify `ZipArchive` is enabled before XLSX export.
 
 The `APP_TIMEZONE` setting changes application timestamps to Manila time. Existing timestamp values remain as stored; verify legacy records before rollout and migrate/backfill them only if their original timezone is known.

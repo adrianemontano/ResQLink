@@ -11,6 +11,13 @@ The selector uses the barangay names from the local Cebu City map dataset, so
 the incident list can be filtered by an existing mapped barangay. Dispatchers
 can open a full incident summary and update status only through `Reported`,
 `Received`, `Dispatched`, and `Completed`, one step forward at a time.
+From `Dispatched`, the cancel-dispatch action returns the incident to
+`Received`; a repeated `Dispatched` update may add response teams.
+Dispatcher dashboard and incident lists share 10/25/50 pagination controls,
+preserving active filters and the selected page size. Team Availability uses
+the same controls, with status filters applied across pages and counts covering
+all teams. Its search bar matches partial team names and team-leader names, and
+the search term is retained while paging or changing status filters.
 
 If a dispatcher picks a status that skips a step (for example `Reported` to
 `Completed`), the incident is not changed and the TASK3 Update Status form
@@ -24,6 +31,21 @@ Each accepted status change stores the acting dispatcher, timestamp, status
 reference, and optional note in `incident_histories`. Completed incidents remain
 available in the queue and map for historical review.
 
+**TASK3 — Completion and history details:** Completing an incident is final.
+Dispatchers can still inspect its details and activity, but status changes,
+dispatch actions, new updates, and history-note edits are blocked. The completion
+confirmation appears immediately after the status update. The activity table
+hides its Team column; team names are shown above the notes when a history
+entry's View dialog is opened. Incident filter menus, the status action menu, and
+the team search use consistent rounded panels, option spacing, and warm hover
+states.
+The Add Update category menu uses the shared dropdown component and matching
+option hover behavior.
+The history table uses a compact layout, and Update and Cancelled Dispatch
+entries use rounded status badges with a leading dot, matching the Received
+badge style. The Update Status and Add Update controls use compact sizing and
+return to full width on narrow screens.
+
 The map is intentionally read-only. Dispatchers inspect incident locations and
 open details from markers; incident creation remains in the volunteer reporting
 workflow, so clicking an empty map area does not open a save modal.
@@ -33,10 +55,10 @@ The compatibility migration
 `incidents.severity` value used for queue ordering is present alongside
 `severity_id`.
 
-The dispatcher dashboard resolves workflow labels through the normalized
-`incident_statuses` table and `incidents.status_id`; it does not require the
-legacy `incidents.status` column. This keeps dashboard counters and queue
-queries compatible with the current incident schema.
+The dispatcher and admin dashboards prefer workflow labels from the normalized
+`incident_statuses` table and fall back to denormalized labels on older incident
+rows without reference IDs. This keeps analytics readable while existing
+workflow records are migrated to normalized references.
 
 ## Map source
  
@@ -79,10 +101,10 @@ responsive behavior for incident tables and detail layouts on small screens.
 	served through authenticated Dispatcher/Admin photo routes.
 - Admin-created accounts and Admin password resets set `must_change_password`;
 	the web middleware and mobile API gate access until the password is changed.
-- Flutter uses expiring random bearer tokens stored as SHA-256 hashes in
-	`mobile_access_tokens`. This first-party token implementation was used because
-	Composer package downloads required an unavailable GitHub credential; review
-	it before production use.
+- Mobile API access now uses Laravel Sanctum personal access tokens. The
+	retired custom `mobile_access_tokens` table is removed by migration, so
+	volunteers with old tokens must sign in again through the Expo client after
+	its API integration is complete.
 
 ## Verification setup
 

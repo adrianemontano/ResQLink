@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Models\Incident;
 use App\Models\Role;
 use App\Models\User;
+use Database\Seeders\ReferenceDataSeeder;
+use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -24,7 +26,8 @@ class DispatcherIncidentCoordinationTest extends TestCase
             ->assertOk()
             ->assertSee('Flood')
             ->assertSee('Fire')
-            ->assertSee('<option value="Adlaon"></option>', false);
+            ->assertSee('data-dispatcher-dropdown', false)
+            ->assertSee('Search or select barangay');
 
         $this->actingAs($dispatcher)->get(route('dispatcher.incidents.index', ['category' => 'Fire']))
             ->assertOk()->assertSee('Mabolo')->assertDontSee('Lahug (Pob.)');
@@ -75,7 +78,9 @@ class DispatcherIncidentCoordinationTest extends TestCase
         $incident = $this->createIncident(['status' => 'Reported']);
 
         $this->actingAs($dispatcher)->patch(route('dispatcher.incidents.status', $incident), [
-            'status' => 'Received', 'notes' => 'Dispatcher reviewed the report.',
+            'status' => 'Received',
+            'changed_at' => now()->format('Y-m-d H:i:s'),
+            'notes' => 'Dispatcher reviewed the report.',
         ])->assertRedirect(route('dispatcher.incidents.show', $incident));
 
         $statusId = DB::table('incident_statuses')->where('name', 'Received')->value('id');
@@ -89,9 +94,20 @@ class DispatcherIncidentCoordinationTest extends TestCase
         $this->seedReferenceData();
         $incident = $this->createIncident(['status' => 'Reported']);
 
-        $this->actingAs($dispatcher)->patch(route('dispatcher.incidents.status', $incident), ['status' => 'Completed'])
-            ->assertRedirect(route('dispatcher.incidents.show', $incident))
-            ->assertSessionHasErrors(['status' => 'Reported incidents can only move to Received next.']);
+        $response = $this->from(route('dispatcher.incidents.show', $incident))
+            ->actingAs($dispatcher)
+            ->patch(route('dispatcher.incidents.status', $incident), [
+                'status' => 'Completed',
+                'changed_at' => now()->format('Y-m-d H:i:s'),
+                'notes' => 'Invalid transition check.',
+            ]);
+
+        $response->assertRedirect(route('dispatcher.incidents.show', $incident));
+        $errors = $response->getSession()->get('errors');
+        $this->assertSame(
+            'Reported incidents can only move to Received next.',
+            $errors['default']['messages']['status'][0],
+        );
 
         $this->assertSame('Reported', $incident->fresh()->status);
     }
@@ -110,13 +126,14 @@ class DispatcherIncidentCoordinationTest extends TestCase
 
     private function userWithRole(string $slug): User
     {
-        $this->seed(\Database\Seeders\RoleSeeder::class);
+        $this->seed(RoleSeeder::class);
+
         return User::factory()->create(['role_id' => Role::where('slug', $slug)->value('id'), 'is_active' => true]);
     }
 
     private function seedReferenceData(): void
     {
-        $this->seed(\Database\Seeders\ReferenceDataSeeder::class);
+        $this->seed(ReferenceDataSeeder::class);
     }
 
     private function createIncident(array $overrides = []): Incident
@@ -126,6 +143,7 @@ class DispatcherIncidentCoordinationTest extends TestCase
         $severity = $overrides['severity'] ?? 'Moderate';
         $status = $overrides['status'] ?? 'Reported';
         DB::table('barangays')->updateOrInsert(['name' => $barangay], ['created_at' => now(), 'updated_at' => now()]);
+
         return Incident::factory()->create([
             ...$overrides,
             'category' => $category, 'barangay' => $barangay, 'severity' => $severity, 'status' => $status,

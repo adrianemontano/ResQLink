@@ -42,15 +42,19 @@ class DashboardController extends Controller
                 $selectedStatus !== 'all',
                 fn ($query) => $query->where('status', $statusOptions[$selectedStatus]),
             )
-            ->orderByRaw("CASE severity WHEN 'Critical' THEN 1 WHEN 'High' THEN 2 WHEN 'Moderate' THEN 3 WHEN 'Low' THEN 4 ELSE 5 END")
-            ->orderByRaw("CASE status WHEN 'Reported' THEN 1 WHEN 'Received' THEN 2 WHEN 'Dispatched' THEN 3 ELSE 4 END")
-            ->orderByDesc('reported_at')
+            ->orderByRaw('COALESCE(reported_at, created_at) DESC')
+            ->orderByDesc('id')
             ->paginate($perPage)
             ->withQueryString();
 
+        $activeIncidents = (int) $statusCounts->get('Reported', 0)
+            + (int) $statusCounts->get('Received', 0)
+            + (int) $statusCounts->get('Dispatched', 0);
+        $completedIncidents = (int) $statusCounts->get('Completed', 0);
+
         return view('dispatcher.dashboard', [
-            'activeIncidents' => Incident::query()->whereIn('status', ['Reported', 'Received', 'Dispatched'])->count(),
-            'completedIncidents' => Incident::query()->where('status', 'Completed')->count(),
+            'activeIncidents' => $activeIncidents,
+            'completedIncidents' => $completedIncidents,
             'incidents' => $incidents,
             'statusFilters' => $statusFilters,
             'selectedStatus' => $selectedStatus,

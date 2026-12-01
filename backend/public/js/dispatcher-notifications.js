@@ -99,9 +99,11 @@ document.addEventListener('DOMContentLoaded', () => {
                         <div class="notification-item-meta">
                             <span>Barangay: ${escapeHtml(data.barangay || 'Not provided')}</span>
                         </div>
-                        <div class="notification-item-time">${escapeHtml(notification.created_at || '')}</div>
                     </a>
-                    ${readButton}
+                    <div class="notification-item-footer">
+                        <span class="notification-item-time">${escapeHtml(notification.created_at || '')}</span>
+                        ${readButton}
+                    </div>
                 </article>`;
         }).join('');
     }
@@ -255,7 +257,7 @@ document.addEventListener('DOMContentLoaded', () => {
             toast.style.opacity = '0';
             toast.style.transform = 'translateX(360px)';
             window.setTimeout(() => toast.remove(), 300);
-        }, 8000);
+        }, 5000);
     }
 
     async function pollNotifications() {

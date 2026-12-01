@@ -53,6 +53,8 @@ These locations follow the `resqgroup.html` Admin Control Panel layout:
 The HTML reference shows `User Management` as the first Admin sidebar page and
 uses a user table plus an Add User modal. The Laravel implementation may use
 separate create/edit pages while preserving the same visible fields and flow.
+Admin role and volunteer-document type selectors use the shared dropdown
+styling, with previously uploaded document types remaining unavailable.
 
 ## System requirements covered
 
@@ -182,6 +184,14 @@ three required types and unique-per-volunteer type protection. Uploaded files
 are stored through Laravel's non-public default disk. Automated coverage is
 defined in backend/tests/Feature/WebAuthenticationTest.php and the admin
 records/report feature test file.
+
+TASK1 also provides Sanctum personal-access-token operations for the planned
+Expo client at `/api/mobile/login`, `/api/mobile/user`,
+`/api/mobile/logout`, and `/api/mobile/password`. Only active, verified
+volunteers receive tokens. Password resets revoke existing Sanctum tokens, and
+temporary-password users cannot submit incidents until changing the password.
+Focused coverage is defined in
+`backend/tests/Feature/MobileAuthenticationTest.php`.
 
 Before marking TASK1 complete, Jassy should:
 

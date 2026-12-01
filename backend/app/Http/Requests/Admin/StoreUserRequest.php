@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Models\Role;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -33,6 +34,6 @@ class StoreUserRequest extends FormRequest
 
     private function volunteerRoleId(): int
     {
-        return (int) \App\Models\Role::query()->where('name', 'volunteer')->value('id');
+        return (int) Role::query()->where('name', 'volunteer')->value('id');
     }
 }
