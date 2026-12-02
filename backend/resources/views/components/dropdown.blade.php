@@ -32,6 +32,7 @@
         name="{{ $name }}"
         value="{{ $value }}"
         data-dropdown-value
+        {{ $attributes->only('form') }}
         @disabled($disabled)
     >
 

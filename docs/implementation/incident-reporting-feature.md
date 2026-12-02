@@ -4,9 +4,10 @@
 
 ## Scope
 
-Task 2 provides a backend operation for an authenticated, active volunteer to
-submit an incident report. Mobile screens and dispatcher status controls remain
-outside this feature.
+Task 2 provides incident submission for verified, active volunteers and
+authenticated, active admins. Admin submissions are attributed to the admin
+reporting them and are not linked to a volunteer. Mobile screens and dispatcher
+status controls remain outside this feature.
 
 ## Endpoint
 
@@ -26,11 +27,24 @@ incident structure through `/volunteer/incidents/create`. The web form posts to
 `IncidentSubmissionService`, so API and web submissions produce the same stored
 incident data, severity, timestamp, and `Reported` status.
 The volunteer incident list uses the shared 10/25/50 pagination controls and
-preserves the selected page size when navigating pages.
+preserves the selected page size when navigating pages. Clicking a report row
+or its Edit action opens that volunteer's report form.
 The required incident Category and Barangay fields use the shared dropdown
 component with consistent hover styling and inline required-field validation.
 Barangay search options come from the local map dataset, and map selection
 continues to synchronize the form value.
+
+## TASK2 — Admin incident reporting
+
+**Assigned owner:** Adriane
+
+Active admins can use the Admin Incident Records page or its sidebar to open
+the shared incident form at `/admin/incidents/create`. The form uses the same
+validation, map, attachments, severity calculation, notifications, and initial
+status history as volunteer submissions. Admin-submitted records set
+`reported_by` to the authenticated admin and leave `volunteer_id` empty; they
+do not impersonate a volunteer. Existing admin incident records remain
+read-only.
 
 ## TASK2 — Optional incident photo capture
 

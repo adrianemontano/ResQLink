@@ -64,15 +64,15 @@
     opacity: 1;
 }
 
-.dispatcher-ui .dashboard-main a:not(.button):not(.status-filter-chip):not(.rql-page-btn) {
+.dispatcher-ui .dashboard-main a:not(.button):not(.status-filter-chip):not(.rql-page-btn):not(.admin-team-name-link) {
     color: var(--dispatcher-link);
     text-decoration: underline;
     text-decoration-color: var(--tangelo);
     text-underline-offset: 3px;
 }
 
-.dispatcher-ui .dashboard-main a:not(.button):not(.status-filter-chip):not(.rql-page-btn):hover,
-.dispatcher-ui .dashboard-main a:not(.button):not(.status-filter-chip):not(.rql-page-btn):visited {
+.dispatcher-ui .dashboard-main a:not(.button):not(.status-filter-chip):not(.rql-page-btn):not(.admin-team-name-link):hover,
+.dispatcher-ui .dashboard-main a:not(.button):not(.status-filter-chip):not(.rql-page-btn):not(.admin-team-name-link):visited {
     color: var(--dispatcher-link-hover);
 }
 
@@ -298,9 +298,9 @@
     }
 }
 
-.dispatcher-ui .dashboard-main .button:not(.disabled):hover,
+.dispatcher-ui .dashboard-main .button:not(.disabled):not(.admin-document-action):hover,
 .dispatcher-ui .dashboard-main .button:not(.secondary):not(.danger):not(.disabled):hover,
-.dispatcher-ui .dashboard-main button:not(:disabled):not(.notification-bell-btn):not(.dispatcher-dropdown-trigger):not(.dispatcher-dropdown-option):not(.status-dropdown-item):not([class*="maplibregl-ctrl"]):hover,
+.dispatcher-ui .dashboard-main button:not(:disabled):not(.notification-bell-btn):not(.dispatcher-dropdown-trigger):not(.dispatcher-dropdown-option):not(.status-dropdown-item):not(.admin-document-action):not([class*="maplibregl-ctrl"]):hover,
 .dispatcher-ui .dashboard-main .btn:not(:disabled):not(.disabled):hover {
     background: var(--accent-light) !important;
     border-color: var(--tangelo) !important;
@@ -310,9 +310,9 @@
     transform: none !important;
 }
 
-.dispatcher-ui .dashboard-main .button:active,
+.dispatcher-ui .dashboard-main .button:not(.admin-document-action):active,
 .dispatcher-ui .dashboard-main .button:not(.secondary):not(.danger):not(.disabled):active,
-.dispatcher-ui .dashboard-main button:not(:disabled):not(.notification-bell-btn):not(.dispatcher-dropdown-trigger):not(.dispatcher-dropdown-option):not(.status-dropdown-item):not([class*="maplibregl-ctrl"]):active,
+.dispatcher-ui .dashboard-main button:not(:disabled):not(.notification-bell-btn):not(.dispatcher-dropdown-trigger):not(.dispatcher-dropdown-option):not(.status-dropdown-item):not(.admin-document-action):not([class*="maplibregl-ctrl"]):active,
 .dispatcher-ui .dashboard-main .btn:not(:disabled):not(.disabled):active {
     background: var(--accent-light) !important;
     border-color: var(--tangelo) !important;

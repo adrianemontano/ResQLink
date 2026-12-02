@@ -5,6 +5,10 @@
  * - Sidebar footer is pinned to the bottom via margin-top: auto.
  * - Main content area has matching margin-left and scrolls cleanly without empty white gaps.
  */
+.sidebar-nav {
+    overflow-x: hidden !important;
+}
+
 @media (min-width: 761px) {
     .dashboard-shell {
         min-height: 100vh;

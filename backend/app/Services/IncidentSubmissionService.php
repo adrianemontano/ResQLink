@@ -14,8 +14,9 @@ class IncidentSubmissionService
 {
     public function __construct(private IncidentSeverityService $severityService) {}
 
-    public function submit(array $data, User $reporter): Incident
+    public function submit(array $data, User $reporter, ?User $volunteer = null): Incident
     {
+        $volunteer ??= $reporter->hasRole('volunteer') ? $reporter : null;
         $photo = $data['photo'] ?? null;
         $mediaFiles = $data['media'] ?? [];
         unset($data['photo'], $data['media']);
@@ -25,14 +26,14 @@ class IncidentSubmissionService
             (float) $data['impact_radius'],
         );
 
-        $incident = DB::transaction(function () use ($data, $reporter, $severity, $photo, $mediaFiles): Incident {
+        $incident = DB::transaction(function () use ($data, $reporter, $volunteer, $severity, $photo, $mediaFiles): Incident {
             $categoryId = DB::table('incident_categories')->where('name', $data['category'])->value('id');
             $severityId = DB::table('severity_levels')->where('name', $severity)->value('id');
             $statusId = DB::table('incident_statuses')->where('name', 'Reported')->value('id');
 
             $incident = Incident::create([
                 ...$data,
-                'volunteer_id' => $reporter->id,
+                'volunteer_id' => $volunteer?->id,
                 'reported_by' => $reporter->id,
                 'category_id' => $categoryId,
                 'severity_id' => $severityId,
@@ -50,7 +51,9 @@ class IncidentSubmissionService
                 'incident_id' => $incident->id,
                 'status_id' => $statusId,
                 'changed_by' => $reporter->id,
-                'notes' => 'Initial field emergency report submitted by Barangay Responder.',
+                'notes' => $volunteer
+                    ? 'Initial field emergency report submitted by Barangay Responder.'
+                    : 'Incident report recorded by Admin.',
                 'changed_at' => now(),
             ]);
 

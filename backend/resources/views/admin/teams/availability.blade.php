@@ -10,7 +10,7 @@
             <h1>Team Availability</h1>
             <p>Click View on a team to open its members and response activity logs.</p>
         </div>
-        <form class="availability-search" method="GET" action="{{ url()->current() }}" role="search">
+        <form class="availability-search" method="GET" action="{{ url()->current() }}" role="search" data-auto-submit-filters>
             <label class="sr-only" for="team-availability-search">Search by team name or team leader</label>
             <input
                 id="team-availability-search"
@@ -19,10 +19,10 @@
                 value="{{ $search }}"
                 placeholder="Search team or team leader"
                 maxlength="100"
+                data-filter-search
             >
             <input type="hidden" name="status" value="{{ $selectedStatus }}">
             <input type="hidden" name="per_page" value="{{ $perPage }}">
-            <button type="submit" class="button secondary dispatcher-view-button">Search</button>
         </form>
     </div>
 
@@ -71,7 +71,13 @@
                                 ? route('dispatcher.teams.availability.show', $team['id'])
                                 : route('admin.teams.availability.show', $team['id']);
                         @endphp
-                        <tr class="availability-row" data-href="{{ $showUrl }}">
+                        <tr
+                            class="availability-row row-navigation"
+                            data-row-navigation
+                            data-row-url="{{ $showUrl }}"
+                            tabindex="0"
+                            aria-label="View {{ $team['name'] }} team availability details"
+                        >
                             <td>
                                 <strong>{{ $team['name'] }}</strong>
                                 <div class="availability-subtext">{{ $team['type'] }}</div>
@@ -112,16 +118,4 @@
         <x-resqlink-pagination :paginator="$teams" :per-page="$perPage" />
     </section>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const rows = [...document.querySelectorAll('.availability-row')];
-
-            rows.forEach((row) => {
-                row.addEventListener('click', (e) => {
-                    if (e.target.closest('a')) return;
-                    if (row.dataset.href) window.location.href = row.dataset.href;
-                });
-            });
-        });
-    </script>
 @endsection
