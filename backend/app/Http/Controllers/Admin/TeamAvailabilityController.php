@@ -52,12 +52,6 @@ class TeamAvailabilityController extends Controller
             $status = 'available';
         }
 
-        $members = collect(preg_split('/[\r\n,]+/', (string) ($team->members ?? '')))
-            ->map(fn ($m) => trim($m))
-            ->filter()
-            ->values()
-            ->all();
-
         $activityLog = $allDispatches->map(function ($i) {
             $minutes = ($i->dispatched_at && $i->completed_at)
                 ? (int) $i->dispatched_at->diffInMinutes($i->completed_at)
@@ -81,7 +75,7 @@ class TeamAvailabilityController extends Controller
             'type'            => $team->type,
             'team_leader'     => $team->team_leader ?: '—',
             'contact_number'  => $team->contact_number ?: '—',
-            'members'         => $members,
+            'members'         => $team->memberNames(),
             'is_active'       => $team->is_active,
             'status'          => $status,
             'active_inc_no'   => $activeDispatch ? 'INC-' . str_pad($activeDispatch->id, 4, '0', STR_PAD_LEFT) : null,

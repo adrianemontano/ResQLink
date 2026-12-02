@@ -24,8 +24,10 @@ class IncidentController extends Controller
         IncidentSubmissionService $submissionService,
     ): RedirectResponse {
         $incident = $submissionService->submit($request->validated(), $request->user());
+        $reference = 'INC-'.str_pad((string) $incident->getKey(), 4, '0', STR_PAD_LEFT);
 
         return redirect()->route('volunteer.incidents.create')
+            ->with('success', "Incident {$reference} was submitted successfully.")
             ->with('incident', [
                 'id' => $incident->getKey(),
                 'status' => $incident->status,

@@ -1,0 +1,363 @@
+.admin-user-detail-sections {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    margin-top: var(--space-3);
+}
+
+.admin-user-detail-sections > .card {
+    margin: 0;
+    min-width: 0;
+}
+
+.admin-user-review-header {
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: var(--space-4);
+    justify-content: space-between;
+    padding-bottom: var(--space-4);
+}
+
+.admin-user-page-header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: var(--space-4);
+}
+
+.admin-user-page-header h1 {
+    margin: 0;
+}
+
+.admin-user-review-header h2 {
+    margin: 0;
+}
+
+.admin-user-review-header p {
+    color: var(--text-muted);
+    margin: var(--space-1) 0 0;
+}
+
+.admin-user-section-title {
+    color: var(--rosewood);
+    margin: var(--space-4) 0;
+}
+
+.admin-user-edit-fields {
+    display: grid;
+    gap: var(--space-3) var(--space-4);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.admin-user-edit-fields .field,
+.admin-user-create-fields .field {
+    min-width: 0;
+}
+
+.admin-user-edit-fields .inline-field,
+.admin-user-create-fields .inline-field {
+    align-self: end;
+}
+
+.admin-user-create-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.admin-user-create-form > .card {
+    margin: 0;
+}
+
+.admin-user-create-card h2,
+.admin-user-create-documents h2 {
+    color: var(--rosewood);
+    margin: 0 0 var(--space-4);
+}
+
+.admin-user-create-fields,
+.admin-user-create-document-grid {
+    display: grid;
+    gap: var(--space-3) var(--space-4);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.admin-user-create-document-grid small {
+    color: var(--text-muted);
+    display: block;
+    margin-top: var(--space-1);
+}
+
+.admin-user-create-document-grid .field {
+    min-width: 0;
+}
+
+.admin-user-create-documents > p {
+    color: var(--text-muted);
+    margin: 0 0 var(--space-4);
+}
+
+.admin-user-create-documents[hidden] {
+    display: none;
+}
+
+.admin-user-create-documents [hidden] {
+    display: none;
+}
+
+.admin-user-detail-sections input:disabled {
+    background: var(--surface-alt);
+    color: var(--text-muted);
+    cursor: not-allowed;
+}
+
+.admin-user-edit-actions {
+    margin-top: var(--space-4);
+}
+
+.admin-user-password-section h3 {
+    color: var(--rosewood);
+    margin: 0 0 var(--space-2);
+}
+
+.admin-user-password-section > p {
+    color: var(--text-muted);
+    margin: 0 0 var(--space-3);
+}
+
+.admin-user-password-form {
+    align-items: end;
+    display: grid;
+    gap: var(--space-3);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.admin-user-password-form .actions {
+    grid-column: 1 / -1;
+    margin: 0;
+}
+
+.admin-user-volunteer-card h2,
+.admin-user-upload-card h2 {
+    color: var(--rosewood);
+    margin: 0 0 var(--space-3);
+}
+
+.admin-user-upload-card > p {
+    color: var(--text-muted);
+    margin: 0 0 var(--space-4);
+}
+
+.admin-document-upload-fields {
+    align-items: start;
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: minmax(220px, .75fr) minmax(0, 2fr);
+}
+
+.admin-document-dropzone {
+    align-items: center;
+    background: var(--surface-alt);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-md, 8px);
+    color: var(--text-muted);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    justify-content: center;
+    min-height: 150px;
+    padding: var(--space-4);
+    position: relative;
+    text-align: center;
+    transition: background-color .15s ease, border-color .15s ease;
+}
+
+.admin-document-dropzone:hover,
+.admin-document-dropzone.is-dragging {
+    background: var(--surface);
+    border-color: var(--rosewood);
+}
+
+.admin-document-dropzone:focus-within {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+}
+
+.admin-document-file-input {
+    cursor: pointer;
+    height: 100%;
+    inset: 0;
+    opacity: 0;
+    position: absolute;
+    width: 100%;
+}
+
+.admin-document-dropzone-title {
+    color: var(--text);
+    font-weight: 600;
+}
+
+.admin-document-file-name {
+    color: var(--rosewood);
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.admin-user-create-document-grid .admin-document-dropzone {
+    min-height: 132px;
+}
+
+.admin-volunteer-summary {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+}
+
+.admin-volunteer-summary p {
+    margin: 0 0 var(--space-3);
+}
+
+.admin-document-actions {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.admin-document-actions form {
+    margin: 0;
+}
+
+.admin-document-action {
+    align-items: center;
+    border-radius: var(--radius-sm, 6px);
+    display: inline-flex;
+    font-size: 12px;
+    justify-content: center;
+    min-height: 32px;
+    padding: 5px 9px;
+    white-space: nowrap;
+}
+
+button.admin-document-action {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    cursor: pointer;
+}
+
+button.admin-document-action.is-approve:hover {
+    background: var(--surface-alt);
+}
+
+button.admin-document-action.is-reject {
+    color: var(--rosewood);
+}
+
+button.admin-document-action.is-reject:hover {
+    background: var(--surface-alt);
+}
+
+.admin-user-volunteer-card > form {
+    margin-top: var(--space-3);
+}
+
+.admin-document-review-header h1 {
+    margin: 0;
+}
+
+.admin-document-review-header p {
+    color: var(--text-muted);
+    margin: var(--space-1) 0 0;
+}
+
+.admin-document-review-layout {
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: minmax(0, 1.6fr) minmax(300px, .9fr);
+    margin-top: var(--space-3);
+}
+
+.admin-document-review-layout > .card {
+    margin: 0;
+    min-width: 0;
+}
+
+.admin-document-preview-card h2,
+.admin-document-review-card h2 {
+    color: var(--rosewood);
+    margin: 0 0 var(--space-3);
+}
+
+.admin-document-preview-card iframe {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm, 6px);
+    height: min(68vh, 760px);
+    width: 100%;
+}
+
+.admin-document-preview-card img {
+    display: block;
+    margin: 0 auto;
+    max-height: 68vh;
+    object-fit: contain;
+}
+
+.admin-document-review-card dl {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0 0 var(--space-5);
+}
+
+.admin-document-review-card dl > div {
+    border-bottom: 1px solid var(--border);
+    display: grid;
+    gap: var(--space-2);
+    grid-template-columns: minmax(100px, .7fr) minmax(0, 1.3fr);
+    padding-bottom: var(--space-2);
+}
+
+.admin-document-review-card dt {
+    color: var(--text-muted);
+}
+
+.admin-document-review-card dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.admin-document-review-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.admin-document-review-actions form {
+    margin: 0;
+}
+
+@media (max-width: 900px) {
+    .admin-user-edit-fields,
+    .admin-user-create-fields,
+    .admin-user-create-document-grid,
+    .admin-document-review-layout {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .admin-user-review-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .admin-user-edit-fields,
+    .admin-user-create-fields,
+    .admin-user-create-document-grid,
+    .admin-document-upload-fields,
+    .admin-user-password-form,
+    .admin-document-review-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

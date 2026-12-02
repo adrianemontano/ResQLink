@@ -27,7 +27,7 @@ class UpdateIncidentRequest extends FormRequest
             'notes' => ['sometimes', 'nullable', 'string', 'max:5000', function ($attribute, $value, $fail) {
                 $words = str_word_count(strip_tags((string) $value));
                 if ($words > 300) {
-                    $fail('The notes field must not exceed 300 words.');
+                    $fail('The situation field must not exceed 300 words.');
                 }
             }],
             'media' => ['nullable', 'array', 'max:5'],
@@ -37,5 +37,10 @@ class UpdateIncidentRequest extends FormRequest
                 'max:25600',
             ],
         ];
+    }
+
+    public function attributes(): array
+    {
+        return ['notes' => 'situation'];
     }
 }

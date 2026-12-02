@@ -7,10 +7,22 @@
             <h1>User Accounts</h1>
             <p>Admin-managed administrator, dispatcher, and Barangay Responder accounts.</p>
         </div>
-        <a class="button" href="{{ route('admin.users.create') }}">Create User</a>
+        <a class="button secondary dispatcher-view-button" href="{{ route('admin.users.create') }}">Create User</a>
     </div>
 
-    <form class="card filter-row admin-user-filter-row" method="GET" action="{{ route('admin.users.index') }}">
+    <form class="card filter-row admin-user-filter-row" method="GET" action="{{ route('admin.users.index') }}" data-auto-submit-filters>
+        <div class="admin-user-filter-field">
+            <label for="admin-user-search">Search users</label>
+            <input
+                id="admin-user-search"
+                type="search"
+                name="search"
+                value="{{ $search }}"
+                placeholder="Name, username, or email"
+                data-filter-search
+                data-reset-filters-on-clear
+            >
+        </div>
         <div class="admin-user-filter-field">
             <label for="admin-user-role-dropdown-trigger">Role</label>
             <x-dropdown
@@ -31,9 +43,15 @@
                 placeholder="All statuses"
             />
         </div>
-        <div class="filter-actions-group">
-            <button class="button secondary dispatcher-view-button" type="submit">Filter</button>
-            <a class="button secondary dispatcher-view-button" href="{{ route('admin.users.index') }}">Clear</a>
+        <div class="admin-user-filter-field">
+            <label for="admin-user-verification-dropdown-trigger">Volunteer verification</label>
+            <x-dropdown
+                id="admin-user-verification-dropdown"
+                name="verification"
+                :options="['all' => 'All', 'pending' => 'Pending', 'verified' => 'Verified']"
+                :value="$verificationFilter"
+                placeholder="All verification"
+            />
         </div>
     </form>
 
@@ -46,8 +64,9 @@
                         <th>Username</th>
                         <th>Email</th>
                         <th>Role</th>
-                        <th>Account</th>
-                        <th>Actions</th>
+                        <th>Status</th>
+                        <th>Verification</th>
+                        <th>Action</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -61,7 +80,13 @@
                                 default => ucfirst((string) $roleName),
                             };
                         @endphp
-                        <tr>
+                        <tr
+                            class="row-navigation"
+                            data-row-navigation
+                            data-row-url="{{ route('admin.users.edit', $managedUser) }}"
+                            tabindex="0"
+                            aria-label="Review {{ $managedUser->name }} user account"
+                        >
                             <td>{{ $managedUser->name }}</td>
                             <td>{{ $managedUser->username }}</td>
                             <td>{{ $managedUser->email }}</td>
@@ -72,21 +97,25 @@
                                 </span>
                             </td>
                             <td>
-                                <div class="actions inline">
-                                    <a class="button secondary dispatcher-view-button" href="{{ route('admin.users.edit', $managedUser) }}">Edit</a>
-                                    <form method="POST" action="{{ route('admin.users.activation', $managedUser) }}">
-                                        @csrf
-                                        @method('PATCH')
-                                        <button type="submit" class="button dispatcher-view-button {{ $managedUser->is_active ? 'danger' : 'secondary' }}">
-                                            {{ $managedUser->is_active ? 'Deactivate' : 'Activate' }}
-                                        </button>
-                                    </form>
-                                </div>
+                                @if ($managedUser->hasRole('volunteer'))
+                                    <span class="badge status-{{ $managedUser->volunteerProfile?->verification_status ?? 'pending' }}">
+                                        {{ $managedUser->volunteerProfile?->verification_status ?? 'Pending' }}
+                                    </span>
+                                @else
+                                    —
+                                @endif
+                            </td>
+                            <td>
+                                <a
+                                    class="button secondary dispatcher-view-button"
+                                    href="{{ route('admin.users.edit', $managedUser) }}"
+                                    aria-label="Review account for {{ $managedUser->name }}"
+                                >Review</a>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6">No managed user accounts have been created yet.</td>
+                            <td colspan="7">No managed user accounts have been created yet.</td>
                         </tr>
                     @endforelse
                 </tbody>

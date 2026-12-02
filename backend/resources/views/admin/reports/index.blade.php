@@ -27,7 +27,7 @@
         </div>
     </div>
 
-    <form class="card report-filter-row" method="GET" action="{{ route('admin.reports.index') }}">
+    <form class="card report-filter-row" method="GET" action="{{ route('admin.reports.index') }}" data-auto-submit-filters>
         <label for="report-period-dropdown-trigger">Reporting period</label>
         <x-dropdown
             id="report-period-dropdown"
@@ -151,6 +151,8 @@
             <p>No barangay totals for this period.</p>
         @endforelse
     </section>
+
+    @include('admin.reports.partials.team-dispatches')
 
     <section class="chart-card" aria-label="Incident frequency by date">
         <h2 class="chart-title">Incident frequency by date</h2>

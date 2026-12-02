@@ -16,6 +16,32 @@ class AdminRecordsAndReportsTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_admin_sidebar_places_reports_between_incidents_and_management(): void
+    {
+        $response = $this->actingAs($this->admin())
+            ->get(route('admin.reports.index'))
+            ->assertOk();
+        $html = $response->getContent() ?? '';
+        $incidentsStart = strpos($html, '<span class="admin-module-title">Incidents</span>');
+        $incidentsEnd = $incidentsStart === false ? false : strpos($html, '</details>', $incidentsStart);
+        $reportsTitle = strpos($html, '<span class="admin-module-title">Reports</span>');
+        $reportsLink = strpos($html, 'href="'.route('admin.reports.index').'"');
+        $management = strpos($html, '<span class="admin-module-title">Management</span>');
+
+        $this->assertNotFalse($incidentsEnd);
+        $this->assertNotFalse($incidentsStart);
+        $this->assertNotFalse($reportsTitle);
+        $this->assertNotFalse($reportsLink);
+        $this->assertNotFalse($management);
+        $this->assertTrue($incidentsEnd < $reportsLink && $reportsLink < $management);
+        $reportsLinkStart = strrpos(substr($html, 0, $reportsTitle), '<a');
+        $reportsLinkEnd = $reportsLinkStart === false ? false : strpos($html, '>', $reportsLinkStart);
+        $this->assertNotFalse($reportsLinkEnd);
+        $reportsLinkMarkup = substr($html, $reportsLinkStart, $reportsLinkEnd - $reportsLinkStart + 1);
+        $this->assertStringContainsString('admin-module-link active', $reportsLinkMarkup);
+        $this->assertStringContainsString('aria-current="page"', $reportsLinkMarkup);
+    }
+
     public function test_admin_can_search_incident_fields_and_reporter_identity(): void
     {
         $admin = $this->admin();
@@ -55,8 +81,47 @@ class AdminRecordsAndReportsTest extends TestCase
         ] as $search) {
             $this->get(route('admin.incidents.index', ['search' => $search]))
                 ->assertOk()
+                ->assertSee('data-row-url="'.route('admin.incidents.show', $incident).'"', false)
                 ->assertSee('INC-'.str_pad((string) $incident->id, 4, '0', STR_PAD_LEFT));
         }
+    }
+
+    public function test_admin_can_submit_an_incident_report_as_the_recorded_reporter(): void
+    {
+        $this->seed([RoleSeeder::class, ReferenceDataSeeder::class]);
+        $admin = $this->admin();
+
+        $this->actingAs($admin)->get(route('admin.incidents.create'))
+            ->assertOk()
+            ->assertSee('Your admin account will be recorded as the reporter.')
+            ->assertSee(route('admin.incidents.store'), false);
+
+        $response = $this->actingAs($admin)->post(route('admin.incidents.store'), [
+            'category' => 'Flood',
+            'barangay' => 'Lahug',
+            'nearest_landmark' => 'Barangay Hall',
+            'affected_population' => 25,
+            'latitude' => 10.3302,
+            'longitude' => 123.8988,
+            'impact_radius' => 300,
+            'notes' => 'Water is rising.',
+        ]);
+
+        $incident = Incident::query()->firstOrFail();
+        $response->assertRedirect(route('admin.incidents.show', $incident))
+            ->assertSessionHas('status', 'Incident report created successfully.');
+
+        $this->assertDatabaseHas('incidents', [
+            'id' => $incident->id,
+            'reported_by' => $admin->id,
+            'volunteer_id' => null,
+            'status' => 'Reported',
+        ]);
+        $this->assertDatabaseHas('incident_histories', [
+            'incident_id' => $incident->id,
+            'changed_by' => $admin->id,
+            'notes' => 'Incident report recorded by Admin.',
+        ]);
     }
 
     public function test_admin_can_filter_incident_records_by_category_and_status(): void
@@ -297,6 +362,8 @@ class AdminRecordsAndReportsTest extends TestCase
         foreach (['dispatcher', 'volunteer'] as $role) {
             $user = $this->userWithRole($role);
             $this->actingAs($user)->get(route('admin.incidents.index'))->assertForbidden();
+            $this->actingAs($user)->get(route('admin.incidents.create'))->assertForbidden();
+            $this->actingAs($user)->post(route('admin.incidents.store'))->assertForbidden();
             $this->actingAs($user)->get(route('admin.incidents.show', $incident))->assertForbidden();
             $this->actingAs($user)->get(route('admin.reports.index'))->assertForbidden();
         }

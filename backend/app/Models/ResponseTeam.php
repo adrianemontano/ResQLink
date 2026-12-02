@@ -25,4 +25,17 @@ class ResponseTeam extends Model
     {
         return $this->hasMany(Incident::class, 'dispatched_team_id');
     }
+
+    /**
+     * @return array<int, string>
+     */
+    public function memberNames(): array
+    {
+        return collect(preg_split('/[\r\n,]+/', (string) $this->members) ?: [])
+            ->map(fn (string $member): string => trim($member))
+            ->filter()
+            ->unique(fn (string $member): string => mb_strtolower($member))
+            ->values()
+            ->all();
+    }
 }

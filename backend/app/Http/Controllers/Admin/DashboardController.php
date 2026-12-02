@@ -5,12 +5,13 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Incident;
 use App\Models\User;
+use App\Services\TeamDispatchFrequencyService;
 use Carbon\CarbonImmutable;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function __invoke(): View
+    public function __invoke(TeamDispatchFrequencyService $teamFrequency): View
     {
         $volunteerQuery = User::query()->whereRelation('role', 'name', 'volunteer');
 
@@ -93,14 +94,6 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
-        // Single query for all incident counts instead of 3 separate COUNT queries
-        $incidentCounts = Incident::query()
-            ->selectRaw("COUNT(*) as total, SUM(status = ?) as completed", [Incident::STATUS_COMPLETED])
-            ->first();
-        $totalIncidents = (int) $incidentCounts->total;
-        $completedIncidents = (int) $incidentCounts->completed;
-        $openIncidents = $totalIncidents - $completedIncidents;
-
         return view('admin.dashboard', [
             'totalVolunteers' => (clone $volunteerQuery)->count(),
             'verifiedVolunteers' => (clone $volunteerQuery)->whereHas('volunteerProfile', fn ($query) => $query->where('verification_status', 'verified'))->count(),
@@ -119,6 +112,8 @@ class DashboardController extends Controller
             'trendMaximum' => max(1, $incidentTrend->max('total')),
             'trendTotal' => max(1, $incidentTrend->sum('total')),
             'recentIncidents' => $recentIncidents,
+            'teamFrequency' => $teamFrequency->summary(),
+            'teamFrequencyDays' => TeamDispatchFrequencyService::WINDOW_DAYS,
         ]);
     }
 }

@@ -30,4 +30,16 @@ class VolunteerProfile extends Model
     {
         return $this->hasMany(VolunteerDocument::class, 'volunteer_profile_id', 'user_id');
     }
+
+    public function hasApprovedRequiredDocuments(): bool
+    {
+        $approvedTypes = $this->documents()
+            ->where('review_status', 'approved')
+            ->whereIn('document_type', array_keys(VolunteerDocument::TYPES))
+            ->distinct()
+            ->pluck('document_type')
+            ->all();
+
+        return array_diff(array_keys(VolunteerDocument::TYPES), $approvedTypes) === [];
+    }
 }

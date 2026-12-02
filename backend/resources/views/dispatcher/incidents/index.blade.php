@@ -20,7 +20,7 @@
         </div>
     </div>
 
-    <form class="card filter-row incident-filter-row" method="GET" action="{{ route('dispatcher.incidents.index') }}">
+    <form class="card filter-row incident-filter-row" method="GET" action="{{ route('dispatcher.incidents.index') }}" data-auto-submit-filters>
         <input type="hidden" name="per_page" value="{{ $perPage }}">
         <label>Category
             <x-dropdown
@@ -47,10 +47,6 @@
                 :searchable="true"
             />
         </label>
-        <div class="filter-actions-group">
-            <button class="button secondary dispatcher-view-button" type="submit">Filter</button>
-            <a class="button secondary dispatcher-view-button" href="{{ route('dispatcher.incidents.index') }}">Clear</a>
-        </div>
     </form>
 
     <section class="card incident-results" data-incident-results aria-live="polite">
@@ -68,8 +64,10 @@
             const form = document.querySelector('.filter-row');
             const results = document.querySelector('[data-incident-results]');
             if (!form || !results) return;
+            let latestLoad = 0;
 
             const loadResults = async (url) => {
+                const loadId = ++latestLoad;
                 results.setAttribute('aria-busy', 'true');
                 try {
                     const response = await fetch(url, {
@@ -78,6 +76,7 @@
                     if (!response.ok) throw new Error('Unable to load incidents.');
                     const updatedResults = document.createElement('div');
                     updatedResults.innerHTML = await response.text();
+                    if (loadId !== latestLoad) return;
                     const currentPageSize = results.querySelector('#resqlink-pagination-per-page');
                     const updatedPageSize = updatedResults.querySelector('#resqlink-pagination-per-page');
                     if (currentPageSize && updatedPageSize) {
@@ -87,9 +86,10 @@
                     results.replaceChildren(...updatedResults.childNodes);
                     window.history.pushState({}, '', url);
                 } catch (error) {
+                    if (loadId !== latestLoad) return;
                     results.insertAdjacentHTML('afterbegin', '<p class="alert error">Unable to update incidents. Please try again.</p>');
                 } finally {
-                    results.removeAttribute('aria-busy');
+                    if (loadId === latestLoad) results.removeAttribute('aria-busy');
                 }
             };
 

@@ -19,17 +19,17 @@
 </div>
 
 <div class="field">
-    <label for="barangay">Barangay (required for Barangay Responders) <span class="required-asterisk" aria-hidden="true">*</span></label>
-    <input id="barangay" name="barangay" value="{{ old('barangay', $managedUser?->volunteerProfile?->barangay) }}" maxlength="100">
-    @error('barangay')
+    <label for="username">Username <span class="required-asterisk" aria-hidden="true">*</span></label>
+    <input id="username" name="username" value="{{ old('username', $managedUser?->username) }}" autocomplete="username" required>
+    @error('username')
         <div class="error-text">{{ $message }}</div>
     @enderror
 </div>
 
 <div class="field">
-    <label for="username">Username <span class="required-asterisk" aria-hidden="true">*</span></label>
-    <input id="username" name="username" value="{{ old('username', $managedUser?->username) }}" autocomplete="username" required>
-    @error('username')
+    <label for="barangay">Barangay (required for Barangay Responders) <span class="required-asterisk" aria-hidden="true">*</span></label>
+    <input id="barangay" name="barangay" value="{{ old('barangay', $managedUser?->volunteerProfile?->barangay) }}" maxlength="100">
+    @error('barangay')
         <div class="error-text">{{ $message }}</div>
     @enderror
 </div>

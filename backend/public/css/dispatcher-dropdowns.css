@@ -14,6 +14,9 @@
         grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
         gap: var(--space-3);
     }
+    .dispatcher-ui .dashboard-main form.filter-row.admin-user-filter-row {
+        grid-template-columns: minmax(220px, 1.5fr) repeat(3, minmax(140px, 1fr));
+    }
     .filter-actions-group {
         display: flex;
         align-items: center;

@@ -48,17 +48,39 @@ Required types (`VolunteerDocument::TYPES`): `endorsement_letter`,
 default disk under `volunteer-documents`; they are not exposed on the public
 disk. The current upload action saves `file_path`, `original_filename`, and
 server-detected `mime_type`. The model also represents review status, reviewer,
-and review time, but review and protected download actions remain to be added.
-Admin role and document-type selectors use the shared dropdown component;
-document types already uploaded for a volunteer remain disabled.
+and review time. Admins can download and review documents; volunteer profile
+verification is blocked until every required type has an approved review.
+Rejecting a required document or uploading a new pending document returns a
+verified profile to pending.
+The Admin user list displays volunteer verification state, supports searching
+by name, username, or email, and links volunteer rows directly to document
+review. Clicking a user row or its Review action opens a View/Review page with
+the Edit control in the page header; Save Changes and Cancel stay hidden until
+Edit is selected. User details appear in four
+full-width cards ordered Personal Information, Reset Password, Volunteer
+Information & Verification, and Upload Document. The username is part of
+Personal Information; admins enable editing there without disabling volunteer
+verification or document actions. Each uploaded document has one View action
+that opens a detail page with a private preview, Download, Approve, and Reject
+controls. The final card supports both drag-and-drop document selection and
+the standard file picker. Volunteer documents can also be optionally uploaded
+while creating the account using one drag-and-drop or browse field for each
+required document type. The upload fields appear when Barangay Responder is
+selected; new documents start pending review.
+Clearing the search resets the search and all list filters. Search
+submits on Enter. Role,
+document-type, and verification selectors use the shared dropdown component;
+document types already uploaded for a volunteer remain disabled. Role, account
+status, and verification filters apply immediately when a dropdown selection
+changes.
 
 ## Routes and permissions
 
 Authentication uses Laravel session login/logout. `GET /` redirects to `/login`.
 `GET /dashboard` (`DashboardRedirectController`) sends each user to their role
 dashboard. The `role` middleware alias (`EnsureUserHasRole`) protects every
-role-specific group, and each mutating form request re-checks the admin role in
-its `authorize()` method.
+role-specific group; mutating FormRequests also authorize Admin actions where
+those requests are used.
 
 | Route name | Method and URL | Purpose |
 | --- | --- | --- |
@@ -66,11 +88,15 @@ its `authorize()` method.
 | `logout` | `POST /logout` | Sign out |
 | `dashboard` | `GET /dashboard` | Redirect to the role dashboard |
 | `admin.dashboard` | `GET /admin/dashboard` | Admin landing page |
-| `admin.users.index/create/store/edit/update` | `/admin/users…` | List, create, edit users |
+| `admin.users.index/create/store/edit/update` | `/admin/users…` | List, create, edit users; volunteer creation accepts optional documents in the same form |
 | `admin.users.password` | `PATCH /admin/users/{user}/password` | Reset password |
 | `admin.users.activation` | `PATCH /admin/users/{user}/activation` | Toggle active/inactive |
 | `admin.users.verification` | `PATCH /admin/users/{user}/verification` | Verify or revert a volunteer |
 | `admin.users.documents.store` | `POST /admin/users/{user}/documents` | Upload a volunteer document |
+| `admin.users.documents.show` | `GET /admin/users/{user}/documents/{document}` | Download an owned private document |
+| `admin.users.documents.review.show` | `GET /admin/users/{user}/documents/{document}/review` | View document details and review controls |
+| `admin.users.documents.preview` | `GET /admin/users/{user}/documents/{document}/preview` | Privately preview an owned PDF or image document |
+| `admin.users.documents.review` | `PATCH /admin/users/{user}/documents/{document}/review` | Approve or reject a document |
 
 Admin user and document routes sit in the `auth` + `role:admin` group. Volunteer
 routes sit in the `auth` + `role:volunteer` group.
@@ -84,9 +110,15 @@ routes sit in the `auth` + `role:volunteer` group.
 - **Document:** `document_type` must be one of the three types and unique per
   volunteer (field error on `document_type`); `document` must be a PDF/JPG/PNG up
   to 5 MB (field error on `document`).
-- **Review:** Approve/reject request validation is not yet implemented.
-- **Self-protection:** Self-deactivation and self-role-change protection must be
-  confirmed against the approved account-management rules.
+- **Documents on create:** optional `documents` entries are accepted only for
+  volunteer accounts, keyed by required document type, and must be PDF/JPG/PNG
+  files up to 5 MB. New records start with `pending` review status.
+- **Review and verification:** Review status must be `approved` or `rejected`;
+  all three required document types must be approved before profile verification.
+  Rejecting a document or uploading a new pending document resets profile
+  verification to pending.
+- **Self-protection:** Admins cannot deactivate their own account or remove their
+  own admin role.
 
 ## Authorization and inactive/unverified volunteers
 
@@ -114,9 +146,10 @@ models, requests, and queries.
   middleware alias in `bootstrap/app.php`.
 - `TASK1-004` (role authorization, reject inactive volunteers):
   `EnsureUserHasRole` and `StoreIncidentRequest::authorize()`.
-- `TASK1-005` (volunteer document persistence): `VolunteerDocument` model,
-  migration, and `Admin\UserController::uploadDocument`. Protected download and
-  individual document review remain outstanding.
+- `TASK1-005` (volunteer document persistence and review): `VolunteerDocument`
+  model, private storage, `Admin\VolunteerDocumentController`, protected
+  download, per-document review, and verification gating in
+  `Admin\UserController::toggleVerification`.
 - `TASK1-006` (active/inactive availability): `users.is_active`, the toggle
   action, and the `Active`/`Inactive` display in the users table.
 - `TASK1-007` (validation and safe errors): the admin form requests return
@@ -124,9 +157,7 @@ models, requests, and queries.
 
 ## Verification status
 
-Current core coverage lives in
-`backend/tests/Feature/WebAuthenticationTest.php`. It covers authentication,
-basic role authorization, Admin creation of a Dispatcher, and inactive
-Dispatcher login. Admin user search, protected document retrieval, document
-review, and their focused tests remain outstanding. See
-`docs/tasks-2/jassy/task1-remaining-user-access.md` for the current gap list.
+Focused coverage for user access, private document handling, document review,
+and verification gating lives in
+`backend/tests/Feature/AdminUserAccessTest.php`; authentication coverage lives
+in `backend/tests/Feature/WebAuthenticationTest.php`.

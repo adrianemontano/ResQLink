@@ -60,8 +60,8 @@
             </div>
 
             <div class="status-modal-actions">
-                <a href="{{ route('dispatcher.incidents.show', $incident) }}" class="btn-secondary-modal" style="text-decoration: none; display: inline-flex; align-items: center;">Back</a>
-                <button type="submit" class="btn-danger-modal" @if ($activeTeams->isEmpty()) disabled @endif>Confirm Cancellation</button>
+                <a href="{{ route('dispatcher.incidents.show', $incident) }}" class="button secondary dispatcher-view-button">Back</a>
+                <button type="submit" class="button danger" @if ($activeTeams->isEmpty()) disabled @endif>Confirm Cancellation</button>
             </div>
         </form>
     </section>
