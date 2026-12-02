@@ -10,7 +10,7 @@
     <div class="header-row">
         <div>
             <h1>Barangay Responder Dashboard</h1>
-            <p>A clear view of the incidents you have reported and the difference you are making.</p>
+            <p>Track the incidents you've reported and their current status.</p>
         </div>
         <a class="button" href="{{ route('volunteer.incidents.create') }}">Report an incident</a>
     </div>
@@ -18,14 +18,14 @@
     <div class="volunteer-dashboard">
         <section class="volunteer-hero" aria-labelledby="volunteer-hero-title">
             <div class="volunteer-hero-copy">
-                <span class="volunteer-hero-kicker">Every report moves response forward</span>
-                <h2 id="volunteer-hero-title">Your community counts on clear information.</h2>
-                <p>Share what is happening. Dispatchers use your reports to understand local needs and coordinate support.</p>
+                <span class="volunteer-hero-kicker">You're our eyes on the ground</span>
+                <h2 id="volunteer-hero-title">Report early. Report accurately.</h2>
+                <p>Your report is often the first thing dispatchers hear. Pin the exact spot, add a landmark, and estimate how many people are affected so the right help arrives faster.</p>
             </div>
             <div class="volunteer-hero-total" aria-label="{{ $totalReports }} reports submitted by you">
-                <span>Your reports</span>
+                <span>Reports submitted</span>
                 <strong>{{ number_format($totalReports) }}</strong>
-                <small>submitted to date</small>
+                <small>since you joined</small>
             </div>
         </section>
 
