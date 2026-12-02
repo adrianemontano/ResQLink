@@ -12,7 +12,10 @@ use Illuminate\Support\Facades\Notification;
 
 class IncidentSubmissionService
 {
-    public function __construct(private IncidentSeverityService $severityService) {}
+    public function __construct(
+        private IncidentSeverityService $severityService,
+        private IncidentPhotoService $photoService,
+    ) {}
 
     public function submit(array $data, User $reporter): Incident
     {
@@ -54,13 +57,7 @@ class IncidentSubmissionService
             ]);
 
             if ($photo instanceof UploadedFile) {
-                $path = $photo->store('incident-photos', 'local');
-                $incident->photos()->create([
-                    'file_path' => $path,
-                    'original_name' => $photo->getClientOriginalName(),
-                    'mime_type' => $photo->getMimeType() ?: 'image/jpeg',
-                    'size' => $photo->getSize(),
-                ]);
+                $this->photoService->attach($incident, $photo);
             }
 
             return $incident;

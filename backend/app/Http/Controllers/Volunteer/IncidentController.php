@@ -3,16 +3,22 @@
 namespace App\Http\Controllers\Volunteer;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Volunteer\Concerns\AuthorizesVolunteerIncident;
 use App\Http\Requests\StoreIncidentRequest;
 use App\Http\Requests\UpdateIncidentRequest;
 use App\Models\Incident;
+use App\Services\IncidentPhotoService;
 use App\Services\IncidentSubmissionService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class IncidentController extends Controller
 {
+    use AuthorizesVolunteerIncident;
+
     public function create(): View
     {
         return view('volunteer.incidents.create');
@@ -50,31 +56,33 @@ class IncidentController extends Controller
     {
         $this->verifyVolunteerOwnsIncident($incident);
 
+        $incident->load('photos');
+
         return view('volunteer.incidents.edit', compact('incident'));
     }
 
     public function update(
         UpdateIncidentRequest $request,
         Incident $incident,
+        IncidentPhotoService $photoService,
     ): RedirectResponse {
         $this->verifyVolunteerOwnsIncident($incident);
 
         $data = $request->validated();
+        $photo = $data['photo'] ?? null;
+        unset($data['photo']);
 
-        $incident->update($data);
+        DB::transaction(function () use ($incident, $data, $photo, $photoService): void {
+            $incident->update($data);
+
+            // A photo can only be added when the report has none; the request
+            // rejects uploads for incidents that already have one.
+            if ($photo instanceof UploadedFile) {
+                $photoService->attach($incident, $photo);
+            }
+        });
 
         return redirect()->route('volunteer.dashboard')
             ->with('status', 'Incident report updated successfully.');
-    }
-
-    protected function verifyVolunteerOwnsIncident(Incident $incident): void
-    {
-        $user = Auth::user();
-
-        if (! $user?->hasRole('volunteer')
-            || $incident->volunteer_id !== $user->id
-        ) {
-            abort(403, 'Unauthorized action.');
-        }
     }
 }

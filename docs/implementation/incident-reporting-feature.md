@@ -52,13 +52,32 @@ The web form (`multipart/form-data`) has an optional photo field
 - `resources/js/volunteer-incident-photo.js` resizes large photos in the browser
   (longest side 1,920 px, JPEG, target about 1.5 MB). Phone camera photos are
   often 3–10 MB, and PHP's default `upload_max_filesize` is 2 MB.
-- The photo is stored on the private `local` disk by `IncidentSubmissionService`
-  and appears on the Dispatcher incident page ("Incident Photo & Attachment")
-  and through the protected Dispatcher/Admin photo routes.
+- The photo is stored on the private `local` disk by `IncidentPhotoService`
+  (called from `IncidentSubmissionService`) and appears on the Dispatcher
+  incident page ("Incident Photo & Attachment") and through the protected
+  Dispatcher/Admin photo routes.
 - Browsers do not keep a selected file after a validation error, so the
   volunteer must take the photo again if the form is returned with errors.
 - Coverage: `tests/Feature/VolunteerIncidentPhotoTest.php` (written, not yet
   executed).
+
+### Incident photo on Edit Incident
+
+- **Existing photo, read-only:** if the incident has a photo, the Edit Incident
+  page (`/volunteer/incidents/{incident}/edit`) shows it in the same place as
+  the photo field on Submit Incident (after the location note, before Notes),
+  using `volunteer/incidents/partials/photo-existing.blade.php`: the photo
+  opens full size in a new tab and can be downloaded. It is served by
+  `Volunteer\IncidentPhotoController` through
+  `GET /volunteer/incidents/{incident}/photos/{photo}` (`volunteer.incidents.photo.show`)
+  and `.../download` (`volunteer.incidents.photo.download`). Only the volunteer
+  who reported the incident can load it; other users get 403.
+- **Add a photo when there is none:** if the incident has no photo, the Edit
+  form shows the same photo field as the Create form, and the `PATCH` update
+  stores it with `IncidentPhotoService`.
+- **No replacing or deleting:** `UpdateIncidentRequest` rejects a `photo`
+  upload when the incident already has one ("This incident already has a
+  photo."), so the evidence dispatchers already reviewed is never overwritten.
 
 Development testing requires an active volunteer user with a related
 `volunteer_profiles.verification_status` value of `verified`.
@@ -148,3 +167,4 @@ is unavailable. Volunteers can enter latitude, longitude, and impact radius
 manually; placing a map pin and moving the radius slider continue to fill those
 fields automatically. The server validates the same required location fields
 for either entry method.
+

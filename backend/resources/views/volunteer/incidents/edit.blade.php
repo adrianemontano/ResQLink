@@ -13,7 +13,7 @@
 @section('content')
     <div class="header-row"><div><h1>Edit Incident</h1><p>Update the incident details.</p></div><a class="button secondary dispatcher-view-button" href="{{ route('volunteer.incidents.index') }}">Back to reports</a></div>
     <div class="volunteer-report-grid">
-        <form class="card volunteer-form-card" method="POST" action="{{ route('volunteer.incidents.update', $incident) }}" novalidate>
+        <form class="card volunteer-form-card" method="POST" action="{{ route('volunteer.incidents.update', $incident) }}" enctype="multipart/form-data" novalidate>
             @csrf
             @method('PATCH')
             <div class="volunteer-section-head">Incident details</div>
@@ -23,6 +23,12 @@
             <div class="volunteer-field-row"><div class="volunteer-field"><label for="latitude">Latitude</label><input id="latitude" name="latitude" type="number" step="any" min="-90" max="90" required readonly value="{{ old('latitude', $incident->latitude) }}" data-location></div><div class="volunteer-field"><label for="longitude">Longitude</label><input id="longitude" name="longitude" type="number" step="any" min="-180" max="180" required readonly value="{{ old('longitude', $incident->longitude) }}" data-location></div></div>
             <x-volunteer-field label="Impact radius (metres)" name="impact_radius" type="number" step="any" min="0.01" :value="max(300, old('impact_radius', $incident->impact_radius))" required placeholder="Enter radius or use map slider" />
             <p class="volunteer-synced-note">ⓘ Latitude, longitude, and nearest landmark auto-update when you place a pin on the map. You can also type a landmark manually.</p>
+            {{-- Same spot as on Submit Incident. A photo can be added only when the report has none; an existing one is read-only. --}}
+            @if ($photo = $incident->photos->first())
+                @include('volunteer.incidents.partials.photo-existing', ['photo' => $photo])
+            @else
+                @include('volunteer.incidents.partials.photo-field')
+            @endif
             <x-volunteer-field label="Notes" name="notes" type="textarea" placeholder="Anything dispatchers should know before they respond" :value="old('notes', $incident->notes)" required />
             <div class="volunteer-form-footer"><button class="button" type="submit" data-submit-incident>Update Incident Report</button></div>
         </form>

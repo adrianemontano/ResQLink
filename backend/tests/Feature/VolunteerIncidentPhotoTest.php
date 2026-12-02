@@ -71,6 +71,71 @@ class VolunteerIncidentPhotoTest extends TestCase
         $this->assertDatabaseCount('incidents', 0);
     }
 
+    public function test_volunteer_can_add_a_photo_while_editing_a_report_without_one(): void
+    {
+        $volunteer = $this->verifiedVolunteer();
+        $incident = $this->submitIncident($volunteer);
+
+        $this->actingAs($volunteer)->get(route('volunteer.incidents.edit', $incident))
+            ->assertOk()
+            ->assertSee('enctype="multipart/form-data"', false)
+            ->assertSee('Take photo');
+
+        $this->actingAs($volunteer)
+            ->patch(route('volunteer.incidents.update', $incident), [
+                'notes' => 'Photo added later.',
+                'photo' => $this->tinyPng(),
+            ])
+            ->assertRedirect(route('volunteer.dashboard'))
+            ->assertSessionHasNoErrors();
+
+        $photo = $incident->photos()->firstOrFail();
+        Storage::disk('local')->assertExists($photo->file_path);
+    }
+
+    public function test_edit_page_shows_existing_photo_to_its_reporter_only(): void
+    {
+        $volunteer = $this->verifiedVolunteer();
+        $incident = $this->submitIncident($volunteer, withPhoto: true);
+        $photo = $incident->photos()->firstOrFail();
+        $photoUrl = route('volunteer.incidents.photo.show', [$incident, $photo]);
+
+        $this->actingAs($volunteer)->get(route('volunteer.incidents.edit', $incident))
+            ->assertOk()
+            ->assertSee($photoUrl, false)
+            ->assertDontSee('Take photo');
+        $this->actingAs($volunteer)->get($photoUrl)->assertOk();
+
+        $this->actingAs($this->verifiedVolunteer())->get($photoUrl)->assertForbidden();
+    }
+
+    public function test_existing_photo_cannot_be_replaced_while_editing(): void
+    {
+        $volunteer = $this->verifiedVolunteer();
+        $incident = $this->submitIncident($volunteer, withPhoto: true);
+
+        $this->actingAs($volunteer)
+            ->patch(route('volunteer.incidents.update', $incident), ['photo' => $this->tinyPng()])
+            ->assertSessionHasErrors('photo');
+
+        $this->assertSame(1, $incident->photos()->count());
+    }
+
+    private function submitIncident(User $volunteer, bool $withPhoto = false): Incident
+    {
+        $this->actingAs($volunteer)
+            ->post(route('volunteer.incidents.store'), $this->incidentData($withPhoto ? ['photo' => $this->tinyPng()] : []))
+            ->assertSessionHasNoErrors();
+
+        return Incident::query()->latest('id')->firstOrFail();
+    }
+
+    private function tinyPng(): UploadedFile
+    {
+        // A real 1×1 PNG, so the test does not need the GD extension.
+        return UploadedFile::fake()->createWithContent('incident.png', base64_decode(self::TINY_PNG));
+    }
+
     /**
      * @param  array<string, mixed>  $overrides
      * @return array<string, mixed>

@@ -26,6 +26,22 @@ class UpdateIncidentRequest extends FormRequest
                     $fail('The notes field must not exceed 300 words.');
                 }
             }],
+            // Volunteers may add a photo only when the report has none, so the
+            // evidence dispatchers already reviewed is never replaced.
+            'photo' => ['nullable', 'image', 'mimes:jpeg,jpg,png', 'max:5120', function ($attribute, $value, $fail) {
+                if ($this->route('incident')?->photos()->exists()) {
+                    $fail('This incident already has a photo.');
+                }
+            }],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'photo.image' => 'Photo must be an image.',
+            'photo.mimes' => 'Photo must be JPEG, JPG, or PNG.',
+            'photo.max' => 'Photo must not exceed 5 MB.',
         ];
     }
 }
