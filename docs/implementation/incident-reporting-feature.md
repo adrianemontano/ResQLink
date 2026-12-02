@@ -65,7 +65,7 @@ The web form (`multipart/form-data`) has an optional photo field
 
 - **Existing photo, read-only:** if the incident has a photo, the Edit Incident
   page (`/volunteer/incidents/{incident}/edit`) shows it in the same place as
-  the photo field on Submit Incident (after the location note, before Notes),
+  the photo field on Submit Incident (after the location note, before Situation),
   using `volunteer/incidents/partials/photo-existing.blade.php`: the photo
   opens full size in a new tab and can be downloaded. It is served by
   `Volunteer\IncidentPhotoController` through
@@ -168,3 +168,8 @@ manually; placing a map pin and moving the radius slider continue to fill those
 fields automatically. The server validates the same required location fields
 for either entry method.
 
+## Volunteer form labels and buttons
+
+- The `notes` field is labelled **Situation** on Submit Incident and Edit
+  Incident. The database column and request field stay `notes`; validation
+  messages call it "situation".

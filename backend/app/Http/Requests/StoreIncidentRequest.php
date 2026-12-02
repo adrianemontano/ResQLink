@@ -28,6 +28,12 @@ class StoreIncidentRequest extends FormRequest
         ];
     }
 
+    public function attributes(): array
+    {
+        // The form labels the `notes` field "Situation".
+        return ['notes' => 'situation'];
+    }
+
     public function messages(): array
     {
         return [
