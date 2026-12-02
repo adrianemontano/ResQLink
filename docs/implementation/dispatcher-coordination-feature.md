@@ -46,6 +46,28 @@ entries use rounded status badges with a leading dot, matching the Received
 badge style. The Update Status and Add Update controls use compact sizing and
 return to full width on narrow screens.
 
+Admins manage response teams from `admin.teams.index`: `admin.teams.store`
+creates teams, while `admin.teams.members.store` and
+`admin.teams.members.destroy` add or remove manually entered member names.
+`admin.teams.toggle` controls team availability. Member names remain compatible
+with legacy comma- or newline-separated values in `response_teams.members`;
+Team Availability displays the same normalized roster without editing it.
+Team membership does not require ResQLink user accounts. The teams page opens
+with the member-management table; team creation is launched from its Add Team
+button in a modal. The roster list can be filtered by active/inactive status
+and searched by team name or team-leader name; both filters persist through
+pagination. GET filter dropdowns auto-submit on selection, and search fields
+submit only when Enter is pressed.
+
+**TASK3 (Angela) — Response-team details:** Admins can view team information,
+rosters, dispatch counts, and availability from `admin.teams.show`, then edit
+team details and availability through `admin.teams.edit` and
+`admin.teams.update`. Selecting a team name opens its details, where Edit and
+Activate/Deactivate controls are available. Team rows also open details when
+clicked, with a View button as an alternative. The list omits the Members
+column; from team details, admins can remove roster members or add multiple
+names using repeatable fields.
+
 The map is intentionally read-only. Dispatchers inspect incident locations and
 open details from markers; incident creation remains in the volunteer reporting
 workflow, so clicking an empty map area does not open a save modal.
@@ -117,6 +139,8 @@ filtering, details, map rendering, valid and invalid status transitions,
 history persistence, completed visibility, and authorization. The focused
 suite passes with 5 tests and 24 assertions; the full suite passes with 19
 tests and 69 assertions.
+Admin response-team creation and member-list management are covered by
+`tests/Feature/AdminTeamManagementTest.php`.
 
 ## Recommended next enhancements
 

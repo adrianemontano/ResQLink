@@ -15,7 +15,13 @@
     </thead>
     <tbody>
         @forelse ($incidents as $incident)
-            <tr>
+            <tr
+                class="row-navigation"
+                data-row-navigation
+                data-row-url="{{ route('dispatcher.incidents.show', $incident) }}"
+                tabindex="0"
+                aria-label="View incident INC-{{ str_pad($incident->id, 4, '0', STR_PAD_LEFT) }} details"
+            >
                 <td data-label="Incident ID">INC-{{ str_pad($incident->id, 4, '0', STR_PAD_LEFT) }}</td>
                 <td data-label="Reported by">
                     <strong>{{ $incident->reporter?->name ?? '—' }}</strong>
