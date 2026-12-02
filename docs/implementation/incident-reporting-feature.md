@@ -185,3 +185,7 @@ The sync also works the other way (`resources/js/volunteer-map-pin.js`):
 - The `notes` field is labelled **Situation** on Submit Incident and Edit
   Incident. The database column and request field stay `notes`; validation
   messages call it "situation".
+- Buttons on volunteer pages use the standard `.button` size (primary or
+  `secondary`), without the compact `dispatcher-view-button` style, so they
+  share one height, font size and padding. Buttons inside table rows keep the
+  app-wide compact table size.

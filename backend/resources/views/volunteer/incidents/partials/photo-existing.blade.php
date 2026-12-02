@@ -16,7 +16,7 @@
         <figcaption>
             <span>{{ $photoName }} · {{ round(($photo->size ?? 0) / 1024, 1) }} KB</span>
             <span class="volunteer-photo-preview-actions">
-                <a href="{{ route('volunteer.incidents.photo.download', [$incident, $photo]) }}" class="button secondary dispatcher-view-button">Download</a>
+                <a href="{{ route('volunteer.incidents.photo.download', [$incident, $photo]) }}" class="button secondary">Download</a>
             </span>
         </figcaption>
     </figure>

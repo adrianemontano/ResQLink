@@ -126,7 +126,7 @@
                     <span class="volunteer-eyebrow">Your activity</span>
                     <h2>Recent reports</h2>
                 </div>
-                <a class="button secondary dispatcher-view-button" href="{{ route('volunteer.incidents.index') }}">View all reports</a>
+                <a class="button secondary" href="{{ route('volunteer.incidents.index') }}">View all reports</a>
             </div>
             @forelse ($recentIncidents as $incident)
                 <article class="volunteer-recent-row">

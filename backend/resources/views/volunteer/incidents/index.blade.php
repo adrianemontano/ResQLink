@@ -13,7 +13,7 @@
         @if ($incidents->isEmpty())
             <div class="alert info">
                 You have not submitted any incident reports yet.
-                <a class="button secondary dispatcher-view-button" href="{{ route('volunteer.incidents.create') }}">Submit your first report</a>
+                <a class="button secondary" href="{{ route('volunteer.incidents.create') }}">Submit your first report</a>
             </div>
         @else
             <div class="table-scroll">
@@ -39,7 +39,7 @@
                                 <td><span class="badge severity-{{ strtolower($incident->severity ?: 'unrated') }}">{{ $incident->severity ?: 'Unrated' }}</span></td>
                                 <td>{{ ($incident->reported_at ?? $incident->created_at)->format('M j, Y') }}</td>
                                 <td>
-                                    <a class="button secondary dispatcher-view-button" href="{{ route('volunteer.incidents.edit', $incident) }}">Edit</a>
+                                    <a class="button secondary" href="{{ route('volunteer.incidents.edit', $incident) }}">Edit</a>
                                 </td>
                             </tr>
                         @endforeach

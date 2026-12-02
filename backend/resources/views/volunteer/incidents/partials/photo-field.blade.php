@@ -27,8 +27,8 @@
         <figcaption>
             <span data-photo-name></span>
             <span class="volunteer-photo-preview-actions">
-                <label for="incident-photo-camera" class="button secondary dispatcher-view-button" role="button" data-photo-take>Retake</label>
-                <button type="button" class="button secondary dispatcher-view-button" data-photo-remove>Remove</button>
+                <label for="incident-photo-camera" class="button secondary" role="button" data-photo-take>Retake</label>
+                <button type="button" class="button secondary" data-photo-remove>Remove</button>
             </span>
         </figcaption>
     </figure>
@@ -44,7 +44,7 @@
             <h2 id="volunteer-camera-title">Take a photo</h2>
             <video data-camera-video autoplay playsinline muted></video>
             <div class="volunteer-camera-actions">
-                <button type="button" class="button secondary dispatcher-view-button" data-camera-cancel>Cancel</button>
+                <button type="button" class="button secondary" data-camera-cancel>Cancel</button>
                 <button type="button" class="button" data-camera-capture>Capture</button>
             </div>
         </div>
