@@ -18,7 +18,8 @@ verified for development web login and incident-reporting demonstrations.
 When an admin creates a volunteer, the form records the volunteer's barangay
 and creates the related `volunteer_profiles` row with `verification_status` set
 to `pending`. An admin must verify that profile before incident submission is
-allowed.
+allowed. Verification is available only after all three required volunteer
+documents have been reviewed and approved.
 
 Dispatcher accounts do not require volunteer profile fields. If an account's
 role is changed to volunteer, a pending volunteer profile is created; changing
@@ -86,7 +87,8 @@ records.
 - `TASK1-004` The system authorizes actions by role; inactive volunteer accounts
   cannot submit or access volunteer functions.
 - `TASK1-005` An admin can record each required volunteer document type and its
-  file reference or uploaded file metadata.
+  file reference or uploaded file metadata, review each document, and verify a
+  volunteer only after all required documents are approved.
 - `TASK1-006` The system distinguishes account availability using `active` or
   `inactive`; workflow `status` is reserved for incidents.
 - `TASK1-007` Validation errors and duplicate account details are displayed
@@ -117,6 +119,8 @@ The feature is complete when:
 - Protected routes reject unauthenticated users.
 - Role-inappropriate routes/actions are rejected.
 - All three required volunteer document types can be recorded and reviewed.
+- A volunteer cannot be verified until all three required documents are
+  approved; rejecting a required document returns a verified profile to pending.
 - Inactive volunteers are prevented from volunteer operations.
 - Validation and authorization behavior is documented and the implementation
   follows the naming conventions.
@@ -165,7 +169,8 @@ requirement is added or removed.
   requests.
 - **TASK1-005:** Create document persistence and relationships; validate
   document type/file metadata, prevent duplicate required types per volunteer,
-  and authorize admin access.
+  authorize admin access, and require every required document to be approved
+  before profile verification.
 - **TASK1-006:** Store and validate the account availability field using
   `active`/`inactive`; keep it separate from incident status in models, requests,
   and queries.
@@ -184,6 +189,9 @@ three required types and unique-per-volunteer type protection. Uploaded files
 are stored through Laravel's non-public default disk. Automated coverage is
 defined in backend/tests/Feature/WebAuthenticationTest.php and the admin
 records/report feature test file.
+
+The Admin user list supports name, username, and email search. Clearing that
+search returns the unfiltered user list and clears the active list filters.
 
 TASK1 also provides Sanctum personal-access-token operations for the planned
 Expo client at `/api/mobile/login`, `/api/mobile/user`,

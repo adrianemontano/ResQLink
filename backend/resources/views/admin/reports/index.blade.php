@@ -27,7 +27,7 @@
         </div>
     </div>
 
-    <form class="card report-filter-row" method="GET" action="{{ route('admin.reports.index') }}">
+    <form class="card report-filter-row" method="GET" action="{{ route('admin.reports.index') }}" data-auto-submit-filters>
         <label for="report-period-dropdown-trigger">Reporting period</label>
         <x-dropdown
             id="report-period-dropdown"
