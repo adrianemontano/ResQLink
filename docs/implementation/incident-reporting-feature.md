@@ -168,6 +168,18 @@ manually; placing a map pin and moving the radius slider continue to fill those
 fields automatically. The server validates the same required location fields
 for either entry method.
 
+The sync also works the other way (`resources/js/volunteer-map-pin.js`):
+
+- Typing a latitude and longitude moves the pin, recenters the map, and fills
+  the barangay and nearest landmark, the same as placing the pin. The map
+  updates half a second after typing stops.
+- Typing an impact radius redraws the circle and moves the slider. The slider
+  covers 100–3,000 m; a typed value outside that range is kept in the field and
+  drawn on the map, and the slider stops at its nearest end.
+- On page load, saved coordinates (Edit Incident, or a form returned with
+  errors) appear as a pin, and the saved radius is kept rather than reset to
+  the slider's 300 m default.
+
 ## Volunteer form labels and buttons
 
 - The `notes` field is labelled **Situation** on Submit Incident and Edit
