@@ -11,6 +11,13 @@ The selector uses the barangay names from the local Cebu City map dataset, so
 the incident list can be filtered by an existing mapped barangay. Dispatchers
 can open a full incident summary and update status only through `Reported`,
 `Received`, `Dispatched`, and `Completed`, one step forward at a time.
+From `Dispatched`, the cancel-dispatch action returns the incident to
+`Received`; a repeated `Dispatched` update may add response teams.
+Dispatcher dashboard and incident lists share 10/25/50 pagination controls,
+preserving active filters and the selected page size. Team Availability uses
+the same controls, with status filters applied across pages and counts covering
+all teams. Its search bar matches partial team names and team-leader names, and
+the search term is retained while paging or changing status filters.
 
 If a dispatcher picks a status that skips a step (for example `Reported` to
 `Completed`), the incident is not changed and the TASK3 Update Status form
@@ -23,6 +30,43 @@ transitions is pending PM approval.
 Each accepted status change stores the acting dispatcher, timestamp, status
 reference, and optional note in `incident_histories`. Completed incidents remain
 available in the queue and map for historical review.
+
+**TASK3 — Completion and history details:** Completing an incident is final.
+Dispatchers can still inspect its details and activity, but status changes,
+dispatch actions, new updates, and history-note edits are blocked. The completion
+confirmation appears immediately after the status update. The activity table
+hides its Team column; team names are shown above the notes when a history
+entry's View dialog is opened. Incident filter menus, the status action menu, and
+the team search use consistent rounded panels, option spacing, and warm hover
+states.
+The Add Update category menu uses the shared dropdown component and matching
+option hover behavior.
+The history table uses a compact layout, and Update and Cancelled Dispatch
+entries use rounded status badges with a leading dot, matching the Received
+badge style. The Update Status and Add Update controls use compact sizing and
+return to full width on narrow screens.
+
+Admins manage response teams from `admin.teams.index`: `admin.teams.store`
+creates teams, while `admin.teams.members.store` and
+`admin.teams.members.destroy` add or remove manually entered member names.
+`admin.teams.toggle` controls team availability. Member names remain compatible
+with legacy comma- or newline-separated values in `response_teams.members`;
+Team Availability displays the same normalized roster without editing it.
+Team membership does not require ResQLink user accounts. The teams page opens
+with the member-management table; team creation is launched from its Add Team
+button in a modal. The roster list can be filtered by active/inactive status
+and searched by team name or team-leader name; both filters persist through
+pagination. GET filter dropdowns auto-submit on selection, and search fields
+submit only when Enter is pressed.
+
+**TASK3 (Angela) — Response-team details:** Admins can view team information,
+rosters, dispatch counts, and availability from `admin.teams.show`, then edit
+team details and availability through `admin.teams.edit` and
+`admin.teams.update`. Selecting a team name opens its details, where Edit and
+Activate/Deactivate controls are available. Team rows also open details when
+clicked, with a View button as an alternative. The list omits the Members
+column; from team details, admins can remove roster members or add multiple
+names using repeatable fields.
 
 The map is intentionally read-only. Dispatchers inspect incident locations and
 open details from markers; incident creation remains in the volunteer reporting
@@ -147,6 +191,8 @@ filtering, details, map rendering, valid and invalid status transitions,
 history persistence, completed visibility, and authorization. The focused
 suite passes with 5 tests and 24 assertions; the full suite passes with 19
 tests and 69 assertions.
+Admin response-team creation and member-list management are covered by
+`tests/Feature/AdminTeamManagementTest.php`.
 
 ## Recommended next enhancements
 

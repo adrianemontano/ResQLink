@@ -11,7 +11,7 @@
             <h1>Admin Dashboard</h1>
             <p>Operational overview for account administration, Barangay Responder readiness, and incident response.</p>
         </div>
-        <a class="button" href="{{ route('admin.users.create') }}">Create user</a>
+        <a class="button secondary dispatcher-view-button" href="{{ route('admin.users.create') }}">Create user</a>
     </div>
 
     <div class="admin-dashboard">
@@ -206,7 +206,13 @@
                         </thead>
                         <tbody>
                             @forelse ($recentIncidents as $incident)
-                                <tr>
+                                <tr
+                                    class="row-navigation"
+                                    data-row-navigation
+                                    data-row-url="{{ route('admin.incidents.show', $incident) }}"
+                                    tabindex="0"
+                                    aria-label="View incident INC-{{ str_pad((string) $incident->getKey(), 4, '0', STR_PAD_LEFT) }} details"
+                                >
                                     <td>INC-{{ str_pad((string) $incident->getKey(), 4, '0', STR_PAD_LEFT) }}</td>
                                     <td>{{ $incident->category ?: 'Other' }}</td>
                                     <td>{{ $incident->barangay ?: 'Not provided' }}</td>

@@ -3,22 +3,17 @@
 namespace App\Http\Controllers\Volunteer;
 
 use App\Http\Controllers\Controller;
-use App\Http\Controllers\Volunteer\Concerns\AuthorizesVolunteerIncident;
 use App\Http\Requests\StoreIncidentRequest;
 use App\Http\Requests\UpdateIncidentRequest;
 use App\Models\Incident;
-use App\Services\IncidentPhotoService;
 use App\Services\IncidentSubmissionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class IncidentController extends Controller
 {
-    use AuthorizesVolunteerIncident;
-
     public function create(): View
     {
         return view('volunteer.incidents.create');
@@ -29,7 +24,6 @@ class IncidentController extends Controller
         IncidentSubmissionService $submissionService,
     ): RedirectResponse {
         $incident = $submissionService->submit($request->validated(), $request->user());
-
         $reference = 'INC-'.str_pad((string) $incident->getKey(), 4, '0', STR_PAD_LEFT);
 
         return redirect()->route('volunteer.incidents.create')
@@ -43,19 +37,27 @@ class IncidentController extends Controller
 
     public function index(): View
     {
+        $requestedPerPage = request()->query('per_page');
+        $perPage = in_array($requestedPerPage, ['10', '25', '50'], true)
+            ? (int) $requestedPerPage
+            : 10;
         $user = Auth::user();
-        $incidents = Incident::where('volunteer_id', $user->getKey())
-            ->orWhere('reported_by', $user->getKey())
+        abort_unless($user?->hasRole('volunteer'), 403);
+        $incidents = Incident::query()
+            ->where(function ($query) use ($user): void {
+                $query->where('volunteer_id', $user->getKey())
+                    ->orWhere('reported_by', $user->getKey());
+            })
             ->latest('reported_at')
-            ->paginate(15);
+            ->paginate($perPage)
+            ->withQueryString();
 
-        return view('volunteer.incidents.index', compact('incidents'));
+        return view('volunteer.incidents.index', compact('incidents', 'perPage'));
     }
 
     public function edit(Incident $incident): View
     {
         $this->verifyVolunteerOwnsIncident($incident);
-
         $incident->load('photos');
 
         return view('volunteer.incidents.edit', compact('incident'));
@@ -64,25 +66,42 @@ class IncidentController extends Controller
     public function update(
         UpdateIncidentRequest $request,
         Incident $incident,
-        IncidentPhotoService $photoService,
     ): RedirectResponse {
         $this->verifyVolunteerOwnsIncident($incident);
 
         $data = $request->validated();
-        $photo = $data['photo'] ?? null;
-        unset($data['photo']);
+        $mediaFiles = $data['media'] ?? [];
+        unset($data['media']);
 
-        DB::transaction(function () use ($incident, $data, $photo, $photoService): void {
-            $incident->update($data);
+        $incident->update($data);
 
-            // A photo can only be added when the report has none; the request
-            // rejects uploads for incidents that already have one.
-            if ($photo instanceof UploadedFile) {
-                $photoService->attach($incident, $photo);
+        foreach (is_array($mediaFiles) ? $mediaFiles : [] as $file) {
+            if ($file instanceof UploadedFile) {
+                $mime = $file->getMimeType() ?: 'image/jpeg';
+                $mediaType = str_starts_with($mime, 'video/') ? 'video' : 'image';
+                $path = $file->store('incident-photos', 'local');
+                $incident->photos()->create([
+                    'file_path' => $path,
+                    'original_name' => $file->getClientOriginalName(),
+                    'mime_type' => $mime,
+                    'media_type' => $mediaType,
+                    'size' => $file->getSize(),
+                ]);
             }
-        });
+        }
 
-        return redirect()->route('volunteer.dashboard')
+        return redirect()->route('volunteer.incidents.index')
             ->with('status', 'Incident report updated successfully.');
+    }
+
+    protected function verifyVolunteerOwnsIncident(Incident $incident): void
+    {
+        $user = Auth::user();
+
+        if (! $user?->hasRole('volunteer')
+            || $incident->volunteer_id !== $user->id
+        ) {
+            abort(403, 'Unauthorized action.');
+        }
     }
 }

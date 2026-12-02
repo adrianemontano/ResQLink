@@ -4,9 +4,10 @@
 
 ## Scope
 
-Task 2 provides a backend operation for an authenticated, active volunteer to
-submit an incident report. Mobile screens and dispatcher status controls remain
-outside this feature.
+Task 2 provides incident submission for verified, active volunteers and
+authenticated, active admins. Admin submissions are attributed to the admin
+reporting them and are not linked to a volunteer. Mobile screens and dispatcher
+status controls remain outside this feature.
 
 ## Endpoint
 
@@ -25,6 +26,43 @@ incident structure through `/volunteer/incidents/create`. The web form posts to
 `/volunteer/incidents` and uses the shared `StoreIncidentRequest` validation and
 `IncidentSubmissionService`, so API and web submissions produce the same stored
 incident data, severity, timestamp, and `Reported` status.
+The volunteer incident list uses the shared 10/25/50 pagination controls and
+preserves the selected page size when navigating pages. Clicking a report row
+or its Edit action opens that volunteer's report form.
+The required incident Category and Barangay fields use the shared dropdown
+component with consistent hover styling and inline required-field validation.
+Barangay search options come from the local map dataset, and map selection
+continues to synchronize the form value.
+
+## TASK2 — Admin incident reporting
+
+**Assigned owner:** Adriane
+
+Active admins can use the Admin Incident Records page or its sidebar to open
+the shared incident form at `/admin/incidents/create`. The form uses the same
+validation, map, attachments, severity calculation, notifications, and initial
+status history as volunteer submissions. Admin-submitted records set
+`reported_by` to the authenticated admin and leave `volunteer_id` empty; they
+do not impersonate a volunteer. Existing admin incident records remain
+read-only.
+
+## TASK2 — Optional incident photo capture
+
+**Assigned owner:** Adriane
+
+The volunteer incident form lets a verified volunteer optionally take a photo
+with the device camera or choose a JPEG/PNG image from the gallery. On phones
+and tablets the camera control uses the device's rear-camera capture. On
+supported desktop browsers it opens an in-page webcam dialog; if camera access
+is unavailable or denied, the form falls back to choosing a photo file. A local
+preview can be removed or retaken before submission.
+
+Large images are resized in the browser to reduce upload failures on servers
+with small PHP upload limits. The existing `StoreIncidentRequest` still
+validates the image, and `IncidentSubmissionService` stores it with the
+incident on Laravel's private local disk. The existing multi-file photo/video
+evidence field remains available for additional attachments. Camera access in
+desktop browsers requires HTTPS or a trusted local origin such as `localhost`.
 
 After a successful web submission the volunteer is redirected back to the
 create form with a `success` flash (`Incident INC-0001 was submitted successfully.`)
@@ -134,6 +172,8 @@ external map APIs are not permitted.
 - `TASK2-001`–`TASK2-005`: `StoreIncidentRequest` and API incident controller.
 - `TASK2-006`–`TASK2-007`: `IncidentSeverityService` and this document.
 - `TASK2-008`: API controller assigns `Reported` and `reported_at`.
+- `TASK2-011`: Volunteer photo capture assets, `StoreIncidentRequest`, and
+  `IncidentSubmissionService`.
 
 ## TASK2 volunteer map behavior
 

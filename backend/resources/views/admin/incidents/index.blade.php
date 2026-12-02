@@ -7,45 +7,47 @@
         'archived' => 'Archived / Historical',
     ];
     $currentScope = $filters['scope'] ?? 'all';
+    $categoryOptions = collect($categories)->mapWithKeys(fn ($category) => [$category => $category])->all();
+    $statusOptions = collect($statuses)->mapWithKeys(fn ($status) => [$status => $status])->all();
 @endphp
 
 @section('content')
     <div class="header-row">
         <div>
             <h1>Incident Records</h1>
-            <p>Complete historical log of all reported incidents. Records are read-only.</p>
+            <p>Review incident records or submit a new report. Existing records remain read-only.</p>
         </div>
+        <a class="button" href="{{ route('admin.incidents.create') }}">Report Incident</a>
     </div>
 
-    <form class="card record-filter-row" method="GET" action="{{ route('admin.incidents.index') }}">
+    <form class="card record-filter-row" method="GET" action="{{ route('admin.incidents.index') }}" data-auto-submit-filters>
         @if ($currentScope !== 'all')
             <input type="hidden" name="scope" value="{{ $currentScope }}">
         @endif
 
         <label for="incident-search" class="sr-only">Search incidents</label>
         <input id="incident-search" name="search" value="{{ $filters['search'] ?? '' }}"
-            placeholder="ID, reporter, category, location, persons, radius, date, notes, status, or severity">
+            placeholder="ID, reporter, category, location, persons, radius, date, notes, status, or severity"
+            data-filter-search>
 
-        <label for="incident-category" class="sr-only">Category</label>
-        <select id="incident-category" name="category">
-            <option value="">All categories</option>
-            @foreach ($categories as $category)
-                <option value="{{ $category }}" @selected(($filters['category'] ?? '') === $category)>{{ $category }}</option>
-            @endforeach
-        </select>
+        <label for="incident-category-dropdown-trigger" class="sr-only">Category</label>
+        <x-dropdown
+            id="incident-category-dropdown"
+            name="category"
+            :options="$categoryOptions"
+            :value="$filters['category'] ?? ''"
+            placeholder="All categories"
+        />
 
-        <label for="incident-status" class="sr-only">Status</label>
-        <select id="incident-status" name="status">
-            <option value="">All statuses</option>
-            @foreach ($statuses as $status)
-                <option value="{{ $status }}" @selected(($filters['status'] ?? '') === $status)>{{ $status }}</option>
-            @endforeach
-        </select>
+        <label for="incident-status-dropdown-trigger" class="sr-only">Status</label>
+        <x-dropdown
+            id="incident-status-dropdown"
+            name="status"
+            :options="$statusOptions"
+            :value="$filters['status'] ?? ''"
+            placeholder="All statuses"
+        />
 
-        <div class="filter-actions-group">
-            <button class="button secondary dispatcher-view-button" type="submit">Filter</button>
-            <a class="button secondary dispatcher-view-button" href="{{ route('admin.incidents.index') }}">Clear</a>
-        </div>
     </form>
 
     <section class="card" aria-label="Incident search results">
@@ -81,7 +83,13 @@
                 </thead>
                 <tbody>
                     @forelse ($incidents as $incident)
-                        <tr>
+                        <tr
+                            class="row-navigation"
+                            data-row-navigation
+                            data-row-url="{{ route('admin.incidents.show', $incident) }}"
+                            tabindex="0"
+                            aria-label="View incident INC-{{ str_pad($incident->id, 4, '0', STR_PAD_LEFT) }} details"
+                        >
                             <td>INC-{{ str_pad($incident->id, 4, '0', STR_PAD_LEFT) }}</td>
                             <td>{{ $incident->reporter?->name ?? $incident->volunteer?->name ?? '—' }}</td>
                             <td>{{ $incident->category ?? '—' }}</td>
@@ -107,8 +115,6 @@
             </table>
         </div>
 
-        <nav class="records-pagination" aria-label="Incident records pages">
-            {{ $incidents->links() }}
-        </nav>
+        <x-resqlink-pagination :paginator="$incidents" :per-page="$perPage" />
     </section>
 @endsection

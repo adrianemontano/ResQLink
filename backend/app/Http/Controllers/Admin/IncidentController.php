@@ -3,8 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreAdminIncidentRequest;
 use App\Models\Incident;
 use App\Queries\AdminIncidentRecordQuery;
+use App\Services\IncidentSubmissionService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -25,6 +28,10 @@ class IncidentController extends Controller
             'status' => ['nullable', 'string', 'max:30'],
             'scope' => ['nullable', 'in:all,active,archived'],
         ]);
+        $requestedPerPage = $request->query('per_page');
+        $perPage = in_array($requestedPerPage, ['10', '25', '50'], true)
+            ? (int) $requestedPerPage
+            : 10;
 
         $scope = in_array($filters['scope'] ?? null, self::RECORD_SCOPES, true)
             ? $filters['scope']
@@ -35,12 +42,28 @@ class IncidentController extends Controller
             ->orderByDesc('id');
 
         return view('admin.incidents.index', [
-            'incidents' => $query->paginate(15)->withQueryString(),
+            'incidents' => $query->paginate($perPage)->withQueryString(),
+            'perPage' => $perPage,
             'categories' => Incident::query()->whereNotNull('category')->distinct()->orderBy('category')->pluck('category'),
             'statuses' => Incident::query()->whereNotNull('status')->distinct()->orderBy('status')->pluck('status'),
             'filters' => [...$filters, 'scope' => $scope],
             'recordCounts' => AdminIncidentRecordQuery::countsByScope(),
         ]);
+    }
+
+    public function create(): View
+    {
+        return view('admin.incidents.create');
+    }
+
+    public function store(
+        StoreAdminIncidentRequest $request,
+        IncidentSubmissionService $submissionService,
+    ): RedirectResponse {
+        $incident = $submissionService->submit($request->validated(), $request->user());
+
+        return redirect()->route('admin.incidents.show', $incident)
+            ->with('status', 'Incident report created successfully.');
     }
 
     public function show(Incident $incident): View
@@ -49,12 +72,11 @@ class IncidentController extends Controller
             'incident' => $incident->load([
                 'reporter',
                 'volunteer',
+                'dispatchedTeam',
+                'photos',
                 'history.dispatcher',
                 'history.status',
-                'photos',
-                'dispatches.team.teamLead',
-                'dispatches.dispatcher',
-                'dispatches.canceller',
+                'history.responseTeam',
             ]),
         ]);
     }

@@ -44,7 +44,6 @@ class DashboardController extends Controller
                 $selectedStatus !== 'all',
                 fn ($query) => $query->where('incident_statuses.name', $statusOptions[$selectedStatus]),
             )
-            // Newest incidents first (2026-11-27 feedback); severity stays visible as a badge.
             ->orderByRaw('COALESCE(reported_at, created_at) DESC')
             ->orderByDesc('incidents.id')
             ->paginate($perPage)

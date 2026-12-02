@@ -27,13 +27,15 @@
         </div>
     </div>
 
-    <form class="card report-filter-row" method="GET" action="{{ route('admin.reports.index') }}">
-        <label for="report-period">Reporting period</label>
-        <select id="report-period" name="period">
-            <option value="daily" @selected($period === 'daily')>Daily</option>
-            <option value="weekly" @selected($period === 'weekly')>Weekly</option>
-            <option value="monthly" @selected($period === 'monthly')>Monthly</option>
-        </select>
+    <form class="card report-filter-row" method="GET" action="{{ route('admin.reports.index') }}" data-auto-submit-filters>
+        <label for="report-period-dropdown-trigger">Reporting period</label>
+        <x-dropdown
+            id="report-period-dropdown"
+            name="period"
+            :options="['daily' => 'Daily', 'weekly' => 'Weekly', 'monthly' => 'Monthly']"
+            :value="$period"
+            placeholder="Select a reporting period"
+        />
         <label for="report-date">Date in selected period</label>
         <input id="report-date" type="date" name="date" value="{{ $date }}">
         <button type="submit">Generate Report</button>
@@ -58,6 +60,18 @@
         <div class="report-stat">
             <div class="report-stat-val">{{ $daysWithIncidents }}</div>
             <div class="report-stat-label">Days With Incidents</div>
+        </div>
+        <div class="report-stat">
+            <div class="report-stat-val">{{ $responseMetrics['avgReceiveMinutes'] !== null ? $responseMetrics['avgReceiveMinutes'] . 'm' : '—' }}</div>
+            <div class="report-stat-label">Avg Time to Receive</div>
+        </div>
+        <div class="report-stat">
+            <div class="report-stat-val">{{ $responseMetrics['avgDispatchMinutes'] !== null ? $responseMetrics['avgDispatchMinutes'] . 'm' : '—' }}</div>
+            <div class="report-stat-label">Avg Time to Dispatch</div>
+        </div>
+        <div class="report-stat">
+            <div class="report-stat-val">{{ $responseMetrics['avgCompleteMinutes'] !== null ? $responseMetrics['avgCompleteMinutes'] . 'm' : '—' }}</div>
+            <div class="report-stat-label">Avg Time to Complete</div>
         </div>
     </div>
 
@@ -94,6 +108,38 @@
             </div>
         @empty
             <p>No status totals for this period.</p>
+        @endforelse
+    </section>
+
+    <section class="chart-card" aria-label="Dispatches by response team">
+        <h2 class="chart-title">Dispatches by response team</h2>
+        @forelse ($byTeam as $index => $row)
+            @php $teamTotal = max(1, $byTeam->sum('total')); $percent = round($row->total / $teamTotal * 100); @endphp
+            <div class="bar-row">
+                <div class="bar-label">{{ $row->label }}</div>
+                <div class="bar-track">
+                    <div class="bar-fill" style="width: {{ $percent }}%; background: {{ $categoryPalette[$index % count($categoryPalette)] }};"></div>
+                    <strong class="bar-value">{{ $row->total }} ({{ $percent }}%)</strong>
+                </div>
+            </div>
+        @empty
+            <p>No team dispatches recorded for this period.</p>
+        @endforelse
+    </section>
+
+    <section class="chart-card" aria-label="Incidents by severity">
+        <h2 class="chart-title">Incidents by severity</h2>
+        @forelse ($bySeverity as $index => $row)
+            @php $percent = $totalIncidents > 0 ? round($row->total / $totalIncidents * 100) : 0; @endphp
+            <div class="bar-row">
+                <div class="bar-label">{{ $row->label }}</div>
+                <div class="bar-track">
+                    <div class="bar-fill" style="width: {{ $percent }}%; background: {{ $categoryPalette[$index % count($categoryPalette)] }};"></div>
+                    <strong class="bar-value">{{ $row->total }} ({{ $percent }}%)</strong>
+                </div>
+            </div>
+        @empty
+            <p>No severity totals for this period.</p>
         @endforelse
     </section>
 

@@ -12,29 +12,28 @@ use Illuminate\Support\Facades\Notification;
 
 class IncidentSubmissionService
 {
-    public function __construct(
-        private IncidentSeverityService $severityService,
-        private IncidentPhotoService $photoService,
-    ) {}
+    public function __construct(private IncidentSeverityService $severityService) {}
 
-    public function submit(array $data, User $reporter): Incident
+    public function submit(array $data, User $reporter, ?User $volunteer = null): Incident
     {
+        $volunteer ??= $reporter->hasRole('volunteer') ? $reporter : null;
         $photo = $data['photo'] ?? null;
-        unset($data['photo']);
+        $mediaFiles = $data['media'] ?? [];
+        unset($data['photo'], $data['media']);
 
         $severity = $this->severityService->classify(
             (int) $data['affected_population'],
             (float) $data['impact_radius'],
         );
 
-        $incident = DB::transaction(function () use ($data, $reporter, $severity, $photo): Incident {
+        $incident = DB::transaction(function () use ($data, $reporter, $volunteer, $severity, $photo, $mediaFiles): Incident {
             $categoryId = DB::table('incident_categories')->where('name', $data['category'])->value('id');
             $severityId = DB::table('severity_levels')->where('name', $severity)->value('id');
             $statusId = DB::table('incident_statuses')->where('name', 'Reported')->value('id');
 
             $incident = Incident::create([
                 ...$data,
-                'volunteer_id' => $reporter->id,
+                'volunteer_id' => $volunteer?->id,
                 'reported_by' => $reporter->id,
                 'category_id' => $categoryId,
                 'severity_id' => $severityId,
@@ -52,21 +51,45 @@ class IncidentSubmissionService
                 'incident_id' => $incident->id,
                 'status_id' => $statusId,
                 'changed_by' => $reporter->id,
-                'notes' => 'Initial field emergency report submitted by Barangay Responder.',
+                'notes' => $volunteer
+                    ? 'Initial field emergency report submitted by Barangay Responder.'
+                    : 'Incident report recorded by Admin.',
                 'changed_at' => now(),
             ]);
 
+            $uploads = [];
             if ($photo instanceof UploadedFile) {
-                $this->photoService->attach($incident, $photo);
+                $uploads[] = $photo;
+            }
+            foreach (is_array($mediaFiles) ? $mediaFiles : [] as $file) {
+                if ($file instanceof UploadedFile) {
+                    $uploads[] = $file;
+                }
+            }
+
+            foreach ($uploads as $file) {
+                $mime = $file->getMimeType() ?: 'image/jpeg';
+                $mediaType = str_starts_with($mime, 'video/') ? 'video' : 'image';
+                $path = $file->store('incident-photos', 'local');
+                $incident->photos()->create([
+                    'file_path' => $path,
+                    'original_name' => $file->getClientOriginalName(),
+                    'mime_type' => $mime,
+                    'media_type' => $mediaType,
+                    'size' => $file->getSize(),
+                ]);
             }
 
             return $incident;
         });
 
-        // Notify all dispatchers of the incoming incident
-        $dispatchers = User::query()->where('is_active', true)->whereRelation('role', 'name', 'dispatcher')->get();
-        if ($dispatchers->isNotEmpty()) {
-            Notification::send($dispatchers, new NewIncidentReportedNotification($incident));
+        // Notify all dispatchers and admins of the incoming incident
+        $recipients = User::query()
+            ->where('is_active', true)
+            ->whereHas('role', fn ($q) => $q->whereIn('name', ['dispatcher', 'admin']))
+            ->get();
+        if ($recipients->isNotEmpty()) {
+            Notification::send($recipients, new NewIncidentReportedNotification($incident));
         }
 
         return $incident;

@@ -31,7 +31,13 @@
                     </thead>
                     <tbody>
                         @foreach ($incidents as $incident)
-                            <tr>
+                            <tr
+                                class="row-navigation"
+                                data-row-navigation
+                                data-row-url="{{ route('volunteer.incidents.edit', $incident) }}"
+                                tabindex="0"
+                                aria-label="View incident INC-{{ str_pad((string) $incident->getKey(), 4, '0', STR_PAD_LEFT) }} details"
+                            >
                                 <td>INC-{{ str_pad((string) $incident->getKey(), 4, '0', STR_PAD_LEFT) }}</td>
                                 <td>{{ $incident->category ?: 'Unspecified' }}</td>
                                 <td>{{ $incident->barangay ?: 'Not specified' }}</td>
@@ -47,9 +53,7 @@
                 </table>
             </div>
 
-            <div class="records-pagination">
-                {{ $incidents->links() }}
-            </div>
+            <x-resqlink-pagination :paginator="$incidents" :per-page="$perPage" />
         @endif
     </section>
 @endsection

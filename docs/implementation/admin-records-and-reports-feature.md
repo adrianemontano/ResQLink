@@ -7,27 +7,39 @@
 Task 4 provides the admin-only incident-record workspace and periodic reports
 built entirely from persisted MySQL data. User and volunteer-document
 management belongs to Task 1; dispatcher queue and status controls belong to
-Task 3. Admin records are read-only and never change incident data. This
-feature does not add an archive table or change incident submission,
-dispatcher status transitions, or shared incident fields.
+Task 3. Admins can add incident reports, while existing records remain
+read-only. Admin submission is implemented by the TASK2 incident-reporting
+workflow; this feature does not add an archive table or change dispatcher status
+transitions or shared incident fields.
 
 ## Routes and permissions
 
 All routes sit behind the `admin.` route group, which applies the `auth` and
 `role:admin` middleware. Dispatchers, volunteers, inactive accounts, and
 unauthenticated users cannot access these pages; non-admin users receive `403`.
+The Admin sidebar shows Dashboard, Dispatch & Operations, Incidents, Reports,
+Management, and Account in that order. Reports is a direct navigation item
+aligned with the other module headings between Incidents and Management.
+The Admin menu does not include the Dispatch Queue link; Dispatcher navigation
+retains it. Volunteer navigation remains unchanged.
 
 | Route name | Method and URI | Purpose |
 | --- | --- | --- |
 | `admin.incidents.index` | `GET /admin/incidents` | Searchable, filterable, paginated record log |
+| `admin.incidents.create` | `GET /admin/incidents/create` | Admin incident report form |
+| `admin.incidents.store` | `POST /admin/incidents` | Create a report attributed to the authenticated admin |
 | `admin.incidents.show` | `GET /admin/incidents/{incident}` | Read-only detail with status history |
 | `admin.reports.index` | `GET /admin/reports` | Daily, weekly, and monthly report summaries |
 
 ## Incident records
 
-`GET /admin/incidents` renders a paginated table (15 records per page, ordered
-by report time then ID) with filters carried through pagination links via
-`withQueryString()`.
+`GET /admin/incidents` renders a paginated table (10 records per page by
+default, with 10/25/50 options, ordered by report time then ID). Clicking a
+record row or its View action opens incident details. The table carries filters
+carried through pagination links via `withQueryString()`. Admin team, user, and
+incident lists share the same page controls and page-size selector. Team
+availability uses the same pagination while retaining its search, status totals,
+and status filters across pages; its search matches team names and team leaders.
 
 Accepted query parameters:
 
@@ -107,6 +119,11 @@ the dispatcher views so both workspaces display identical values.
 `date=YYYY-MM-DD`. Invalid values are rejected by validation. The date selects
 the day, the week containing that date, or the month containing that date; it
 defaults to today in `config('app.timezone')`.
+The incident category/status filters and report-period selector use the shared
+dropdown component so their option hover behavior matches the other roles.
+Dropdown selections apply immediately; incident search applies only when Enter
+is pressed. On Reports, the period selector applies immediately, while the date
+field is applied with Generate Report.
 
 Report data is built by `app/Services/AdminIncidentReportService.php`. Windows
 use the configured application timezone (currently `UTC`) and include their
