@@ -61,6 +61,7 @@ Route::middleware(['auth', 'role:admin'])
         Route::get('/teams/availability', [AdminTeamAvailabilityController::class, 'index'])->name('teams.availability');
         Route::get('/teams/availability/{team}', [AdminTeamAvailabilityController::class, 'show'])->name('teams.availability.show');
         Route::get('/reports', [AdminReportController::class, 'index'])->name('reports.index');
+        Route::get('/reports/export', [AdminReportController::class, 'export'])->name('reports.export');
         Route::get('/account', [AccountController::class, 'edit'])->name('account.edit');
         Route::put('/account', [AccountController::class, 'update'])->name('account.update');
         Route::put('/account/password', [AccountController::class, 'updatePassword'])->name('account.password');
