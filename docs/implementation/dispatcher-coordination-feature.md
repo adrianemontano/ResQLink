@@ -6,7 +6,8 @@
 
 Dispatcher routes are protected by authentication and the `dispatcher` role.
 The incident queue is ordered by preliminary severity, then workflow sequence
-and reported time, with category, status, and a searchable barangay selector.
+and reported time, and can be filtered by category, status, or severity with a
+searchable barangay selector.
 The selector uses the barangay names from the local Cebu City map dataset, so
 the incident list can be filtered by an existing mapped barangay. Dispatchers
 can open a full incident summary and update status only through `Reported`,
@@ -69,8 +70,12 @@ column; from team details, admins can remove roster members or add multiple
 names using repeatable fields.
 
 The map is intentionally read-only. Dispatchers inspect incident locations and
-open details from markers; incident creation remains in the volunteer reporting
-workflow, so clicking an empty map area does not open a save modal.
+open an accessible overview modal from incident markers. The overview includes
+category, status, severity, reporter, barangay, landmark, affected persons,
+coordinates, impact radius, report time, notes, and a link to the full incident
+details. Status controls continue to filter the map. Incident creation remains
+in the volunteer reporting workflow, so clicking an empty map area does not
+open a save modal.
 
 The compatibility migration
 `2026_08_25_000000_add_severity_to_incidents_table.php` ensures the denormalized
@@ -87,10 +92,12 @@ dispatcher overlays `cebu-city-barangays.geojson`,
 
 Dispatcher incidents are no longer read from the demonstration
 `public/maps/incidents.geojson` file. The authenticated
-`GET /dispatcher/map/incidents` route creates GeoJSON from current database
-records that have coordinates. Status-colored markers, impact-radius polygons,
-popup summaries, and incident-detail links use that feed. The incident-details
-mini-map filters the same feed to the selected incident.
+`GET /dispatcher/map/incidents` route creates GeoJSON from all database records
+that have coordinates. Status-colored markers, impact-radius polygons, overview
+modals, category filtering, and incident-detail links use that feed. Category
+and status filters can be combined. Records without coordinates cannot be
+plotted. The incident-details mini-map filters the same feed to the selected
+incident.
 
 No remote tile URL, paid map API, API key, or geocoding service is required.
 The configured local TileServer process must be running for the detailed

@@ -27,6 +27,14 @@ class ResponseTeam extends Model
     }
 
     /**
+     * @return HasMany<ResponseTeamAudit, $this>
+     */
+    public function audits(): HasMany
+    {
+        return $this->hasMany(ResponseTeamAudit::class)->orderByDesc('created_at')->orderByDesc('id');
+    }
+
+    /**
      * @return array<int, string>
      */
     public function memberNames(): array

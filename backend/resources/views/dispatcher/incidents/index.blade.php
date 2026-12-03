@@ -7,6 +7,9 @@
     $statusOptions = ['' => 'All statuses'] + collect($statuses)
         ->mapWithKeys(fn ($status) => [$status => $status])
         ->all();
+    $severityOptions = ['' => 'All severities'] + collect($severities)
+        ->mapWithKeys(fn ($severity) => [$severity => $severity])
+        ->all();
     $barangayOptions = collect($barangays)
         ->mapWithKeys(fn ($barangay) => [$barangay => $barangay])
         ->all();
@@ -36,6 +39,14 @@
                 :options="$statusOptions"
                 :value="request('status', '')"
                 placeholder="All statuses"
+            />
+        </label>
+        <label>Severity
+            <x-dropdown
+                name="severity"
+                :options="$severityOptions"
+                :value="$selectedSeverity"
+                placeholder="All severities"
             />
         </label>
         <label>Barangay

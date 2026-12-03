@@ -187,6 +187,22 @@
     font-weight: 600;
 }
 
+.map-category-filter {
+    align-items: center;
+    color: var(--rosewood);
+    display: flex;
+    flex: 0 0 auto;
+    font-size: 12px;
+    font-weight: 600;
+    gap: var(--space-2);
+    white-space: nowrap;
+}
+
+.map-category-filter .dispatcher-dropdown {
+    min-width: 160px;
+    width: 160px;
+}
+
 .status-dot {
     border-radius: 50%;
     display: inline-block;

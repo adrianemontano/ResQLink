@@ -8,5 +8,5 @@
         </div>
     </div>
 
-    <x-incident-map />
+    <x-incident-map :categories="$categories" />
 @endsection

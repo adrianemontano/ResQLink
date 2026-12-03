@@ -50,6 +50,21 @@ class Incident extends Model
     }
 
     /**
+     * Prioritize dispatcher queues by severity, workflow stage, then report time.
+     *
+     * @param Builder<Incident> $query
+     * @return Builder<Incident>
+     */
+    public function scopeOrderByDispatchPriority(Builder $query): Builder
+    {
+        return $query
+            ->orderByRaw("CASE incidents.severity WHEN 'Critical' THEN 4 WHEN 'High' THEN 3 WHEN 'Moderate' THEN 2 WHEN 'Low' THEN 1 ELSE 0 END DESC")
+            ->orderByRaw("CASE incidents.status WHEN 'Reported' THEN 1 WHEN 'Received' THEN 2 WHEN 'Dispatched' THEN 3 WHEN 'Completed' THEN 4 ELSE 0 END ASC")
+            ->orderByRaw('COALESCE(incidents.reported_at, incidents.created_at) DESC')
+            ->orderByDesc('incidents.id');
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
