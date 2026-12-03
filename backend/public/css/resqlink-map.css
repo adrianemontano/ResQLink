@@ -129,12 +129,14 @@
     width: 18px;
 }
 
-.map-search-box input,
-.map-search-box input:focus,
-.map-search-box input:focus-visible {
+.resqlink-map-wrap .map-search-box input,
+.resqlink-map-wrap .map-search-box input:focus,
+.resqlink-map-wrap .map-search-box input:focus-visible {
     appearance: none;
     background: transparent;
     border: 0 !important;
+    border-color: transparent !important;
+    border-width: 0 !important;
     box-shadow: none !important;
     color: var(--rosewood);
     font-size: 14px;

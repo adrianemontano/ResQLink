@@ -32,6 +32,16 @@
             </div>
         @endif
 
+        @if ($showCategoryFilter)
+            <div class="map-category-filter">
+                <x-dropdown
+                    id="map-category-filter"
+                    name="map_category"
+                    :options="$categoryOptions"
+                    placeholder="All categories"
+                />
+            </div>
+        @endif
         <div class="map-status-legend" aria-label="Incident status legend">
             @if ($incidentStatus)
                 <button type="button" id="map-status-pill" class="map-status-pill active" data-map-filter="{{ $incidentStatus }}" aria-pressed="true">
@@ -59,17 +69,6 @@
                 </button>
             @endif
         </div>
-        @if ($showCategoryFilter)
-            <label class="map-category-filter" for="map-category-filter-trigger">
-                <span>Category</span>
-                <x-dropdown
-                    id="map-category-filter"
-                    name="map_category"
-                    :options="$categoryOptions"
-                    placeholder="All categories"
-                />
-            </label>
-        @endif
     </div>
 
     <div id="{{ $mapId }}" class="resqlink-map" aria-label="Interactive Cebu City incident map"></div>
