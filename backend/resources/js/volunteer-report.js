@@ -8,8 +8,10 @@ import {
 import { barangayName, bindFormControls } from './volunteer-map-pin';
 import { barangayValueField, populateBarangayDropdown, setBarangayDropdownValue } from './volunteer-barangay-dropdown';
 import './volunteer-incident-photo';
+import { bindIncidentFormConfirmations } from './volunteer-confirm';
 
 document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('[data-volunteer-map]').forEach(initializeMap));
+document.addEventListener('DOMContentLoaded', bindIncidentFormConfirmations);
 
 async function initializeMap(wrapper) {
     const map = createLocalMap(wrapper.querySelector('[data-map-canvas]'));
