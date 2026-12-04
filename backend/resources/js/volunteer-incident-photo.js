@@ -8,6 +8,7 @@
  * because phone camera photos are often 3–10 MB.
  */
 import { captureFromWebcam, shouldUseWebcam } from './volunteer-incident-webcam';
+import { confirmAction } from './volunteer-confirm';
 
 const MAX_DIMENSION = 1920;
 const TARGET_BYTES = 1.5 * 1024 * 1024;
@@ -88,7 +89,13 @@ function initializePhotoField(field) {
         });
     });
 
-    field.querySelector('[data-photo-remove]').addEventListener('click', () => {
+    field.querySelector('[data-photo-remove]').addEventListener('click', async () => {
+        const confirmed = await confirmAction({
+            title: 'Remove this photo?',
+            message: 'The photo will not be sent with your report. Any additional photos or videos you picked will also be cleared.',
+            confirmLabel: 'Yes, remove',
+        });
+        if (!confirmed) return;
         input.value = '';
         showPreview(null);
         setStatus('');
