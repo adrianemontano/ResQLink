@@ -8,6 +8,7 @@ import {
 import { barangayName, bindFormControls } from './volunteer-map-pin';
 import { barangayValueField, populateBarangayDropdown, setBarangayDropdownValue } from './volunteer-barangay-dropdown';
 import './volunteer-incident-photo';
+import './volunteer-media-picker';
 import { bindIncidentFormConfirmations } from './volunteer-confirm';
 
 document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('[data-volunteer-map]').forEach(initializeMap));
