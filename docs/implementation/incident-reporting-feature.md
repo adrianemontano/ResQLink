@@ -151,7 +151,8 @@ read-only, in the same two-column layout as the Dispatcher incident page:
 - **Progress:** Reported → Received → Dispatched → Completed, with the time of
   each step reached (`reported_at`, `received_at`, `dispatched_at`,
   `completed_at`) and "Pending" for later steps. Dispatcher notes are not shown.
-- **Photos and videos:** the same side-by-side tiles as on Edit Incident.
+- **Photos and videos:** the same side-by-side tiles as on Edit Incident; clicking
+  one opens the same viewer modal.
 - **Buttons:** Back to reports and Edit report. Edit Incident's back button
   returns to this page, and saving an edit redirects here with the
   "Incident report updated successfully." message.
@@ -165,8 +166,16 @@ read-only, in the same two-column layout as the Dispatcher incident page:
   note, before the add-media field and Notes), using
   `volunteer/incidents/partials/photo-existing.blade.php`. They are shown as
   equal-size tiles side by side, with the whole photo visible (not cropped).
-  Photos open full size in a new tab and videos play inline; there is no
-  Download button on the volunteer side. They are served by
+  Video tiles show their first frame with a ▶ icon. Clicking any tile opens it
+  in a viewer modal on the same page, not a new tab
+  (`resources/js/volunteer-media-viewer.js`): photos full size, videos with
+  player controls, with the file name underneath. A white round ✕ button sits
+  on the photo or video's top-right corner (Esc or clicking the dark area also
+  closes it). With more than one attachment there are white round ‹ › arrow
+  buttons on each side (they turn rosewood on hover), arrow keys, an "N of M"
+  counter, and a row of dots under the file name (the current one filled;
+  clicking a dot jumps to that attachment). There is no Download button on the volunteer
+  side. They are served by
   `VolunteerIncidentPhotoController` through
   `GET /volunteer/incidents/{incident}/photos/{photo}`
   (`volunteer.incidents.photo.show`). Only the volunteer who reported the
