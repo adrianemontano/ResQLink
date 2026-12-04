@@ -283,3 +283,17 @@ The sync also works the other way (`resources/js/volunteer-map-pin.js`):
   `secondary`), without the compact `dispatcher-view-button` style, so they
   share one height, font size and padding. Buttons inside table rows keep the
   app-wide compact table size.
+- Confirmation modals (`resources/js/volunteer-confirm.js`, a native
+  `<dialog>`) on Submit Incident, Edit Incident and the shared Admin form:
+  - **Submit / Update:** after the form passes the required-field checks, a
+    modal shows a summary (category, barangay, nearest landmark, affected
+    persons, impact radius, number of new photos or videos) with Cancel and
+    "Yes, submit" / "Yes, update". Update also warns that added photos or
+    videos cannot be removed later.
+  - **Leave with unsaved changes:** once anything in the form changes, clicking
+    a link that leaves the page (Back, sidebar, header) asks "Leave without
+    saving?" with Stay / Leave page. Reloading or closing the tab uses the
+    browser's own prompt.
+  - **Remove selected photo or video:** the preview's Remove button asks before
+    clearing the photo or video; additional files picked are kept.
+  - Esc or clicking outside the modal cancels.
