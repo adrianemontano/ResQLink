@@ -355,12 +355,12 @@
 @endsection
 
 @push('scripts')
-    <script src="{{ asset('js/dispatcher-status-confirmation.js') }}" defer></script>
+    <script src="{{ asset('js/dispatcher-status-confirmation.js') }}?v=20261204-live-status" defer></script>
     <script src="{{ asset('js/dispatcher-incident-update.js') }}?v=20261128-dropdown" defer></script>
     <script src="{{ asset('js/dispatch-modal.js') }}" defer></script>
     <script src="{{ asset('js/dispatcher-incident-completion.js') }}" defer></script>
     <script src="{{ asset('js/dispatcher-incident-history.js') }}" defer></script>
-    <script src="{{ asset('js/dispatcher-incident-history-notes.js') }}" defer></script>
+    <script src="{{ asset('js/dispatcher-incident-history-notes.js') }}?v=20261204-modal-close" defer></script>
     <script src="{{ asset('js/dispatcher-incident-dropdowns.js') }}" defer></script>
 @endpush
 

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Incident;
 use App\Models\Role;
+use App\Models\ResponseTeam;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -110,6 +111,43 @@ class DispatcherIncidentCoordinationTest extends TestCase
             ->assertJsonPath('features.0.properties.severity', 'High')
             ->assertJsonPath('features.0.properties.nearest_landmark', 'Community Hall')
             ->assertJsonPath('features.0.properties.notes', 'Water level rising.');
+    }
+
+    public function test_dispatcher_availability_tracks_every_team_attached_to_a_dispatch(): void
+    {
+        $dispatcher = $this->userWithRole('dispatcher');
+        $this->seedReferenceData();
+        $primaryTeam = ResponseTeam::create([
+            'name' => 'Primary Response Team',
+            'type' => 'Rescue',
+            'is_active' => true,
+        ]);
+        $additionalTeam = ResponseTeam::create([
+            'name' => 'Additional Response Team',
+            'type' => 'Medical',
+            'is_active' => true,
+        ]);
+        $incident = $this->createIncident([
+            'status' => 'Dispatched',
+            'dispatched_team_id' => $primaryTeam->id,
+        ]);
+        $incident->responseTeams()->attach([
+            $primaryTeam->id => ['status' => 'active', 'dispatched_at' => now()],
+            $additionalTeam->id => ['status' => 'active', 'dispatched_at' => now()],
+        ]);
+
+        $this->actingAs($dispatcher)
+            ->get(route('dispatcher.teams.availability', ['status' => 'on_mission']))
+            ->assertOk()
+            ->assertSee('Primary Response Team')
+            ->assertSee('Additional Response Team')
+            ->assertSee('INC-'.str_pad((string) $incident->id, 4, '0', STR_PAD_LEFT));
+
+        $this->actingAs($dispatcher)
+            ->get(route('dispatcher.teams.availability.show', $additionalTeam))
+            ->assertOk()
+            ->assertSee('Additional Response Team')
+            ->assertSee('INC-'.str_pad((string) $incident->id, 4, '0', STR_PAD_LEFT));
     }
 
     public function test_valid_status_update_records_dispatcher_history(): void

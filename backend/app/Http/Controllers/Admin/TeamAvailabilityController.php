@@ -5,11 +5,22 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Incident;
 use App\Models\ResponseTeam;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class TeamAvailabilityController extends Controller
 {
+    private function dispatchesForTeam(ResponseTeam $team): Builder
+    {
+        return Incident::query()->where(function (Builder $query) use ($team): void {
+            $query->where('incidents.dispatched_team_id', $team->id)
+                ->orWhereHas('responseTeams', fn (Builder $teams) => $teams
+                    ->where('response_teams.id', $team->id));
+        });
+    }
+
     private function formatDuration(int $minutes): string
     {
         if ($minutes < 60) {
@@ -24,13 +35,11 @@ class TeamAvailabilityController extends Controller
 
     private function buildTeamData(ResponseTeam $team): array
     {
-        $activeDispatch = Incident::query()
-            ->where('dispatched_team_id', $team->id)
+        $activeDispatch = $this->dispatchesForTeam($team)
             ->where('status', 'Dispatched')
             ->first();
 
-        $allDispatches = Incident::query()
-            ->where('dispatched_team_id', $team->id)
+        $allDispatches = $this->dispatchesForTeam($team)
             ->whereIn('status', ['Dispatched', 'Completed'])
             ->orderByDesc('dispatched_at')
             ->orderByDesc('id')
@@ -98,11 +107,19 @@ class TeamAvailabilityController extends Controller
         $selectedStatus = is_string($requestedStatus) && in_array($requestedStatus, $allowedStatuses, true)
             ? $requestedStatus
             : 'all';
-        $activeTeamIds = Incident::query()
-            ->where('status', 'Dispatched')
-            ->whereNotNull('dispatched_team_id')
-            ->distinct()
-            ->pluck('dispatched_team_id')
+        $activeTeamIds = DB::table('incident_response_teams')
+            ->join('incidents', 'incidents.id', '=', 'incident_response_teams.incident_id')
+            ->where('incidents.status', 'Dispatched')
+            ->where('incident_response_teams.status', 'active')
+            ->pluck('incident_response_teams.response_team_id')
+            ->merge(
+                Incident::query()
+                    ->where('status', 'Dispatched')
+                    ->whereNotNull('dispatched_team_id')
+                    ->pluck('dispatched_team_id'),
+            )
+            ->unique()
+            ->values()
             ->all();
 
         $teamCount = ResponseTeam::query()->count();
