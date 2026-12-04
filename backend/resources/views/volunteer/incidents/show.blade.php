@@ -23,6 +23,10 @@
     @vite('resources/css/volunteer-report.css')
 @endpush
 
+@push('scripts')
+    @vite('resources/js/volunteer-media-viewer.js')
+@endpush
+
 @section('content')
     <div class="header-row">
         <div>
