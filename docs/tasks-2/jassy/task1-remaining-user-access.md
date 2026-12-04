@@ -20,11 +20,17 @@ are development-only and may be overridden by the documented environment values.
   document types rejected for a volunteer.
 - Direct volunteer-route and submission authorization for active, verified
   volunteers.
-- Admin-managed Barangay Responder teams (2026-11-27 feedback item 5): create,
-  edit, and activate/deactivate teams, select members, and assign a team lead.
-  See "Teams and team leads" below.
+- Admin-managed response teams now come from the `Bugais` branch
+  (`ResponseTeam`; see the merge note under "Teams and team leads").
 
 ## Teams and team leads
+
+**Merge note — 2026-12-04:** the `Bugais` merge replaced the system described
+in this section with the Bugais `ResponseTeam` system (typed leader and member
+names, `admin.teams.*` index/show/edit/store/members/toggle routes, and Team
+Availability). `Team`, `team_user`, `StoreTeamRequest`, `UpdateTeamRequest`
+and the `admin.teams.activation` route were removed. The rest of this section
+is kept for history only.
 
 Added from the 2026-11-27 feedback checklist
 (`docs/tasks-2/pm-work/feedback-2026-11-27-checklist.md`, item 5).
@@ -67,8 +73,7 @@ Added from the 2026-11-27 feedback checklist
 | `admin.users.activation` | `PATCH /admin/users/{user}/activation` | Toggle active/inactive |
 | `admin.users.verification` | `PATCH /admin/users/{user}/verification` | Verify or revert a volunteer |
 | `admin.users.documents.store` | `POST /admin/users/{user}/documents` | Upload a volunteer document |
-| `admin.teams.index/create/store/edit/update` | `/admin/teams...` | List, create, and edit Barangay Responder teams |
-| `admin.teams.activation` | `PATCH /admin/teams/{team}/activation` | Toggle a team active/inactive |
+| `admin.teams.*` | `/admin/teams...` | Response teams (from the Bugais branch; see `docs/implementation/user-access-feature.md`) |
 
 ## Verification status
 

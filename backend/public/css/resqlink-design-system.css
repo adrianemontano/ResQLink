@@ -132,6 +132,7 @@ textarea[aria-invalid="true"]:focus,
     margin: 0;
 }
 
+.report-filter-row > .dispatcher-dropdown,
 .report-filter-row select,
 .report-filter-row input,
 .report-filter-row button {
@@ -375,6 +376,7 @@ nav[role="navigation"] svg {
     .report-filter-row { grid-template-columns: 1fr; }
 
     .report-filter-row label,
+    .report-filter-row > .dispatcher-dropdown,
     .report-filter-row select,
     .report-filter-row input,
     .report-filter-row button,
@@ -449,23 +451,6 @@ nav[role="navigation"] svg {
     .volunteer-map-wrap { height: 58vh; min-height: 420px; }
     .volunteer-map { min-height: 420px; }
 }
-
-.notification-read-button {
-    background: transparent;
-    border: 0;
-    color: var(--sangria);
-    cursor: pointer;
-    font: inherit;
-    font-size: 11px;
-    font-weight: 700;
-    min-height: 28px;
-    padding: 2px 0;
-    text-decoration: underline;
-    text-underline-offset: 2px;
-}
-
-.notification-read-button:hover,
-.notification-read-button:focus-visible { color: var(--rosewood); }
 
 .incident-photo-preview {
     border: 1px solid var(--border);

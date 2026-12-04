@@ -43,7 +43,13 @@
                 </thead>
                 <tbody>
                     @forelse ($incidents as $incident)
-                        <tr>
+                        <tr
+                            class="row-navigation"
+                            data-row-navigation
+                            data-row-url="{{ route('dispatcher.incidents.show', $incident) }}"
+                            tabindex="0"
+                            aria-label="View incident INC-{{ str_pad($incident->id, 4, '0', STR_PAD_LEFT) }} details"
+                        >
                             <td>INC-{{ str_pad($incident->id, 4, '0', STR_PAD_LEFT) }}</td>
                             <td>{{ $incident->reporter?->name ?? 'Unknown' }}
                                 @if ($incident->reporter?->volunteerProfile?->barangay || $incident->reporter?->contact_number)
@@ -64,6 +70,6 @@
                 </tbody>
             </table>
         </div>
-        <x-dispatcher-pagination :paginator="$incidents" :per-page="$perPage" />
+        <x-resqlink-pagination :paginator="$incidents" :per-page="$perPage" />
     </section>
 @endsection

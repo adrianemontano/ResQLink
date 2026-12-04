@@ -1,0 +1,385 @@
+[33m28b78c4[m[33m ([m[1;31morigin/jassy[m[33m)[m Add teams, team dispatch, incident photos, and UI consistency pass
+[33mbe09b0e[m Merge Bugais branch into jassy
+[33m7944756[m Use standard header-row and back button on volunteer incident edit page
+[33m7b7b8bd[m Use standard header-row on volunteer incident create page
+[33mc534d62[m Standardize volunteer incident list table, pagination, and remove unused map assets
+[33mc5ec232[m Standardize volunteer dashboard header and recent reports card
+[33m02ac456[m Standardize admin user filter bar, table scroll, and action buttons
+[33m6636c61[m Standardize admin incident records table, filter chips, and actions
+[33mde18e6f[m Standardize admin dashboard header, badges, and recent incidents table
+[33ma5a65e9[m Improve mobile responsiveness across dispatcher, admin, and volunteer views
+[33m14d43a8[m Align volunteer dashboard metric cards and typography with dispatcher UI
+[33mffd7b48[m Align admin dashboard metric cards and typography with dispatcher UI
+[33m77832cd[m Load shared UI stylesheet and bump CSS cache version
+[33mf0a85ca[m Add shared UI styles for badges, view buttons, and admin user filters
+[33m0da7fe6[m Consolidate admin incident scope counts into a single query
+[33m11cd245[m Paginate volunteer incident list instead of fetching all rows
+[33m90786bc[m Optimize volunteer dashboard queries with SQL aggregation
+[33ma34f2ed[m Cache barangay GeoJSON list and narrow mapIncidents query
+[33m7e0b915[m Derive active and completed counts from statusCounts on dispatcher dashboard
+[33m2569358[m Optimize admin dashboard queries with SQL grouping and consolidated counts
+[33m5b207af[m Add performance indexes to incidents table
+[33m452d804[m Set live notification toast auto-dismiss duration to 5 seconds
+[33m2c13df5[m Auto-dismiss all toast notifications after 5 seconds
+[33mf6df862[m Retain old password value on login validation failure
+[33m8ee4b2e[m Preserve password and remember inputs on failed login
+[33m9268444[m TASK2: Show success toast after volunteer incident submission
+[33m2263b9c[m fix(dispatcher): wire status and update actions to global toast instead of removed inline element
+[33m78b76ef[m feat(dispatcher): use distinct session keys for status update vs activity note toast
+[33m530e39f[m feat(toast): map incident_update_success and update error to toast notifications
+[33mcd0c1b2[m style(toast): change info toast icon color from Rosewood to Philippine Orange
+[33mf5fa5cc[m chore(layout): include universal form validation stylesheet and script
+[33m4c2ff0b[m feat(ui): implement universal custom validation and nothing-to-update detection
+[33m2bc7c97[m feat(ui): add custom inline form validation styling and error icon text
+[33m6c3b68e[m feat(toast): add incident submission and account error session mapping
+[33mffae8ad[m refactor(dispatcher): add novalidate to status confirmation and update modal forms
+[33mcd02086[m refactor(admin): add novalidate to user update and password reset forms
+[33mfab9250[m refactor(admin): add novalidate to user creation form
+[33md504a53[m refactor(volunteer): remove inline alert boxes and enable custom form validation on edit
+[33m4116782[m refactor(volunteer): remove inline alert boxes and enable custom form validation
+[33m1bcc94d[m refactor(account): disable native validation tooltips on profile and password forms
+[33m5b081d6[m refactor(auth): remove inline alert banner and add novalidate to password update form
+[33mb6ba53c[m refactor(layout): remove legacy inline alert banner from dashboard main shell
+[33m62de06b[m fix(toast): reposition toast notifications to top-right with right slide animation
+[33m8cec753[m docs(design): add high-fidelity HTML mockup for dispatcher incident detail page
+[33m4d542de[m docs(design): add high-fidelity HTML mockup for unified message toast system
+[33mb245b6c[m docs(design): add high-fidelity HTML mockup for split login page redesign
+[33m05c539d[m chore(layout): add cache busting query strings to core stylesheets
+[33ma0ddee6[m style(dashboard): polish desktop and mobile dashboard container spacing
+[33m88c6d5c[m feat(auth): display inline field validation errors on split login form
+[33m63c1185[m feat(auth): add client-side inline validation for empty login fields
+[33mb829f45[m feat(auth): add inline field error styling for split login layout
+[33mef6c4da[m feat(toast): integrate auth and status session flash mapping into toast component
+[33m213124c[m feat(toast): implement top-left floating toast notification system
+[33mbb7edbc[m feat(toast): style top-left floating toast card with type colored icons
+[33m60b43c6[m refactor(dispatcher): remove legacy status toast container in favor of global toast
+[33m2abda1b[m feat(ui): add dedicated incident card styles for dispatcher module
+[33m51e3c5d[m fix(dispatcher): wrap incident results table in responsive scroll container
+[33m7e7c0a8[m refactor(dispatcher): wrap incident filter actions in responsive button group
+[33me6d833b[m fix(dispatcher): refine mobile filter row layout and action buttons
+[33m214f8ac[m fix(responsive): tune mobile input heights, font sizes, and button scaling
+[33m7c93348[m fix(layout): lock desktop sidebar at full height and prevent footer cutoff
+[33m1b7028c[m fix: prevent toast crash when $errors variable is undefined
+[33mb49c729[m merge: integrate remote jassy changes before pushing toast validation fix
+[33m55c7d5b[m feat: add toast validation messages for incident form
+[33m90e47b6[m enhancement
+[33m914a6b3[m fix(mobile): compact icon buttons, inline topbar, scrollable filter tabs, optimized incident table
+[33m7de5e0e[m refactor(ui): mobile-first responsive scaling, typography tuning, and zero overflow
+[33m5fc7346[m enh: enhance mobile sidebar to left drawer and improve mobile touch controls
+[33m1e66e85[m Merge remote-tracking branch 'origin/jassy' into Bugais
+[33m79837d8[m enh: log in page and logo implementation
+[33m64f56a7[m ndefkje
+[33m1c8e816[m feat(ui): add reusable top-right toast component
+[33m80e815c[m added the resqlinnk logo, log in page to be enhanced, logo id left sidebar is also to be enhanced and toast message are not yet applied
+[33m9dc7242[m fix: add 300-word limit on notes field
+[33mefd1885[m fix: make all fields required when submitting reports
+[33ma771e3c[m fix: make report fields read-only and preserve category on edit
+[33me578fc6[m fix: tighten sidebar toggle gap and enable clickability when collapsed
+[33md565f50[m fix: hide sidebar close button on desktop view
+[33m34a0fef[m fix: make volunteer status badges consistent with dispatcher design
+[33m6afcbdd[m fix: resolve merge conflicts in dashboard layout and volunteer routes
+[33ma76bfda[m Merge branch 'volunteer-mobile-app' of https://github.com/adrianemontano/ResQLink into Bugais  the commit.
+[33m1ac816f[m docs(TASK4): fix typo in admin records notes
+[33ma1b1747[m fix(TASK1): rename volunteer_id to volunteer_profile_id in volunteer_documents
+[33m0f7188a[m feat(TASK1): add volunteer incident views and nav entry
+[33m5b3ca5c[m feat(TASK1): add volunteer incident list, edit, and update
+[33md7e5336[m Add mobile sidebar menu with burger button
+[33m667f073[m enh: blade.php
+[33mac9db85[m fix: update volunteer seeder
+[33m03e66a1[m fix: update volunteer report styles
+[33m4cf39f7[m fix: update volunteer incident create view
+[33m7b8135b[m fix: update volunteer field component
+[33m9e627a7[m fix: update volunteer documents partial
+[33m34422ff[m fix: update admin user form partial
+[33m5d42914[m fix: update admin user edit view
+[33m9f08132[m fix: update admin user create view
+[33m274325a[m fix: update change password view
+[33m523f47f[m fix: update login view
+[33me080fb4[m fix: update account edit view
+[33m005d213[m docs: update dispatcher incident coordination task doc
+[33m8b9b6b4[m docs: update dispatcher enhancements doc
+[33mfd600c1[m fix: update account page styles
+[33m67a1b2a[m fix: update shared widget styles
+[33ma9de033[m fix: update shared theme styles
+[33m99e54b1[m fix: update dispatcher map script
+[33m9892c7d[m fix: update dispatcher notifications script
+[33mbf4b396[m fix: update dispatcher theme
+[33mfa91a23[m fix: adjust incident history table styles
+[33m2d5396b[m enh: handle status and add update modals
+[33md0dbc19[m enh: update modal styles for status and add update
+[33m8b9a9e1[m enh: add dispatcher pagination component
+[33m3b0e215[m fix: sync map status badge with current incident status
+[33m580077a[m fix: update dispatcher dashboard view
+[33mcf5da39[m fix: update incidents results partial
+[33m89a6356[m fix: update incidents index view
+[33md29880d[m enh: add Add update button, status stepper, and unified history
+[33mbf00527[m enh: add route for posting incident updates
+[33m3e49c02[m fix: update dispatcher notification controller
+[33m6425590[m fix: update dispatcher dashboard controller
+[33m897ece5[m enh: add incident update action and status transition checks
+[33m663f3a1[m enh: add validation request for incident updates
+[33m538c0cf[m enh: update IncidentHistory model for entry type and category
+[33m48be763[m enh: add entry_type and category columns to incident histories
+[33m6117839[m[33m ([m[1;31morigin/volunteer-mobile-app[m[33m)[m TASK1-TASK2 Document Phase 1 mobile foundation
+[33m58b02a9[m TASK1-TASK2 Scaffold Expo mobile foundation
+[33mcd1ac7a[m TASK1-TASK2 Document Sanctum mobile handoff
+[33m7a26a23[m TASK1 Replace custom mobile tokens with Sanctum
+[33m68c3fb6[m Merge origin/Bugais into volunteer-mobile-app
+[33me5e3bc9[m[33m ([m[1;32mfeature/dispatcher-enhancements[m[33m)[m new enhancements
+[33mc4535f9[m docs: update dispatcher incident coordination task doc
+[33mcbbfdaf[m docs: update dispatcher enhancements doc
+[33m0546b9b[m docs: update dispatcher coordination feature doc
+[33mc109071[m refactor: remove dispatcher reports view
+[33m3464541[m refactor: remove DispatcherIncidentReportService
+[33m72e495e[m refactor: remove DispatcherReportController
+[33m5fb8185[m refactor: update routes for shared account page
+[33m7d8c57c[m fix: update sidebar navigation links
+[33m22bbaea[m refactor: remove dispatcher account edit view
+[33m9569304[m refactor: remove DispatcherAccountController
+[33m4968a27[m refactor: add shared account views
+[33m4b689d7[m enh: add account page styles
+[33m9e08252[m fix: update incident map component
+[33m6e72596[m fix: update local map script
+[33m45d460b[m fix: update dispatcher map script
+[33m18559d9[m fix: update incident map styles
+[33m354b757[m fix: update notifications partial
+[33m5d9bfd5[m fix: update dispatcher notifications script
+[33maf6faec[m enh: add dispatcher notifications styles
+[33mbe27180[m enh: add reusable dropdown component
+[33m3933f2c[m enh: add dispatcher dropdown script
+[33mccd8c79[m enh: add dispatcher dropdown styles
+[33me4b079a[m enh: load dispatcher theme in dashboard layout
+[33mc7bca0f[m enh: load dispatcher theme in app layout
+[33m66dee9e[m enh: add dispatcher theme, replace blue buttons except Completed
+[33m0c04ab7[m enh: define color palette tokens (Philippine Orange, Tangelo, Rosewood, Sangria)
+[33m8ae113b[m fix: keep status filter in incidents results partial
+[33m2dcd44a[m enh: add status filter chips to incidents index
+[33m3d67f96[m enh: add status filter chips to Active Incident Queue
+[33m3c54329[m enh: add status filter chip styles
+[33m2d8344a[m enh: add status confirmation modal and remove manual status dropdown
+[33m9841262[m enh: add styles for status update confirmation modal
+[33m89ac643[m feat(TASK3): add dashboard status filters
+[33m27c64fd[m feat(TASK3): align status modal with dashboard palette
+[33m9597c12[m feat(TASK3): group incident heading in status card
+[33me623e77[m feat(TASK3): emphasize incident status details
+[33me78b94e[m feat(TASK3): confirm incident status updates
+[33m9b52706[m enh: UI
+[33mca841a8[m controller
+[33m2a53467[m enh(docs): update mobile handoff status
+[33m582c72c[m enh(docs): document mobile bearer token stack
+[33mcfe5d98[m enh(docs): mark current mobile implementation
+[33mbfcc5d0[m enh(docs): update mobile feature scope
+[33m0e37d90[m enh(docs): update mobile token architecture
+[33m1eb5785[m enh(docs): update Android implementation status
+[33m6489413[m enh(docs): add enhancement migration and test checklist
+[33m5754e7e[m enh(docs): document dispatcher enhancement decisions
+[33mbf71cbb[m enh(docs): document mobile setup and migrations
+[33mf5edd7f[m enh(docs): add dispatcher enhancement mockups
+[33m0253529[m enh(docs): document dispatcher enhancement visuals
+[33mf134dde[m enh(docs): refine enhancement mockup styles
+[33m6572d1a[m enh(docs): link dispatcher enhancement guide
+[33m0d1dfb6[m enh(auth): save changed password and clear gate
+[33m5f3007c[m enh(mobile): add incident form and photo upload
+[33m4c7c367[m enh(mobile-auth): add forced password screen
+[33m088438c[m enh(mobile-auth): add volunteer sign-in screen
+[33m21c182f[m enh(mobile): add secure API client
+[33m4e80a56[m enh(mobile): replace Flutter starter with ResQLink shell
+[33mc4e1060[m enh(mobile): restrict cleartext to local development
+[33m0451698[m enh(mobile): configure app networking and branding
+[33m10a254e[m enh(mobile): document volunteer app setup
+[33m9f1f2b0[m enh(mobile-auth): add user token relationship
+[33m95326eb[m enh(mobile-auth): register volunteer API routes
+[33m677a6ef[m enh(database): add hashed mobile access tokens
+[33ma64569c[m enh(mobile-auth): add mobile token model
+[33m5b8871a[m enh(mobile-auth): protect API with hashed bearer tokens
+[33mc1e266b[m enh(mobile-auth): add volunteer login and password API
+[33md7f6187[m enh(dispatcher): add account and reports navigation
+[33m42978cf[m enh(reports): add dispatcher metrics and incident table
+[33m230b779[m enh(dispatcher): add own account page
+[33m0ce2817[m enh(reports): add filtered XLSX export
+[33m46d0954[m enh(reports): add filtered PDF export
+[33m23c23cd[m enh(reports): calculate dispatcher handling durations
+[33m6274211[m enh(reports): add dispatcher report filters and exports
+[33mf7e6e33[m enh(dispatcher): add own profile and password management
+[33m29e8129[m enh(notifications): alert active dispatchers on new incidents
+[33mae8c41a[m enh(notifications): add dispatcher dashboard notification shell
+[33ma9494e1[m enh(notifications): add bell dropdown and toast
+[33mff1c140[m enh(notifications): add dispatcher alert polling UI
+[33mc3caeee[m enh(database): add Laravel notifications table
+[33m34614ff[m enh(notifications): add dispatcher polling and read actions
+[33m41d9fb0[m enh(notifications): define new incident alert
+[33mfe9f8e8[m enh(auth): add password change route
+[33mee6ab22[m enh(auth): register password change middleware
+[33mfbda024[m enh(auth): add password change form
+[33m3360958[m enh(auth): label admin reset password as temporary
+[33m092f7d7[m enh(database): add forced password change flags
+[33m16aecaf[m enh(auth): gate users until password changes
+[33m8df7df7[m enh(auth): add mandatory password change screen
+[33m4a2aa1f[m enh(auth): redirect temporary-password users
+[33m7d5f029[m enh(auth): require password change after admin resets
+[33m795b72f[m enh(config): set Manila application timezone
+[33m7831d69[m enh(docs): describe volunteer mobile implementation
+[33m1541c8f[m enh(docs): update repository implementation guidance
+[33m594f1ae[m style(dispatcher): change Received button to light orange
+[33m382af9e[m backend/resources/views/admin/users/index.blade.php
+[33mbe70cc1[m fix(TASK4): widen filter button and add gap from filters
+[33m66932fc[m fix(TASK4): make filter button a bit wider
+[33m4bda44e[m fix(TASK4): make role and status filters identical width
+[33m811b1bd[m fix(TASK4): make status filter width match role filter
+[33m0084bf2[m fix(TASK4): use flexbox for user management filter layout
+[33m31dbc87[m ui: Style responsive pagination controls
+[33m84d73ac[m fix(TASK4): reduce gap between role and status filter dropdowns
+[33ma59202d[m fix(TASK4): tighten filter dropdown and button spacing on user management
+[33m991a1ed[m fix(TASK4): constrain width of user management filter dropdowns
+[33m9f5fdfe[m fix(TASK4): constrain filter button max width on user management
+[33m3428db1[m fix(TASK4): make user management filter button noticeably narrower
+[33ma6145e9[m fix(TASK4): make filter button less wide on user management
+[33m0e7c296[m fix(TASK4): match user management filters to incident records design
+[33m0768abe[m fix(TASK4): force filter dropdowns to width auto so they stay on one line
+[33m5a63b33[m fix(TASK4): tighten user management filter dropdowns on one line
+[33m7dd02cc[m fix(TASK4): change user management filters to dropdowns
+[33ma5fef62[m feat(TASK4): add active/inactive status filter to user management
+[33mdb1ef1f[m feat: Add mock defense data and verification
+[33m4643be0[m ui: Style responsive pagination controls
+[33mf41f013[m fix(TASK4): remove hero mark from volunteer dashboard
+[33m0c9aa96[m fix(TASK4): cache-bust stylesheet links
+[33mee0b390[m fix(TASK4): replace hardcoded font sizes with CSS variables
+[33mfe29f18[m fix(TASK4): remove top border from Active Incidents stat card
+[33m117a70f[m fix(TASK4): soften bar chart edges
+[33m90cfb73[m feat(TASK4): add dispatcher incident details CSS layout styles
+[33m3638826[m feat(TASK4): reorganize dispatcher incident details layout
+[33mb913dfa[m feat(TASK4): refine dispatcher sidebar labels
+[33m58f01a0[m fix(TASK4): remove redundant report links from volunteer dashboard
+[33mbb2bf52[m fix(TASK4): rename default volunteer to Barangay Responder
+[33m2c76c43[m docs(TASK2): document dashboard analytics and submission fallback
+[33me336762[m fix(TASK4): keep report bars proportional to totals
+[33m2060fcf[m fix(TASK2): restore map-independent incident submission
+[33me2d53b0[m feat(TASK1): add role filters and responder labels
+[33md9d70b7[m feat(TASK2): add admin and volunteer dashboard analytics
+[33m43ce9b5[m TASK1-TASK2 Update project documentation for Expo migration
+[33m0ad8359[m TASK1-TASK2 Add Expo implementation and handoff guides
+[33mbb2f88c[m TASK1-TASK2 Document Expo mobile architecture
+[33mc1d6903[m TASK1-TASK2 Remove legacy Flutter mobile prototype
+[33m683b413[m Document TASK1-TASK2 mobile foundation handoff
+[33m239d5e4[m Add TASK1 volunteer mobile login foundation
+[33mfcfad1b[m Add TASK1-TASK2 mobile core infrastructure
+[33ma6a7bc4[m TASK1 Document formal presentation layer
+[33m8d09d62[m TASK1 Apply formal presentation style for CCDRRMO
+[33maeabf8f[m TASK3 Document invalid status transition feedback
+[33mc53c68d[m TASK3 Show inline error for invalid status transitions
+[33m8115f82[m TASK1 Document typography, severity, and focus updates
+[33m79cae91[m TASK1 Add neutral focus style to input fields
+[33m5d89ede[m TASK1 Lighten typography and severity badge text
+[33m74ab4f9[m Merge remote-tracking branch 'origin/volunteer-mobile-app' into jassy # Please enter a commit message to explain why this merge is necessary, # especially if it merges an updated upstream into a topic branch. # # Lines starting with '#' will be ignored, and an empty message aborts # the commit.
+[33mbae951d[m TASK1 Refresh design tokens and dashboard shell
+[33m9075fb4[m Merge branch 'main' of https://github.com/adrianemontano/ResQLink into jassy # Please enter a commit message to explain why this merge is necessary, # especially if it merges an updated upstream into a topic branch. # # Lines starting with '#' will be ignored, and an empty message aborts # the commit.
+[33m38abe0b[m[33m ([m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m Merge pull request #3 from adrianemontano/nick
+[33m103aca7[m style: update severity colors and input focus styling
+[33mb293416[m Add TASK2 Flutter mobile application foundation
+[33m3fded2a[m Document TASK1-TASK2 Android mobile setup
+[33m7ed2178[m Add TASK1-TASK2 Flutter mobile foundation
+[33m78ae3e8[m Ignore local Flutter SDK files
+[33m3627374[m Document control sizing, buttons, tables, and shell
+[33ma572198[m TASK2 Align volunteer form fields and map card
+[33m7b681a4[m TASK3 Slim map controls and reduce map clutter
+[33m45c8db7[m Align filter bars, stat cards, and form spacing
+[33mb5afab0[m Refine sidebar navigation and fix collapsed links
+[33m9279d78[m Standardize control sizes, typography, and buttons
+[33mdefbaa8[m Document design tokens, spacing, and color roles
+[33md1c079e[m Replace inline spacing styles with classes
+[33m43af173[m TASK4 Use chart and status tokens in admin reports
+[33ma803422[m TASK2 Apply design tokens to volunteer incident form
+[33m6455d22[m TASK3 Use shared status colors on dispatcher map
+[33m96400f8[m Apply spacing scale and tokens to dashboard components
+[33m3042964[m Add shared design tokens and split theme stylesheet
+[33me62cec7[m Document basic-preview map style fallback
+[33m4c8a9c9[m Fix database defaults in .env.example
+[33m7d4209e[m TASK3 Fix sample incident reporter in seeder
+[33m3598609[m Merge branch 'nick' of https://github.com/adrianemontano/ResQLink into jassy
+[33m06191b9[m Add responsive tables script
+[33mda5fc6d[m Add design system styles
+[33m1b5fe3c[m Enhance volunteer incident form
+[33m15db219[m Update application layout
+[33m3f54248[m Improve dispatcher incident details
+[33m1b3eabd[m Update dispatcher incident results
+[33m0ee820c[m Improve dispatcher dashboard
+[33m6b6cabf[m Update incident map component
+[33me66317d[m Enhance reports page
+[33me5810b7[m Update incident details view
+[33mf70d1d2[m Improve admin incidents index
+[33m159404c[m Update theme styles
+[33mf36963c[m Update dashboard styles
+[33m342456d[m docs: Add ResQLink design system and screen mockups
+[33m4575569[m TASK3: Refine dispatcher map status filters
+[33macfb6ac[m Implementation sa records(Admin side) which is the TASK4
+[33mb904158[m TASK3 standardize shared map basemap style
+[33m171de8e[m TASK3: Fix dispatcher filters and improve map popup readability
+[33m288446d[m Document TASK1 and TASK2 mobile implementation plan
+[33mc9074b1[m Update documented project status
+[33mbed5152[m Update final reconciliation requirements
+[33m81ac6f1[m Update TASK3 local map integration status
+[33m45868af[m Update TASK2 incident reporting status
+[33me1cd9b2[m Update TASK1 user access documentation
+[33maf9ba29[m Ignore Kilocode artifacts and fix stray lyrics in backend/.gitignore
+[33mc8d1e84[m new changes - monique nga task ako gi buhat
+[33mad2f967[m TASK1 Remove greeting and closing from handoff note
+[33m7a5cc2a[m TASK1 Rewrite handoff note in formal English
+[33m8bb0e5f[m TASK1 Simplify handoff note for Task 2 and Task 3 owners
+[33m91701fd[m TASK1 Document user access feature and requirement mapping
+[33m9340a0c[m TASK1 Document remaining Task 2 and Task 3 test failures for handoff
+[33m2990346[m TASK1 Fix user access and volunteer document relationships
+[33me4e0cf3[m task1
+[33m555ab26[m Merge pull request #2 from adrianemontano/adriane
+[33m3efcc1e[m docs
+[33m3b6332b[m Document local map development setup
+[33m70d6541[m TASK2 TASK3 Migrate incident maps to local MapLibre
+[33m7b7c12f[m TASK2 Preserve incident submission confirmation
+[33mb18c67b[m TASK2 Align volunteer profile database keys
+[33mb85c464[m Merge branch 'Bugais' of github.com:adrianemontano/ResQLink into adriane
+[33m8ef8022[m TASK2 Document volunteer map behavior
+[33m3197f0b[m TASK2 Add searchable incident location fields
+[33m620718d[m TASK2 Fix volunteer incident map layout
+[33me7c449c[m TASK2 Update volunteer incident map behavior
+[33m1fe67a3[m Add standalone volunteer vector basemap and map overlays
+[33m4a4cfbd[m map osm data cebu city
+[33m4ec5df8[m task-2/angela : not yet tested/dispatcher map visualization is not yet implemented.
+[33m38dff8c[m Lock frontend dependencies
+[33mf9c5688[m Register volunteer map assets with Vite
+[33m326c48f[m Add standalone volunteer GeoJSON map
+[33m1cd14fe[m Add volunteer incident reporting interface
+[33m7ccd9b5[m add volunteer ui html
+[33mc9edc23[m Fix volunteer profile seeding primary key
+[33me43955d[m Document seeded development account credentials
+[33m329d46d[m Enable verified volunteer web login
+[33m13bbbd9[m DOCS: Add task coordination documentation
+[33mdaa581a[m TASK3: Document Cebu City map datasets
+[33m90aac89[m TASK3: Add Cebu City OSM map datasets
+[33m9a00055[m TASK3: Add Cebu City barangay map dataset
+[33mb1ecd05[m 3-dispatcher-incident-coordination COMPLETED
+[33m0e99354[m updated package-lock.json
+[33m32a4fb5[m Merge normalized incident reference label updates
+[33mf2629ec[m TASK4 Add admin incident records and reports
+[33mfe59aa6[m TASK1 Add volunteer verification and document management
+[33m0fbe2fe[m Updated docs
+[33m2dae05c[m Task 3 completed to finalize
+[33m6b0647f[m Version 1.0.1
+[33m26662a3[m Task 3 Phase 1 Completed but not yet fully enhanced
+[33m629ed98[m[33m ([m[1;32madriane[m[33m)[m TASK2 Document volunteer incident reporting flow
+[33m6d38b8d[m TASK2 Add incident reporting API test resources
+[33mdd7034e[m TASK2 Add volunteer web incident reporting
+[33m456da2c[m TASK2 Refactor incident submission service
+[33m108d237[m TASK1-002: support all managed user roles and legacy name columns
+[33mdb0cc60[m TASK3: update dispatcher map interface
+[33m3105bef[m TASK2: add incident reporting workflow
+[33m921f855[m TASK1: improve user and volunteer management
+[33m5972c4e[m docs: require naming conventions before task changes
+[33m55bcc91[m Update task documentation and agent instructions
+[33m7a599df[m docs: update project instructions and feature requirements
+[33m0d8eac9[m docs: update project documentation and HTML structure
+[33md0c6cd0[m feat(database): implement normalized ResQLink schema
+[33m2eaccb4[m[33m ([m[1;31morigin/develop[m[33m, [m[1;32magents/enhancing-dispatcher-map-visualization[m[33m)[m chore: added html prototype
+[33m732fccb[m chore: added agents and claude md files
+[33m3053c3a[m UI changes
+[33m2b6729d[m feat(auth): implement web authentication with role-based access control
+[33md72d221[m docs: added initial documentation for resqlink
+[33m9c35771[m Initial commit

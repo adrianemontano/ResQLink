@@ -79,9 +79,11 @@ map, and recording status changes through completion.
   landmark, impact radius, notes, severity, and status.
 - `TASK3-004` The dashboard displays active and historical incidents on a
   MapLibre map using markers and impact-radius visualization.
-- `TASK3-005` A dispatcher can update status only through the forward-only
-  Reported, Received, Dispatched, and Completed workflow. Each update requires
-  confirmation and a note of at most 300 characters; completion is irreversible.
+- `TASK3-005` A dispatcher can update status only through the Reported, Received,
+  Dispatched, and Completed workflow, one step at a time. Cancelling a dispatch
+  returns the incident from Dispatched to Received; a repeated Dispatched update
+  may add response teams. Each update requires confirmation and a note of at most
+  300 characters; completion is irreversible.
 - `TASK3-006` Every status change records the dispatcher, timestamp, status, and
   required note in `incident_histories`.
 - `TASK3-007` The dispatcher can distinguish active incidents from completed or
@@ -92,8 +94,9 @@ map, and recording status changes through completion.
   read, and mark all notifications as read. Notifications only appear and count
   while their incident is in Reported status; they disappear after the status
   advances.
-- `TASK3-010` Dispatcher select controls use one inline dropdown component with
-  consistent styling, viewport-aware menus, and keyboard navigation.
+- `TASK3-010` Dispatcher select controls, including the Add Update category,
+  use one inline dropdown component with consistent styling, viewport-aware
+  menus, and keyboard navigation.
 - `TASK3-011` The dispatcher account forms use the available content width, and
   the dashboard footer identifies the signed-in dispatcher by username.
 - `TASK3-012` Local map attribution is compact by default and remains expandable.
@@ -102,7 +105,8 @@ map, and recording status changes through completion.
 - `TASK3-014` Dispatcher action buttons share status-filter hover feedback, and
   incident rows use View buttons with refined severity/status badges.
 - `TASK3-015` Incident Category and Status dropdowns share Barangay hover behavior;
-  Filter, Clear, and My Account actions match the incident View button style.
+  the status action menu shares their hover feedback, and Filter, Clear, and My
+  Account actions match the incident View button style.
 
 ## Implementation Checklist
 
@@ -114,9 +118,10 @@ map, and recording status changes through completion.
   status, and history information; the focused map shows only that incident.
 - [x] `TASK3-004` Local MapLibre map renders database incident markers and
   impact-radius polygons from stored coordinates.
-- [x] `TASK3-005` Status updates show only the next forward transition, require
-  confirmation and a note (maximum 300 characters), and warn that completion
-  cannot be undone.
+- [x] `TASK3-005` The server accepts only the next workflow transition; cancelling
+  dispatch returns the incident to Received, and a repeated Dispatched update
+  may add response teams. Status changes require confirmation and a note
+  (maximum 300 characters), and completion cannot be undone.
 - [x] `TASK3-006` `incident_histories` stores the dispatcher, timestamp, status,
   and required note for every status change.
 - [x] `TASK3-007` Status badges and filters distinguish active and completed
@@ -127,8 +132,9 @@ map, and recording status changes through completion.
   lists recent incident category, barangay, severity, and relative time, and
   supports opening incidents, marking notifications read, and reduced-motion-
   aware arrival animation.
-- [x] `TASK3-010` Incident filters use the shared keyboard-accessible
-  dropdown component; the incident barangay filter supports searching options.
+- [x] `TASK3-010` Incident filters and the Add Update category use the shared
+  keyboard-accessible dropdown component; the incident barangay filter
+  supports searching options.
 - [x] `TASK3-011` Dispatcher account forms use the available content width, and
   the dashboard footer displays the signed-in dispatcher's username.
 - [x] `TASK3-012` Map attribution uses a compact expandable control.
@@ -137,7 +143,8 @@ map, and recording status changes through completion.
 - [x] `TASK3-014` Dispatcher buttons share status-filter hover feedback; incident
   rows use View buttons and refined severity/status badges.
 - [x] `TASK3-015` Incident dropdown hover is consistent across Category, Status,
-  and Barangay; Filter, Clear, and My Account buttons use the View style.
+  Barangay, and the status action menu; Filter, Clear, and My Account buttons
+  use the View style.
 - [x] Automated Dispatcher feature tests pass: 5 tests and 24 assertions.
 - [x] Manual browser acceptance completed for login, dashboard, queue filters,
   Clear, incident details, status history, local map layers, popup close
@@ -187,11 +194,9 @@ each requirement; no requirements are added.
 - **`TASK3-001`** Dispatchers can view incoming incidents in an incident queue.
   - Frontend: Show counted status filter chips, incident summaries, and consistent 10/25/50-row pagination. The Incidents page lists newest reports first. Match dashboard chip hover states to the map filters; show the map's All filter without a dot.
   - Backend: Provide dispatcher-authorized, server-side queue filters and counts; preserve filters and page size across pagination.
-- **`TASK3-002`** The queue shows the newest incidents first, with preliminary severity and workflow status.
-  - Frontend: Display each incident's severity badge and current status in each filtered queue.
-  - Backend: Order each status query by report time, newest first.
-  - Changed 2026-11-27 from severity-first ordering, per review feedback
-    (`docs/tasks-2/pm-work/feedback-2026-11-27-checklist.md`, item 10).
+- **`TASK3-002`** The queue is ordered by preliminary severity and shows workflow status.
+  - Frontend: Display severity ordering and current status in each filtered queue.
+  - Backend: Preserve severity ordering within each status query.
 - **`TASK3-003`** Dispatchers can view complete incident summaries and details.
   - Frontend: Build the incident details view and show only the selected incident on its focused map.
   - Backend: Return all required summary fields.

@@ -7,27 +7,39 @@
 Task 4 provides the admin-only incident-record workspace and periodic reports
 built entirely from persisted MySQL data. User and volunteer-document
 management belongs to Task 1; dispatcher queue and status controls belong to
-Task 3. Admin records are read-only and never change incident data. This
-feature does not add an archive table or change incident submission,
-dispatcher status transitions, or shared incident fields.
+Task 3. Admins can add incident reports, while existing records remain
+read-only. Admin submission is implemented by the TASK2 incident-reporting
+workflow; this feature does not add an archive table or change dispatcher status
+transitions or shared incident fields.
 
 ## Routes and permissions
 
 All routes sit behind the `admin.` route group, which applies the `auth` and
 `role:admin` middleware. Dispatchers, volunteers, inactive accounts, and
 unauthenticated users cannot access these pages; non-admin users receive `403`.
+The Admin sidebar shows Dashboard, Dispatch & Operations, Incidents, Reports,
+Management, and Account in that order. Reports is a direct navigation item
+aligned with the other module headings between Incidents and Management.
+The Admin menu does not include the Dispatch Queue link; Dispatcher navigation
+retains it. Volunteer navigation remains unchanged.
 
 | Route name | Method and URI | Purpose |
 | --- | --- | --- |
 | `admin.incidents.index` | `GET /admin/incidents` | Searchable, filterable, paginated record log |
+| `admin.incidents.create` | `GET /admin/incidents/create` | Admin incident report form |
+| `admin.incidents.store` | `POST /admin/incidents` | Create a report attributed to the authenticated admin |
 | `admin.incidents.show` | `GET /admin/incidents/{incident}` | Read-only detail with status history |
 | `admin.reports.index` | `GET /admin/reports` | Daily, weekly, and monthly report summaries |
 
 ## Incident records
 
-`GET /admin/incidents` renders a paginated table (15 records per page, ordered
-by report time then ID) with filters carried through pagination links via
-`withQueryString()`.
+`GET /admin/incidents` renders a paginated table (10 records per page by
+default, with 10/25/50 options, ordered by report time then ID). Clicking a
+record row or its View action opens incident details. The table carries filters
+carried through pagination links via `withQueryString()`. Admin team, user, and
+incident lists share the same page controls and page-size selector. Team
+availability uses the same pagination while retaining its search, status totals,
+and status filters across pages; its search matches team names and team leaders.
 
 Accepted query parameters:
 
@@ -72,17 +84,6 @@ The canonical workflow statuses are declared on `App\Models\Incident` as
 `STATUS_REPORTED` and `STATUS_COMPLETED`, so views and queries reference the
 same values instead of repeating status strings.
 
-### Dashboard: team dispatch frequency
-
-The Admin dashboard has a "Team dispatch frequency" card
-(`admin/partials/team-dispatch-frequency.blade.php`, data from
-`TeamDispatchFrequencyService`). For the last 30 days it lists every team,
-most-dispatched first, with a bar for its dispatch count. Each row also shows
-the team lead, the average dispatches per week, the all-time total, when the
-team was last dispatched, and whether it is **On a call** (dispatched to an
-incident that is not completed), **Available**, or **Inactive**. Cancelled
-dispatches are not counted. Added 2026-11-27 at the team's request.
-
 ### Detail view
 
 `GET /admin/incidents/{incident}` shows a read-only record-state badge, the
@@ -91,11 +92,6 @@ absent), category, barangay, landmark, affected persons, coordinates, impact
 radius, severity, status, reported time with timezone, notes, and the status
 history with the dispatcher and timestamp for each change. Missing history
 displays an explicit empty state.
-
-The detail view also shows the read-only "Dispatched Teams" card: each team
-sent to the incident, its lead, who dispatched it and when, and any
-cancellation with its reason. Admin can view this data but cannot dispatch or
-cancel (2026-11-27 feedback item 13).
 
 Affected persons and landmark read `affected_population`/`nearest_landmark`
 first and fall back to the legacy `persons_count`/`landmark` columns, matching
@@ -107,6 +103,11 @@ the dispatcher views so both workspaces display identical values.
 `date=YYYY-MM-DD`. Invalid values are rejected by validation. The date selects
 the day, the week containing that date, or the month containing that date; it
 defaults to today in `config('app.timezone')`.
+The incident category/status filters and report-period selector use the shared
+dropdown component so their option hover behavior matches the other roles.
+Dropdown selections apply immediately; incident search applies only when Enter
+is pressed. On Reports, the period selector applies immediately, while the date
+field is applied with Generate Report.
 
 Report data is built by `app/Services/AdminIncidentReportService.php`. Windows
 use the configured application timezone (currently `UTC`) and include their
@@ -135,11 +136,6 @@ The page displays the timezone and window boundaries. Queries use
 - **Distribution by status** — grouped counts with proportional bars.
 - **Frequency by date** — one row per date in the window, including dates with
   zero incidents.
-- **Dispatches by team** — one row per team (including teams with no
-  dispatches): team lead, members, active and cancelled dispatches, incidents,
-  completed incidents, and average minutes from report to dispatch, counted by
-  `dispatched_at` within the period. Built by `TeamDispatchReportService`
-  (2026-11-27 feedback item 14).
 
 Blank category, barangay, or status values are grouped as `Unknown`. Status
 bars use the shared `--status-*` tokens and category bars use the `--chart-1`

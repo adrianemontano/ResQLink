@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\ResponseTeam;
 use App\Models\Role;
-use App\Models\Team;
 use App\Models\User;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -13,150 +13,191 @@ class AdminTeamManagementTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        $this->seed(RoleSeeder::class);
-    }
-
-    public function test_admin_creates_team_with_members_and_team_lead(): void
+    public function test_admin_can_create_a_team_and_manage_its_member_names(): void
     {
         $admin = $this->createUser('admin');
-        [$lead, $member] = [$this->createResponder(), $this->createResponder()];
 
-        $this->actingAs($admin)
-            ->post(route('admin.teams.store'), [
-                'name' => 'Mabolo Rescue Team',
-                'barangay' => 'Mabolo',
-                'member_ids' => [$lead->id, $member->id],
-                'team_lead_id' => $lead->id,
-                'is_active' => '1',
-            ])
+        $this->actingAs($admin)->post(route('admin.teams.store'), [
+            'name' => 'Foxtrot Medical Unit',
+            'code' => 'TEAM-FOXTROT',
+            'type' => 'Medical / EMS',
+            'team_leader' => 'Ben Dee',
+        ])->assertRedirect(route('admin.teams.index'));
+
+        $team = ResponseTeam::query()->where('code', 'TEAM-FOXTROT')->firstOrFail();
+        $team->update(['members' => "Alex Rivera, Bea Santos\nCara Lim"]);
+        $this->assertSame(['Alex Rivera', 'Bea Santos', 'Cara Lim'], $team->fresh()->memberNames());
+        $memberRoute = route('admin.teams.members.store', $team);
+
+        $this->actingAs($admin)->post($memberRoute, ['member_name' => 'Maya Cruz'])
             ->assertRedirect(route('admin.teams.index'));
+        $this->assertSame(['Alex Rivera', 'Bea Santos', 'Cara Lim', 'Maya Cruz'], $team->fresh()->memberNames());
 
-        $team = Team::query()->where('name', 'Mabolo Rescue Team')->firstOrFail();
+        $this->actingAs($admin)->post($memberRoute, ['member_name' => 'maya cruz'])
+            ->assertSessionHasErrors('member_name');
+        $this->assertCount(4, $team->fresh()->memberNames());
 
-        $this->assertTrue($team->teamLead->is($lead));
-        $this->assertEqualsCanonicalizing([$lead->id, $member->id], $team->members->pluck('id')->all());
-        $this->assertTrue($team->is_active);
+        $this->actingAs($admin)->delete(route('admin.teams.members.destroy', $team), [
+            'member_name' => 'Maya Cruz',
+        ])->assertRedirect(route('admin.teams.index'));
+        $this->assertSame(['Alex Rivera', 'Bea Santos', 'Cara Lim'], $team->fresh()->memberNames());
+    }
 
-        $this->actingAs($admin)->get(route('admin.teams.index'))
+    public function test_admin_can_view_and_update_response_team_details(): void
+    {
+        $admin = $this->createUser('admin');
+        $team = ResponseTeam::query()->create([
+            'name' => 'Test Alpha Rescue Team',
+            'code' => 'TEAM-TEST-ALPHA',
+            'type' => 'Search & Rescue',
+            'team_leader' => 'Alex Rivera',
+            'members' => "Alex Rivera\nMaya Cruz",
+            'contact_number' => '0917-100-0001',
+            'barangay' => 'Lahug',
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.teams.show', $team))
             ->assertOk()
-            ->assertSee('Mabolo Rescue Team')
-            ->assertSee($lead->name);
-    }
-
-    public function test_team_lead_must_be_a_selected_member(): void
-    {
-        $admin = $this->createUser('admin');
-        [$member, $outsider] = [$this->createResponder(), $this->createResponder()];
+            ->assertSeeText('Test Alpha Rescue Team')
+            ->assertSeeText('Alex Rivera')
+            ->assertSeeText('Maya Cruz')
+            ->assertSeeText('Lahug');
 
         $this->actingAs($admin)
-            ->post(route('admin.teams.store'), [
-                'name' => 'Lahug Team',
-                'member_ids' => [$member->id],
-                'team_lead_id' => $outsider->id,
-            ])
-            ->assertSessionHasErrors('team_lead_id');
-
-        $this->assertDatabaseCount('teams', 0);
-    }
-
-    public function test_only_barangay_responders_can_be_members(): void
-    {
-        $admin = $this->createUser('admin');
-        $dispatcher = $this->createUser('dispatcher');
+            ->get(route('admin.teams.index'))
+            ->assertOk()
+            ->assertSee('href="'.route('admin.teams.show', $team).'"', false)
+            ->assertSee('data-row-navigation', false)
+            ->assertSeeText('View')
+            ->assertDontSee('<th>Members</th>', false);
 
         $this->actingAs($admin)
-            ->post(route('admin.teams.store'), [
-                'name' => 'Mixed Team',
-                'member_ids' => [$dispatcher->id],
-                'team_lead_id' => $dispatcher->id,
-            ])
-            ->assertSessionHasErrors('member_ids.0');
-    }
-
-    public function test_responder_cannot_join_a_second_team_but_can_stay_in_their_own(): void
-    {
-        $admin = $this->createUser('admin');
-        $responder = $this->createResponder();
-        $team = $this->createTeam('Talamban Team', $responder);
+            ->get(route('admin.teams.edit', $team))
+            ->assertOk()
+            ->assertSeeText('Edit Response Team')
+            ->assertDontSee('name="members"', false);
 
         $this->actingAs($admin)
-            ->post(route('admin.teams.store'), [
-                'name' => 'Second Team',
-                'member_ids' => [$responder->id],
-                'team_lead_id' => $responder->id,
-            ])
-            ->assertSessionHasErrors('member_ids.0');
-
-        $newMember = $this->createResponder();
+            ->get(route('admin.teams.show', $team))
+            ->assertSee('name="member_names[]"', false)
+            ->assertSee('data-add-team-member-field', false);
 
         $this->actingAs($admin)
             ->put(route('admin.teams.update', $team), [
-                'name' => 'Talamban Team',
-                'member_ids' => [$responder->id, $newMember->id],
-                'team_lead_id' => $newMember->id,
-                'is_active' => '1',
+                'name' => 'Test Alpha Rescue Unit',
+                'code' => 'TEAM-TEST-ALPHA',
+                'type' => 'Search & Rescue',
+                'team_leader' => 'Maya Cruz',
+                'contact_number' => '0917-200-0001',
+                'barangay' => 'Cebu City',
+                'latitude' => '10.3157',
+                'longitude' => '123.8854',
+                'is_active' => '0',
             ])
-            ->assertSessionHasNoErrors()
-            ->assertRedirect(route('admin.teams.index'));
+            ->assertRedirect(route('admin.teams.show', $team));
 
-        $this->assertSame($newMember->id, $team->fresh()->team_lead_id);
-        $this->assertCount(2, $team->fresh()->members);
+        $this->assertDatabaseHas('response_teams', [
+            'id' => $team->id,
+            'name' => 'Test Alpha Rescue Unit',
+            'team_leader' => 'Maya Cruz',
+            'contact_number' => '0917-200-0001',
+            'barangay' => 'Cebu City',
+            'is_active' => false,
+        ]);
+        $this->assertSame(['Alex Rivera', 'Maya Cruz'], $team->fresh()->memberNames());
     }
 
-    public function test_admin_can_toggle_team_activation(): void
+    public function test_admin_can_add_multiple_members_from_team_details(): void
     {
         $admin = $this->createUser('admin');
-        $team = $this->createTeam('Guadalupe Team', $this->createResponder());
+        $team = ResponseTeam::query()->create([
+            'name' => 'Team With New Roster',
+            'type' => 'Search & Rescue',
+            'members' => 'Existing Member',
+            'is_active' => true,
+        ]);
 
         $this->actingAs($admin)
-            ->patch(route('admin.teams.activation', $team))
-            ->assertRedirect(route('admin.teams.index'));
+            ->post(route('admin.teams.members.batch', $team), [
+                'member_names' => ['Maya Cruz', ' Alex Rivera '],
+            ])
+            ->assertRedirect(route('admin.teams.show', $team))
+            ->assertSessionHasNoErrors();
 
-        $this->assertFalse($team->fresh()->is_active);
+        $this->assertSame(
+            ['Existing Member', 'Maya Cruz', 'Alex Rivera'],
+            $team->fresh()->memberNames(),
+        );
+
+        $this->actingAs($admin)
+            ->post(route('admin.teams.members.batch', $team), [
+                'member_names' => ['Existing Member', 'Duplicate Attempt'],
+            ])
+            ->assertSessionHasErrors('member_names');
+        $this->assertSame(
+            ['Existing Member', 'Maya Cruz', 'Alex Rivera'],
+            $team->fresh()->memberNames(),
+        );
     }
 
-    public function test_non_admins_are_denied_team_management(): void
+    public function test_non_admin_cannot_manage_team_members(): void
     {
-        $team = $this->createTeam('Pardo Team', $this->createResponder());
+        $dispatcher = $this->createUser('dispatcher');
+        $team = ResponseTeam::query()->create([
+            'name' => 'Alpha Rescue Team',
+            'type' => 'Search & Rescue',
+            'is_active' => true,
+        ]);
 
-        foreach (['dispatcher', 'volunteer'] as $roleName) {
-            $user = $roleName === 'volunteer' ? $this->createResponder() : $this->createUser($roleName);
+        $this->actingAs($dispatcher)
+            ->post(route('admin.teams.members.store', $team), ['member_name' => 'Maya Cruz'])
+            ->assertForbidden();
+        $this->actingAs($dispatcher)
+            ->post(route('admin.teams.members.batch', $team), ['member_names' => ['Maya Cruz']])
+            ->assertForbidden();
 
-            $this->actingAs($user)->get(route('admin.teams.index'))->assertForbidden();
-            $this->actingAs($user)->get(route('admin.teams.edit', $team))->assertForbidden();
-            $this->actingAs($user)->patch(route('admin.teams.activation', $team))->assertForbidden();
-        }
+        $this->actingAs($dispatcher)->get(route('admin.teams.show', $team))->assertForbidden();
+        $this->actingAs($dispatcher)->get(route('admin.teams.edit', $team))->assertForbidden();
+        $this->actingAs($dispatcher)->put(route('admin.teams.update', $team), [])->assertForbidden();
+
+        $this->assertSame([], $team->fresh()->memberNames());
+    }
+
+    public function test_admin_can_filter_teams_by_status_and_search_team_leader(): void
+    {
+        $admin = $this->createUser('admin');
+        ResponseTeam::query()->create([
+            'name' => 'Foxtrot Medical Unit',
+            'team_leader' => 'Maya Cruz',
+            'is_active' => true,
+        ]);
+        ResponseTeam::query()->create([
+            'name' => 'Bravo Rescue Unit',
+            'team_leader' => 'Alex Rivera',
+            'is_active' => false,
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.teams.index', ['search' => 'Maya', 'status' => 'active']))
+            ->assertOk()
+            ->assertSeeText('Foxtrot Medical Unit')
+            ->assertDontSeeText('Bravo Rescue Unit');
+
+        $this->actingAs($admin)
+            ->get(route('admin.teams.index', ['search' => 'Bravo', 'status' => 'inactive']))
+            ->assertOk()
+            ->assertSeeText('Bravo Rescue Unit')
+            ->assertDontSeeText('Foxtrot Medical Unit');
     }
 
     private function createUser(string $roleName): User
     {
+        $this->seed(RoleSeeder::class);
+
         return User::factory()->create([
             'role_id' => Role::query()->where('name', $roleName)->value('id'),
-            'is_active' => true,
         ]);
-    }
-
-    private function createResponder(): User
-    {
-        $responder = $this->createUser('volunteer');
-        $responder->volunteerProfile()->create([
-            'barangay' => 'Lahug',
-            'verification_status' => 'verified',
-            'verified_at' => now(),
-        ]);
-
-        return $responder;
-    }
-
-    private function createTeam(string $name, User $lead): Team
-    {
-        $team = Team::query()->create(['name' => $name, 'team_lead_id' => $lead->id, 'is_active' => true]);
-        $team->members()->attach($lead->id);
-
-        return $team;
     }
 }

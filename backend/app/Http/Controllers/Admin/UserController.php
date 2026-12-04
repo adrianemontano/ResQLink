@@ -8,14 +8,19 @@ use App\Http\Requests\Admin\StoreUserRequest;
 use App\Http\Requests\Admin\UpdateUserRequest;
 use App\Models\Role;
 use App\Models\User;
+use App\Models\VolunteerDocument;
 use App\Models\VolunteerProfile;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use RuntimeException;
+use Throwable;
 
 class UserController extends Controller
 {
@@ -23,13 +28,37 @@ class UserController extends Controller
     {
         $roleFilter = $request->query('role', 'all');
         $statusFilter = $request->query('status', 'all');
+        $verificationFilter = $request->query('verification', 'all');
+        $requestedSearch = $request->query('search', '');
+        $search = is_string($requestedSearch) ? trim($requestedSearch) : '';
+        $requestedPerPage = $request->query('per_page');
+        $perPage = in_array($requestedPerPage, ['10', '25', '50'], true)
+            ? (int) $requestedPerPage
+            : 10;
         $allowedFilters = ['all', 'admin', 'barangay-responder', 'dispatcher'];
         $roleFilter = in_array($roleFilter, $allowedFilters, true) ? $roleFilter : 'all';
         $statusFilter = in_array($statusFilter, ['all', 'active', 'inactive'], true) ? $statusFilter : 'all';
+        $verificationFilter = in_array($verificationFilter, ['all', 'pending', 'verified'], true)
+            ? $verificationFilter
+            : 'all';
 
         $query = User::query()
-            ->with('role')
+            ->with(['role', 'volunteerProfile'])
             ->whereHas('role', fn ($query) => $query->whereIn('name', ['admin', 'dispatcher', 'volunteer']));
+
+        if ($search !== '') {
+            $query->where(function ($query) use ($search): void {
+                if (Schema::hasColumn('users', 'name')) {
+                    $query->where('name', 'like', '%'.$search.'%');
+                } else {
+                    $query->where('first_name', 'like', '%'.$search.'%')
+                        ->orWhere('last_name', 'like', '%'.$search.'%');
+                }
+
+                $query->orWhere('username', 'like', '%'.$search.'%')
+                    ->orWhere('email', 'like', '%'.$search.'%');
+            });
+        }
 
         $roleMap = [
             'admin' => 'admin',
@@ -45,18 +74,32 @@ class UserController extends Controller
             $query->where('is_active', $statusFilter === 'active');
         }
 
+        if ($verificationFilter !== 'all') {
+            $query->whereHas('volunteerProfile', fn ($query) => $query->where('verification_status', $verificationFilter));
+        }
+
         if (Schema::hasColumn('users', 'name')) {
             $query->orderBy('name');
         } else {
             $query->orderBy('first_name')->orderBy('last_name');
         }
 
-        $users = $query->paginate(15)->appends([
+        $users = $query->paginate($perPage)->appends([
+            'search' => $search === '' ? null : $search,
             'role' => $roleFilter === 'all' ? null : $roleFilter,
             'status' => $statusFilter === 'all' ? null : $statusFilter,
+            'verification' => $verificationFilter === 'all' ? null : $verificationFilter,
+            'per_page' => $perPage,
         ]);
 
-        return view('admin.users.index', ['users' => $users, 'roleFilter' => $roleFilter, 'statusFilter' => $statusFilter]);
+        return view('admin.users.index', [
+            'users' => $users,
+            'search' => $search,
+            'roleFilter' => $roleFilter,
+            'statusFilter' => $statusFilter,
+            'verificationFilter' => $verificationFilter,
+            'perPage' => $perPage,
+        ]);
     }
 
     public function create(): View
@@ -76,19 +119,52 @@ class UserController extends Controller
 
         $role = Role::query()->findOrFail($data['role_id']);
         $barangay = $data['barangay'] ?? null;
-        unset($data['barangay']);
+        $documentUploads = $data['documents'] ?? [];
+        unset($data['barangay'], $data['documents']);
 
-        DB::transaction(function () use ($data, $role, $barangay): void {
-            $user = User::query()->create($data);
+        $storedPaths = [];
+        try {
+            DB::transaction(function () use ($data, $role, $barangay, $documentUploads, &$storedPaths): void {
+                $user = User::query()->create($data);
 
-            if ($role->name === 'volunteer') {
-                VolunteerProfile::query()->create([
+                if ($role->name !== 'volunteer') {
+                    return;
+                }
+
+                $profile = VolunteerProfile::query()->create([
                     'user_id' => $user->id,
                     'barangay' => $barangay,
                     'verification_status' => 'pending',
                 ]);
+
+                foreach ($documentUploads as $documentType => $file) {
+                    if (! $file instanceof UploadedFile) {
+                        continue;
+                    }
+
+                    $filePath = $file->store('volunteer-documents', VolunteerDocument::DISK);
+                    if (! is_string($filePath)) {
+                        throw new RuntimeException('Unable to store the uploaded volunteer document.');
+                    }
+
+                    $storedPaths[] = $filePath;
+                    VolunteerDocument::query()->create([
+                        'volunteer_profile_id' => $profile->getKey(),
+                        'document_type' => $documentType,
+                        'file_path' => $filePath,
+                        'original_filename' => $file->getClientOriginalName(),
+                        'mime_type' => $file->getMimeType(),
+                        'review_status' => 'pending',
+                    ]);
+                }
+            });
+        } catch (Throwable $exception) {
+            if ($storedPaths !== []) {
+                Storage::disk(VolunteerDocument::DISK)->delete($storedPaths);
             }
-        });
+
+            throw $exception;
+        }
 
         return redirect()->route('admin.users.index')->with('status', 'User account created.');
     }
@@ -174,6 +250,12 @@ class UserController extends Controller
         abort_unless($user->hasRole('volunteer') && $user->volunteerProfile, 404);
         $profile = $user->volunteerProfile;
         $verified = $profile->verification_status !== 'verified';
+        if ($verified && ! $profile->hasApprovedRequiredDocuments()) {
+            throw ValidationException::withMessages([
+                'verification' => 'Approve all required volunteer documents before verifying this account.',
+            ]);
+        }
+
         $profile->update([
             'verification_status' => $verified ? 'verified' : 'pending',
             'verified_at' => $verified ? now() : null,

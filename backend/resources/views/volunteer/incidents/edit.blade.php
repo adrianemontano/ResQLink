@@ -17,19 +17,52 @@
             @csrf
             @method('PATCH')
             <div class="volunteer-section-head">Incident details</div>
-            <div class="volunteer-field-row"><x-volunteer-field label="Category" name="category" type="select" :options="['Flood', 'Earthquake', 'Landslide', 'Fire']" required disabled :value="$incident->category" /><div class="volunteer-field"><label for="barangay">Barangay</label><input id="barangay" name="barangay" list="barangay-options" value="{{ old('barangay', $incident->barangay) }}" placeholder="Search a barangay" autocomplete="off" required data-barangay-field><datalist id="barangay-options"></datalist>@error('barangay')<small>{{ $message }}</small>@enderror</div></div>
-            <div class="volunteer-field-row"><div class="volunteer-field"><label for="nearest_landmark">Nearest landmark</label><input id="nearest_landmark" name="nearest_landmark" list="landmark-options" value="{{ old('nearest_landmark', $incident->nearest_landmark) }}" placeholder="Enter a landmark or select one after pinning" autocomplete="off" required data-landmark-field data-sync><datalist id="landmark-options"></datalist>@error('nearest_landmark')<small>{{ $message }}</small>@enderror</div><div class="volunteer-field"><label for="affected_population">Affected persons</label><input id="affected_population" name="affected_population" type="number" min="0" placeholder="Estimated count" required value="{{ old('affected_population', $incident->affected_population) }}" data-barangay-field></div></div>
+            <div class="volunteer-field-row">
+                <x-volunteer-field label="Category" name="category" type="select" :options="['Flood', 'Earthquake', 'Landslide', 'Fire']" required disabled :value="$incident->category" />
+                <div class="volunteer-field">
+                    <label for="barangay-dropdown-trigger">Barangay</label>
+                    <x-dropdown
+                        id="barangay-dropdown"
+                        name="barangay"
+                        :options="[]"
+                        :value="old('barangay', $incident->barangay)"
+                        placeholder="Search a barangay"
+                        searchable
+                        required
+                    />
+                    @error('barangay')<small>{{ $message }}</small>@enderror
+                </div>
+            </div>
+            <div class="volunteer-field-row">
+                <div class="volunteer-field">
+                    <label for="nearest_landmark">Nearest landmark</label>
+                    <input id="nearest_landmark" name="nearest_landmark" list="landmark-options" value="{{ old('nearest_landmark', $incident->nearest_landmark) }}" placeholder="Enter a landmark or select one after pinning" autocomplete="off" required data-landmark-field data-sync>
+                    <datalist id="landmark-options"></datalist>
+                    @error('nearest_landmark')<small>{{ $message }}</small>@enderror
+                </div>
+                <div class="volunteer-field">
+                    <label for="affected_population">Affected persons</label>
+                    <input id="affected_population" name="affected_population" type="number" min="0" placeholder="Estimated count" required value="{{ old('affected_population', $incident->affected_population) }}">
+                </div>
+            </div>
             <div class="volunteer-section-head volunteer-section-head-spaced">Location & severity <span>Set on map or enter manually</span></div>
             <div class="volunteer-field-row"><div class="volunteer-field"><label for="latitude">Latitude</label><input id="latitude" name="latitude" type="number" step="any" min="-90" max="90" required readonly value="{{ old('latitude', $incident->latitude) }}" data-location></div><div class="volunteer-field"><label for="longitude">Longitude</label><input id="longitude" name="longitude" type="number" step="any" min="-180" max="180" required readonly value="{{ old('longitude', $incident->longitude) }}" data-location></div></div>
             <x-volunteer-field label="Impact radius (metres)" name="impact_radius" type="number" step="any" min="0.01" :value="max(300, old('impact_radius', $incident->impact_radius))" required placeholder="Enter radius or use map slider" />
             <p class="volunteer-synced-note">ⓘ Latitude, longitude, and nearest landmark auto-update when you place a pin on the map. You can also type a landmark manually.</p>
-            {{-- Same spot as on Submit Incident. A photo can be added only when the report has none; an existing one is read-only. --}}
-            @if ($photo = $incident->photos->first())
-                @include('volunteer.incidents.partials.photo-existing', ['photo' => $photo])
+            {{-- Same spot as on Submit Incident. Existing attachments are read-only; the camera photo can be added only when the report has no attachments yet. --}}
+            @if ($incident->photos->isNotEmpty())
+                @include('volunteer.incidents.partials.photo-existing', ['photos' => $incident->photos])
             @else
                 @include('volunteer.incidents.partials.photo-field')
             @endif
             <x-volunteer-field label="Situation" name="notes" type="textarea" placeholder="Anything dispatchers should know before they respond" :value="old('notes', $incident->notes)" required />
+            <div class="volunteer-field">
+                <label for="media">Add photo or video evidence <span class="volunteer-photo-optional">(Optional)</span></label>
+                <input id="media" type="file" name="media[]" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" multiple>
+                <small class="volunteer-photo-hint">Up to 5 photos (JPG, PNG, WEBP) or videos (MP4, MOV, WEBM), max 25 MB each. Existing attachments ({{ $incident->photos->count() }}) are kept.</small>
+                @error('media')<small>{{ $message }}</small>@enderror
+                @error('media.*')<small>{{ $message }}</small>@enderror
+            </div>
             <div class="volunteer-form-footer"><button class="button" type="submit" data-submit-incident>Update Incident Report</button></div>
         </form>
         <section class="card volunteer-map-card"><div class="volunteer-map-head"><h2>Mark the incident</h2><span>Tap to place a pin, drag the slider to set radius</span></div><div class="volunteer-map-wrap" data-volunteer-map><div class="volunteer-map-search"><input type="search" placeholder="Search a barangay" data-barangay-search aria-label="Search a local barangay"></div><div class="volunteer-map" data-map-canvas aria-label="Offline Cebu City barangay map"></div><div class="volunteer-no-pin" data-no-pin>⌖<span>Tap anywhere on the map to place the incident location</span></div><div class="volunteer-map-controls"><div><strong>Impact radius</strong><span><b data-radius-value>300</b> m</span></div><input type="range" min="100" max="3000" step="50" value="300" data-radius-slider><small>Local map data • no external tiles required</small></div></div></section>

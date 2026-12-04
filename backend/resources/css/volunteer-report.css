@@ -15,8 +15,143 @@
         min-height: 420px;
     }
 }
-.volunteer-photo-input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.volunteer-photo-actions{display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-3)}.volunteer-photo-camera-button{display:inline-flex;align-items:center;gap:var(--space-2);cursor:pointer}.volunteer-photo-camera-button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}.volunteer-photo-gallery-link{font-size:12.5px;font-weight:500;color:var(--text-muted);text-decoration:underline;cursor:pointer}.volunteer-photo-preview{margin:0;border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden}.volunteer-photo-preview img{display:block;width:100%;max-height:260px;object-fit:contain;background:var(--gray-50)}.volunteer-photo-preview figcaption{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--space-2);padding:var(--space-2) var(--space-3);font-size:12.5px;color:var(--text-muted)}.volunteer-photo-preview-actions{display:flex;gap:var(--space-2)}.volunteer-photo-preview-actions label{cursor:pointer}.volunteer-field small.volunteer-photo-hint,.volunteer-field small.volunteer-photo-status{color:var(--text-muted)}
-.volunteer-camera-modal{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;background:rgba(15,23,42,.65);padding:var(--space-4)}.volunteer-camera-modal[hidden]{display:none}.volunteer-camera-dialog{background:var(--surface,#fff);border-radius:var(--radius-sm);padding:var(--space-4);width:min(720px,100%);box-shadow:var(--shadow-md)}.volunteer-camera-dialog h2{font-size:15px;margin:0 0 var(--space-3)}.volunteer-camera-dialog video{display:block;width:100%;max-height:70vh;background:#000;border-radius:var(--radius-sm)}.volunteer-camera-actions{display:flex;justify-content:flex-end;gap:var(--space-2);margin-top:var(--space-3)}
-.volunteer-photo-field [hidden]{display:none!important}
+
+.volunteer-photo-field {
+    position: relative;
+}
+
+.volunteer-photo-optional,
+.volunteer-photo-hint,
+.volunteer-photo-status {
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 400;
+}
+
+.volunteer-photo-input {
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+    position: absolute;
+    width: 1px;
+}
+
+.volunteer-photo-actions,
+.volunteer-photo-preview-actions {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+}
+
+.volunteer-photo-camera-button {
+    align-items: center;
+    cursor: pointer;
+    display: inline-flex;
+    gap: var(--space-2);
+}
+
+.volunteer-photo-camera-button svg {
+    fill: none;
+    height: 18px;
+    stroke: currentColor;
+    stroke-width: 2;
+    width: 18px;
+}
+
+.volunteer-photo-gallery-link {
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.volunteer-photo-preview {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    margin: 0;
+    overflow: hidden;
+}
+
+.volunteer-photo-preview img {
+    background: var(--gray-50);
+    display: block;
+    max-height: 260px;
+    object-fit: contain;
+    width: 100%;
+}
+
+.volunteer-photo-preview figcaption {
+    align-items: center;
+    color: var(--text-muted);
+    display: flex;
+    flex-wrap: wrap;
+    font-size: 12.5px;
+    gap: var(--space-2);
+    justify-content: space-between;
+    padding: var(--space-2) var(--space-3);
+}
+
+.volunteer-photo-preview-actions {
+    gap: var(--space-2);
+}
+
+.volunteer-photo-preview-actions label {
+    cursor: pointer;
+}
+
+.volunteer-photo-field [hidden] {
+    display: none !important;
+}
+
+.volunteer-camera-modal {
+    align-items: center;
+    background: rgba(15, 23, 42, .65);
+    display: flex;
+    inset: 0;
+    justify-content: center;
+    padding: var(--space-4);
+    position: fixed;
+    z-index: 2000;
+}
+
+.volunteer-camera-modal[hidden] {
+    display: none;
+}
+
+.volunteer-camera-dialog {
+    background: var(--surface, #fff);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-md);
+    padding: var(--space-4);
+    width: min(720px, 100%);
+}
+
+.volunteer-camera-dialog h2 {
+    font-size: 15px;
+    margin: 0 0 var(--space-3);
+}
+
+.volunteer-camera-dialog video {
+    background: #000;
+    border-radius: var(--radius-sm);
+    display: block;
+    max-height: 70vh;
+    width: 100%;
+}
+
+@media (max-width: 600px) {
+    .volunteer-field .dispatcher-dropdown-trigger {
+        font-size: 16px;
+    }
+}
+
+.volunteer-camera-actions {
+    display: flex;
+    gap: var(--space-2);
+    justify-content: flex-end;
+    margin-top: var(--space-3);
+}
+
+/* Photo label on Edit Incident, and label-based buttons (Take photo, Choose from gallery, Retake) that the design system would otherwise colour as field labels. */
 .volunteer-photo-label{font-size:12.5px;font-weight:600}.volunteer-photo-preview>a{display:block}
 .volunteer-field label.button{color:#fff;font-size:14px;margin:0}.volunteer-field label.button.secondary{color:var(--text-primary)}.volunteer-field label.button.secondary:hover{color:var(--rosewood)}
+.volunteer-photo-field>.volunteer-photo-preview+.volunteer-photo-preview{margin-top:var(--space-2)}.volunteer-photo-preview video{background:#000;display:block;max-height:260px;width:100%}

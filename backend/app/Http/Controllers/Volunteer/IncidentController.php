@@ -10,7 +10,6 @@ use App\Models\Incident;
 use App\Services\IncidentPhotoService;
 use App\Services\IncidentSubmissionService;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -43,19 +42,27 @@ class IncidentController extends Controller
 
     public function index(): View
     {
+        $requestedPerPage = request()->query('per_page');
+        $perPage = in_array($requestedPerPage, ['10', '25', '50'], true)
+            ? (int) $requestedPerPage
+            : 10;
         $user = Auth::user();
-        $incidents = Incident::where('volunteer_id', $user->getKey())
-            ->orWhere('reported_by', $user->getKey())
+        abort_unless($user?->hasRole('volunteer'), 403);
+        $incidents = Incident::query()
+            ->where(function ($query) use ($user): void {
+                $query->where('volunteer_id', $user->getKey())
+                    ->orWhere('reported_by', $user->getKey());
+            })
             ->latest('reported_at')
-            ->paginate(15);
+            ->paginate($perPage)
+            ->withQueryString();
 
-        return view('volunteer.incidents.index', compact('incidents'));
+        return view('volunteer.incidents.index', compact('incidents', 'perPage'));
     }
 
     public function edit(Incident $incident): View
     {
         $this->verifyVolunteerOwnsIncident($incident);
-
         $incident->load('photos');
 
         return view('volunteer.incidents.edit', compact('incident'));
@@ -70,19 +77,18 @@ class IncidentController extends Controller
 
         $data = $request->validated();
         $photo = $data['photo'] ?? null;
-        unset($data['photo']);
+        $mediaFiles = $data['media'] ?? [];
+        unset($data['photo'], $data['media']);
 
-        DB::transaction(function () use ($incident, $data, $photo, $photoService): void {
+        DB::transaction(function () use ($incident, $data, $photo, $mediaFiles, $photoService): void {
             $incident->update($data);
 
-            // A photo can only be added when the report has none; the request
-            // rejects uploads for incidents that already have one.
-            if ($photo instanceof UploadedFile) {
-                $photoService->attach($incident, $photo);
-            }
+            // Uploads are only ever added, never replacing earlier evidence. The
+            // camera photo is accepted only when the report has none yet.
+            $photoService->attachAll($incident, [$photo, ...(is_array($mediaFiles) ? $mediaFiles : [])]);
         });
 
-        return redirect()->route('volunteer.dashboard')
+        return redirect()->route('volunteer.incidents.index')
             ->with('status', 'Incident report updated successfully.');
     }
 }

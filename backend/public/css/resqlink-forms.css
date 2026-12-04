@@ -6,7 +6,8 @@
  */
 input[aria-invalid="true"],
 select[aria-invalid="true"],
-textarea[aria-invalid="true"] {
+textarea[aria-invalid="true"],
+.dispatcher-dropdown-trigger[aria-invalid="true"] {
     border-color: var(--danger, var(--maximum-red)) !important;
     box-shadow: 0 0 0 3px rgba(217, 34, 0, 0.15) !important;
     outline: none !important;

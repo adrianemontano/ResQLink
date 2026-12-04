@@ -4,9 +4,10 @@
 
 ## Scope
 
-Task 2 provides a backend operation for an authenticated, active volunteer to
-submit an incident report. Mobile screens and dispatcher status controls remain
-outside this feature.
+Task 2 provides incident submission for verified, active volunteers and
+authenticated, active admins. Admin submissions are attributed to the admin
+reporting them and are not linked to a volunteer. Mobile screens and dispatcher
+status controls remain outside this feature.
 
 ## Endpoint
 
@@ -25,6 +26,43 @@ incident structure through `/volunteer/incidents/create`. The web form posts to
 `/volunteer/incidents` and uses the shared `StoreIncidentRequest` validation and
 `IncidentSubmissionService`, so API and web submissions produce the same stored
 incident data, severity, timestamp, and `Reported` status.
+The volunteer incident list uses the shared 10/25/50 pagination controls and
+preserves the selected page size when navigating pages. Clicking a report row
+or its Edit action opens that volunteer's report form.
+The required incident Category and Barangay fields use the shared dropdown
+component with consistent hover styling and inline required-field validation.
+Barangay search options come from the local map dataset, and map selection
+continues to synchronize the form value.
+
+## TASK2 — Admin incident reporting
+
+**Assigned owner:** Adriane
+
+Active admins can use the Admin Incident Records page or its sidebar to open
+the shared incident form at `/admin/incidents/create`. The form uses the same
+validation, map, attachments, severity calculation, notifications, and initial
+status history as volunteer submissions. Admin-submitted records set
+`reported_by` to the authenticated admin and leave `volunteer_id` empty; they
+do not impersonate a volunteer. Existing admin incident records remain
+read-only.
+
+## TASK2 — Optional incident photo capture
+
+**Assigned owner:** Adriane
+
+The volunteer incident form lets a verified volunteer optionally take a photo
+with the device camera or choose a JPEG/PNG image from the gallery. On phones
+and tablets the camera control uses the device's rear-camera capture. On
+supported desktop browsers it opens an in-page webcam dialog; if camera access
+is unavailable or denied, the form falls back to choosing a photo file. A local
+preview can be removed or retaken before submission.
+
+Large images are resized in the browser to reduce upload failures on servers
+with small PHP upload limits. The existing `StoreIncidentRequest` still
+validates the image, and `IncidentSubmissionService` stores it with the
+incident on Laravel's private local disk. The existing multi-file photo/video
+evidence field remains available for additional attachments. Camera access in
+desktop browsers requires HTTPS or a trusted local origin such as `localhost`.
 
 After a successful web submission the volunteer is redirected back to the
 create form with a `success` flash (`Incident INC-0001 was submitted successfully.`)
@@ -46,38 +84,47 @@ The web form (`multipart/form-data`) has an optional photo field
   access is denied, the form falls back to the file picker and says why.
   Browsers allow webcam access only on HTTPS, or on `http://localhost` /
   `http://127.0.0.1` during development, so production needs HTTPS.
-- **Or choose from gallery** picks an existing image; it is copied into the
+- **Choose from gallery** picks an existing image; it is copied into the
   submitted `photo` input, so one file is always sent.
 - A preview with **Retake** and **Remove** is shown before submitting.
 - `resources/js/volunteer-incident-photo.js` resizes large photos in the browser
   (longest side 1,920 px, JPEG, target about 1.5 MB). Phone camera photos are
   often 3–10 MB, and PHP's default `upload_max_filesize` is 2 MB.
-- The photo is stored on the private `local` disk by `IncidentPhotoService`
-  (called from `IncidentSubmissionService`) and appears on the Dispatcher
-  incident page ("Incident Photo & Attachment") and through the protected
+- The photo, and any additional photos or videos from the `media[]` field, are
+  stored on the private `local` disk by `IncidentPhotoService` (called from
+  `IncidentSubmissionService`), which also records `media_type` (`image` or
+  `video`). They appear on the Dispatcher incident page
+  (`dispatcher/incidents/partials/media-and-map.blade.php`), on the Admin
+  incident page (`<x-incident-photo-card>`), and through the protected
   Dispatcher/Admin photo routes.
 - Browsers do not keep a selected file after a validation error, so the
   volunteer must take the photo again if the form is returned with errors.
 - Coverage: `tests/Feature/VolunteerIncidentPhotoTest.php` (written, not yet
   executed).
 
-### Incident photo on Edit Incident
+### Incident photos and videos on Edit Incident
 
-- **Existing photo, read-only:** if the incident has a photo, the Edit Incident
-  page (`/volunteer/incidents/{incident}/edit`) shows it in the same place as
-  the photo field on Submit Incident (after the location note, before Situation),
-  using `volunteer/incidents/partials/photo-existing.blade.php`: the photo
-  opens full size in a new tab and can be downloaded. It is served by
-  `Volunteer\IncidentPhotoController` through
+- **Existing attachments, read-only:** if the incident has photos or videos,
+  the Edit Incident page (`/volunteer/incidents/{incident}/edit`) lists them in
+  the same place as the photo field on Submit Incident (after the location
+  note, before Situation), using
+  `volunteer/incidents/partials/photo-existing.blade.php`. Photos open full size
+  in a new tab, videos play inline, and each can be downloaded. They are served
+  by `VolunteerIncidentPhotoController` through
   `GET /volunteer/incidents/{incident}/photos/{photo}` (`volunteer.incidents.photo.show`)
   and `.../download` (`volunteer.incidents.photo.download`). Only the volunteer
-  who reported the incident can load it; other users get 403.
-- **Add a photo when there is none:** if the incident has no photo, the Edit
-  form shows the same photo field as the Create form, and the `PATCH` update
-  stores it with `IncidentPhotoService`.
-- **No replacing or deleting:** `UpdateIncidentRequest` rejects a `photo`
-  upload when the incident already has one ("This incident already has a
-  photo."), so the evidence dispatchers already reviewed is never overwritten.
+  who reported the incident can load them; other users get 403.
+- **Camera photo when there is none:** if the incident has no attachments, the
+  Edit form shows the same photo field as the Submit form. `UpdateIncidentRequest`
+  rejects a `photo` upload when the incident already has an attachment ("This
+  incident already has a photo.").
+- **Add more photos or videos:** the Edit form always has the "Add photo or
+  video evidence" field (`media[]`, up to 5 files per update; JPG, PNG, WEBP,
+  MP4, MOV or WEBM; 25 MB each). New files are added next to the existing ones.
+- **No replacing or deleting:** the update only ever adds files, so the
+  evidence dispatchers already reviewed is never overwritten.
+- The Edit form keeps latitude and longitude read-only; the location is changed
+  by moving the pin.
 
 Development testing requires an active volunteer user with a related
 `volunteer_profiles.verification_status` value of `verified`.
@@ -98,6 +145,7 @@ The endpoint accepts JSON or form data with:
 | `impact_radius` | Yes | Positive numeric value, maximum 100,000 metres |
 | `notes` | No | Text, maximum 5,000 characters |
 | `photo` | No | JPEG or PNG image, maximum 5 MB (multipart upload) |
+| `media[]` | No | Up to 5 JPEG, PNG or WEBP images or MP4, WebM or QuickTime videos, maximum 25 MB each (multipart upload) |
 
 The authenticated volunteer is assigned automatically; clients cannot choose a
 different reporter.
@@ -134,6 +182,8 @@ external map APIs are not permitted.
 - `TASK2-001`–`TASK2-005`: `StoreIncidentRequest` and API incident controller.
 - `TASK2-006`–`TASK2-007`: `IncidentSeverityService` and this document.
 - `TASK2-008`: API controller assigns `Reported` and `reported_at`.
+- `TASK2-011`: Volunteer photo capture assets, `StoreIncidentRequest`, and
+  `IncidentSubmissionService`.
 
 ## TASK2 volunteer map behavior
 
@@ -179,12 +229,17 @@ The sync also works the other way (`resources/js/volunteer-map-pin.js`):
 - On page load, saved coordinates (Edit Incident, or a form returned with
   errors) appear as a pin, and the saved radius is kept rather than reset to
   the slider's 300 m default.
+- The Barangay field is the shared searchable dropdown. Its options are filled
+  from the local barangay GeoJSON as soon as it loads, and the pin and map
+  search set its value through `resources/js/volunteer-barangay-dropdown.js`.
 
 ## Volunteer form labels and buttons
 
-- The `notes` field is labelled **Situation** on Submit Incident and Edit
-  Incident. The database column and request field stay `notes`; validation
-  messages call it "situation".
+- The `notes` field is labelled **Situation** on the volunteer Submit Incident
+  and Edit Incident pages. The shared `incidents/partials/submission-form` takes a
+  `notesLabel` (default "Notes"), so the Admin incident form keeps "Notes". The
+  database column and request field stay `notes`; validation messages call it
+  "situation".
 - Buttons on volunteer pages use the standard `.button` size (primary or
   `secondary`), without the compact `dispatcher-view-button` style, so they
   share one height, font size and padding. Buttons inside table rows keep the

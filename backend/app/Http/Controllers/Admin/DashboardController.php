@@ -5,13 +5,12 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Incident;
 use App\Models\User;
-use App\Services\TeamDispatchFrequencyService;
 use Carbon\CarbonImmutable;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function __invoke(TeamDispatchFrequencyService $teamFrequency): View
+    public function __invoke(): View
     {
         $volunteerQuery = User::query()->whereRelation('role', 'name', 'volunteer');
 
@@ -21,6 +20,10 @@ class DashboardController extends Controller
                 ->subMonths($monthsAgo));
         $firstMonth = $months->first();
         $lastMonth = $months->last()->endOfMonth();
+        $driver = \Illuminate\Support\Facades\DB::connection()->getDriverName();
+        $monthExpr = $driver === 'sqlite'
+            ? "strftime('%Y-%m', COALESCE(reported_at, created_at))"
+            : "DATE_FORMAT(COALESCE(reported_at, created_at), '%Y-%m')";
         $monthlyCounts = Incident::query()
             ->where(function ($query) use ($firstMonth, $lastMonth): void {
                 $query->whereBetween('reported_at', [$firstMonth, $lastMonth])
@@ -29,7 +32,7 @@ class DashboardController extends Controller
                             ->whereBetween('created_at', [$firstMonth, $lastMonth]);
                     });
             })
-            ->selectRaw("DATE_FORMAT(COALESCE(reported_at, created_at), '%Y-%m') as month, COUNT(*) as total")
+            ->selectRaw("{$monthExpr} as month, COUNT(*) as total")
             ->groupBy('month')
             ->pluck('total', 'month');
         $incidentTrend = $months->map(fn (CarbonImmutable $month): array => [
@@ -116,8 +119,6 @@ class DashboardController extends Controller
             'trendMaximum' => max(1, $incidentTrend->max('total')),
             'trendTotal' => max(1, $incidentTrend->sum('total')),
             'recentIncidents' => $recentIncidents,
-            'teamFrequency' => $teamFrequency->summary(),
-            'teamFrequencyDays' => TeamDispatchFrequencyService::WINDOW_DAYS,
         ]);
     }
 }

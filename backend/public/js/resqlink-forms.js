@@ -156,6 +156,17 @@
       });
     });
 
+    var requiredDropdowns = form.querySelectorAll('[data-dispatcher-dropdown][data-required="true"]');
+    requiredDropdowns.forEach(function (dropdown) {
+      var valueInput = dropdown.querySelector('[data-dropdown-value]');
+      var trigger = dropdown.querySelector('[data-dropdown-trigger]');
+      if (!valueInput || !trigger) return;
+
+      valueInput.addEventListener('change', function () {
+        clearInlineError(trigger);
+      });
+    });
+
     form.addEventListener('submit', function (event) {
       var hasErrors = false;
       var firstInvalid = null;
@@ -205,6 +216,18 @@
             if (!firstInvalid) firstInvalid = field;
             return;
           }
+        }
+      });
+
+      requiredDropdowns.forEach(function (dropdown) {
+        var valueInput = dropdown.querySelector('[data-dropdown-value]');
+        var trigger = dropdown.querySelector('[data-dropdown-trigger]');
+        if (!valueInput || !trigger || trigger.disabled) return;
+
+        if (valueInput.value.trim() === '') {
+          hasErrors = true;
+          showInlineError(trigger, getFieldLabel(trigger) + ' is required.');
+          if (!firstInvalid) firstInvalid = trigger;
         }
       });
 

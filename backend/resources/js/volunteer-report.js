@@ -6,6 +6,7 @@ import {
     maplibregl,
 } from './map/local-map';
 import { barangayName, bindFormControls } from './volunteer-map-pin';
+import { barangayValueField, populateBarangayDropdown, setBarangayDropdownValue } from './volunteer-barangay-dropdown';
 import './volunteer-incident-photo';
 
 document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('[data-volunteer-map]').forEach(initializeMap));
@@ -58,32 +59,29 @@ function addBarangayLayers(map, data, hoverPopup) {
 function bindBarangaySearch(map, wrapper, data) {
     if (!data?.features?.length) return;
     const mapSearch = wrapper.querySelector('[data-barangay-search]');
-    const formField = document.querySelector('[data-barangay-field]');
-    const features = data.features.map((feature) => ({ feature, name: barangayName(feature) }));
+    const formField = barangayValueField();
+    const trigger = formField?.closest('[data-dispatcher-dropdown]')?.querySelector('[data-dropdown-trigger]');
+    const features = data.features
+        .map((feature) => ({ feature, name: barangayName(feature) }))
+        .filter(({ name }) => name);
     const select = (value) => {
         const match = features.find(({ name }) => name.toLowerCase() === value.trim().toLowerCase());
         if (!match) return;
         const bounds = featureBounds(match.feature);
         if (bounds) map.fitBounds(bounds, { padding: 35, maxZoom: 15, animate: true });
         highlightBarangay(map, match.feature);
-        if (formField) formField.value = match.name;
+        if (formField) setBarangayDropdownValue(formField, match.name);
         if (mapSearch) mapSearch.value = match.name;
     };
     mapSearch?.addEventListener('change', () => select(mapSearch.value));
     mapSearch?.addEventListener('keydown', (event) => { if (event.key === 'Enter') select(mapSearch.value); });
     formField?.addEventListener('change', () => select(formField.value));
+    trigger?.addEventListener('change', () => select(trigger.value));
 }
 
 function fillBarangayOptions(data) {
-    const datalist = document.querySelector('#barangay-options');
-    if (!datalist || !data?.features?.length) return;
-    const names = [...new Set(data.features.map(barangayName).filter(Boolean))]
-        .sort((first, second) => first.localeCompare(second));
-    datalist.replaceChildren(...names.map((name) => {
-        const option = document.createElement('option');
-        option.value = name;
-        return option;
-    }));
+    if (!data?.features?.length) return;
+    populateBarangayDropdown(data.features.map(barangayName));
 }
 
 function highlightBarangay(map, feature) {

@@ -56,9 +56,10 @@ map marker, legend, and report bar for the same value. Completed is grey
   `.password-field`, error-page and photo-lightbox classes). Inline styles
   remain only for data-driven values such as bar widths and chart colours, and
   for elements a script shows or hides.
-- **Shared components.** Error pages use `<x-error-page>`; incident photos use
-  `<x-incident-photo-card>` (Dispatcher and Admin) with a native `<dialog>`
-  lightbox; dispatched teams use `<x-incident-dispatches>`.
+- **Shared components.** Error pages use `<x-error-page>`; incident photos on
+  the Admin incident page use `<x-incident-photo-card>` with a native
+  `<dialog>` lightbox. The Dispatcher incident page shows photos and videos
+  through `dispatcher/incidents/partials/media-and-map.blade.php`.
 - `public/css/resqlink-login.css` is not loaded by any page; the login page
   uses `login.css`. Confirm with its owner before removing it.
 
