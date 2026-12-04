@@ -11,7 +11,7 @@
 <span class="volunteer-photo-label" id="media-heading">Additional photos or videos <span class="volunteer-photo-optional">(Optional)</span></span>
 <div class="volunteer-media-picker" data-media-picker>
     <input id="media" class="volunteer-photo-input" aria-labelledby="media-heading" type="file" name="media[]"
-        accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" multiple data-media-input>
+        accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" multiple data-media-input data-incident-media aria-describedby="media-hint media-validation">
     <label for="media" class="button secondary volunteer-photo-camera-button">
         <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
@@ -23,6 +23,8 @@
     <span class="volunteer-media-names" data-media-names aria-live="polite">No files chosen</span>
     <button type="button" class="button secondary" data-media-clear hidden>Clear</button>
 </div>
-<small class="volunteer-photo-hint">{{ $hint }}</small>
+<small class="volunteer-photo-hint" id="media-hint">{{ $hint }}</small>
+{{-- Count and size checks before upload (resources/js/volunteer-incident-attachments.js). --}}
+<p class="volunteer-media-validation" id="media-validation" data-media-validation role="alert" hidden></p>
 @error('media')<small role="alert">{{ $message }}</small>@enderror
 @error('media.*')<small role="alert">{{ $message }}</small>@enderror

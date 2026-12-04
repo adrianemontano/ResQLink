@@ -30,6 +30,7 @@ retains it. Volunteer navigation remains unchanged.
 | `admin.incidents.store` | `POST /admin/incidents` | Create a report attributed to the authenticated admin |
 | `admin.incidents.show` | `GET /admin/incidents/{incident}` | Read-only detail with status history |
 | `admin.reports.index` | `GET /admin/reports` | Daily, weekly, and monthly report summaries |
+| `admin.reports.export` | `GET /admin/reports/export?format=csv` (or `xlsx` / `pdf`) | CSV, Excel, or PDF download of the selected report and matching incidents |
 
 ## Incident records
 
@@ -86,12 +87,10 @@ same values instead of repeating status strings.
 
 ### Detail view
 
-`GET /admin/incidents/{incident}` shows a read-only record-state badge, the
-reporter (falling back to the `volunteer` relationship when `reported_by` is
-absent), category, barangay, landmark, affected persons, coordinates, impact
-radius, severity, status, reported time with timezone, notes, and the status
-history with the dispatcher and timestamp for each change. Missing history
-displays an explicit empty state.
+`GET /admin/incidents/{incident}` reads the incident's `reporter` and
+`volunteer` relationships and its `history` entries with related dispatcher and
+status. The reporter display falls back to the volunteer relationship when
+`reported_by` is absent. Missing history displays an explicit empty state.
 
 Affected persons and landmark read `affected_population`/`nearest_landmark`
 first and fall back to the legacy `persons_count`/`landmark` columns, matching
@@ -99,61 +98,123 @@ the dispatcher views so both workspaces display identical values.
 
 ## Reports
 
-`GET /admin/reports` accepts `period=daily|weekly|monthly` and an optional
-`date=YYYY-MM-DD`. Invalid values are rejected by validation. The date selects
-the day, the week containing that date, or the month containing that date; it
-defaults to today in `config('app.timezone')`.
-The incident category/status filters and report-period selector use the shared
-dropdown component so their option hover behavior matches the other roles.
-Dropdown selections apply immediately; incident search applies only when Enter
-is pressed. On Reports, the period selector applies immediately, while the date
-field is applied with Generate Report.
+`GET /admin/reports` accepts `report_type`, `period`, `start_date`, `end_date`,
+and the advanced incident filters. Incident Category, Incident Status, Severity,
+Barangay, and Response Team accept multiple selections; Incident ID or keyword
+search matches existing incident and reporter fields. Report types are Incident
+Summary, Incident Details, Dispatch Performance, Response Time Analysis, and
+Incident Trends.
+Periods are daily, weekly, monthly, quarterly, yearly, or custom. Start and end
+dates are inclusive; the end date must not precede the start date. Missing dates
+default to the selected period containing today's Asia/Manila date. The legacy
+`date=YYYY-MM-DD` parameter remains supported and selects the corresponding
+daily, weekly, monthly, quarterly, or yearly range.
+The report type and period selectors use the shared dropdown component. Advanced
+filters use the existing form colors, typography, borders, and checkbox tokens.
 
-Report data is built by `app/Services/AdminIncidentReportService.php`. Windows
-use the configured application timezone (currently `UTC`) and include their
-start but exclude their end:
+Reports explicitly use `Asia/Manila` for date selection, window boundaries, and
+incident time display; the application-wide timezone setting is unchanged.
+Database queries use a start-inclusive/end-exclusive window, with the end
+boundary set to midnight after the selected end date. Daily, weekly,
+monthly, quarterly, and yearly selections also set their matching date range
+presets from the selected start-date anchor; admins can refine the start and end
+dates afterward. Daily, weekly, monthly, and custom trend results retain daily
+counts; quarterly and yearly trend results group by month. The page displays
+the timezone and window boundaries. Queries use `reported_at`, falling back to
+`created_at` for legacy incidents where `reported_at` is null.
 
-| Period | Window |
-| --- | --- |
-| `daily` | Midnight to the next midnight |
-| `weekly` | Monday midnight to the following Monday midnight |
-| `monthly` | First day of the month to the first day of the next month |
+Reports calculate total incidents and distributions by category, barangay, and
+status and severity from persisted incidents in the selected window. The page
+also shows total, active, received, dispatched, completed, and archived incident
+counts plus response-time averages and team dispatch counts. Every KPI uses the
+same date and filter scope as the report. Active is the filtered total less
+completed; the existing admin records scope treats Completed incidents as
+archived/history, so the completed and archived counts are equal. Response-time
+averages use only valid recorded timestamp pairs, and an unavailable average is
+shown as a dash. Daily, weekly, monthly, and custom frequency uses
+calendar dates; quarterly and yearly frequency uses months. Empty buckets are
+included as zero totals, and an empty window returns an explicit empty state.
 
-The page displays the timezone and window boundaries. Queries use
-`reported_at`, falling back to `created_at` for legacy incidents where
-`reported_at` is null, so results respect the selected period (`TASK4-009`).
+The report configuration groups report type, reporting period, start/end dates,
+Generate Report, Reset Filters, and Export Report controls with expandable
+advanced filters for incident category, incident status, severity, barangay,
+response team, and incident ID or keyword search. Apply Filters submits all
+selected filters together; Clear Filters removes those advanced selections
+while keeping the selected report type and date range. Selected filters are
+applied to all report totals, charts, response metrics, team dispatch counts,
+incident details, and CSV export. Incident Summary retains the overview, status,
+distribution, trend, and details sections; Incident Details focuses on matching records;
+Dispatch Performance shows response-team dispatches and dispatch timing;
+Response Time Analysis shows response averages and per-incident timestamps;
+Incident Trends shows grouped incident frequency. KPI cards use the shared
+stat-card style. The report page displays six period- and filter-scoped
+visualizations: incident trends (line), category and barangay (horizontal bars),
+status (donut), severity, and response-team dispatches (bars). They use persisted
+aggregates returned by the report service, update when a report is generated, and
+show labels, legends, and percentages calculated from each selected chart series,
+plus empty states when the selected scope has no matching totals. The team chart
+retains its unavailable-data message when response-team storage is not available.
+Charts render as responsive inline SVG using the shared chart and status tokens;
+no chart package or sample data is added. The report chart grid collapses from
+two columns to one on narrow screens. The Incident Details table uses the shared
+admin record table styling and supports the standard 10/25/50 row pagination.
+Its existing report search matches incident ID, reporter, category, and barangay
+(as well as the other supported report keyword fields). Reported date, category,
+status, and severity headers sort within the selected report scope; sort links
+retain report and filter parameters. Changing page size retains multi-select
+filters, and each row's View action uses the existing `admin.incidents.show`
+route.
+Advanced filter controls keep equal widths and fit the configuration card at
+desktop sizes, then collapse to two or one columns on smaller screens. Date
+controls keep the native picker and display selected values as `YYYY-MM-DD`;
+period guidance updates when the reporting period changes. Configuration
+actions share the existing button height and spacing, and stack on narrow
+screens.
 
-### Reported statistics
+`GET /admin/reports/export` uses the same generated report parameters as the
+page, including its validated period and applied advanced filters, independent
+of table pagination. The `format` query parameter accepts `csv`, `xlsx`, or
+`pdf`; an omitted format preserves CSV as the default. CSV retains its report
+summary and all matching incident rows. Excel creates a branded Summary sheet
+with report metrics, distributions, trend data bars, and a ResQLink logo, plus
+an Incident Records sheet with the eight report fields, filters, freeze panes,
+formatted dates, alternating rows, and status/severity conditional formatting.
+PDF includes the ResQLink logo, generated timestamp, period and filters, KPI
+summary, six vector visualizations, and paginated incident detail rows. These
+exporters reuse persisted report aggregates and the same incident query. XLSX
+uses PHP `ZipArchive`, matching the existing workbook writer, and PDF uses a
+small report-specific vector writer; no Composer package is added. Both report
+routes inherit the `auth` and `role:admin` middleware from the admin route group.
 
-- **Total incidents** in the period.
-- **Status summary cards** — one card per workflow status, labelled
-  `Active — Reported`, `Active — Received`, `Active — Dispatched`, and
-  `Archived — Completed`.
-- **Days with incidents** — the number of dates in the window with at least
-  one incident.
-- **Distribution by category** — grouped counts with proportional bars.
-- **Distribution by barangay** — grouped counts.
-- **Distribution by status** — grouped counts with proportional bars.
-- **Frequency by date** — one row per date in the window, including dates with
-  zero incidents.
+The Reports page also offers browser printing. Its print stylesheet keeps the
+current report title, period, filters, KPIs, charts, and visible incident table
+while hiding the dashboard navigation, report controls, pagination, and action
+buttons. It uses the current report page and does not alter report data.
 
-Blank category, barangay, or status values are grouped as `Unknown`. Status
-bars use the shared `--status-*` tokens and category bars use the `--chart-1`
-to `--chart-5` series from `public/css/resqlink-tokens.css`, so report bars,
-record badges, and dispatcher map markers read consistently.
+The response-team summary requires the `response_teams` table and the
+`incident_histories.response_team_id` column. If either is missing, the report
+page still renders and explains that pending database migrations are needed;
+other report summaries remain available. Once the response-team migrations are
+applied, the chart reports dispatch counts or its normal no-dispatches state.
 
-### Empty periods
+## Task 4 implementation-step mapping
 
-A period with no incidents shows a total of `0`, zeroed status cards, zero
-frequency for each date, and the explicit empty state "No incident data in
-this period. All totals are zero." rather than misleading totals.
-
-## Automated coverage
-
-`backend/tests/Feature/AdminRecordsAndReportsTest.php` covers search across
-incident fields and reporter identity, the nearest-landmark field, category
-and status filtering, pagination with preserved filters, the archived and
-active record scopes and their counts, read-only detail with status history
-and no dispatcher controls, daily/weekly/monthly window boundaries, the
-`created_at` fallback, report summary cards, empty periods, and denial of
-every record and report route to dispatchers and volunteers.
+1. Reviewed incident reporter/volunteer, status, and history relationships.
+2. Reused the existing role-protected `admin.incidents.*` and
+   `admin.reports.*` route names.
+3. Added persisted incident and reporter-field search, category/status filters,
+   15-row pagination, and no-results feedback.
+4. Kept detail pages read-only; completed and historical incidents remain
+   available, with actor/status history where present.
+5. Defined daily, Monday-based weekly, monthly, quarterly, yearly, and custom
+   date behavior using Asia/Manila with an exclusive query end boundary.
+6. Calculated totals, category/barangay/status/severity distributions, response
+   intervals, response-team dispatch counts, and period-grouped frequency from
+   persisted data.
+7. Added zero-filled date frequency and an explicit empty-period message.
+8. Added persisted advanced filters, incident details pagination, and CSV export.
+9. Kept the report available when optional response-team schema is missing.
+10. Kept Task 2/3 data contracts unchanged and documented routes, reports, and
+   permissions here.
+11. Added report type selection, six period choices, and Asia/Manila date range
+    validation while retaining legacy `date` URLs.

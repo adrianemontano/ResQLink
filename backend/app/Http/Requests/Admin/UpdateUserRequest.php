@@ -2,11 +2,15 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Http\Requests\Concerns\HasUserProfileRules;
+use App\Models\Role;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class UpdateUserRequest extends FormRequest
 {
+    use HasUserProfileRules;
+
     public function authorize(): bool
     {
         return $this->user()?->hasRole('admin') === true;
@@ -19,8 +23,7 @@ class UpdateUserRequest extends FormRequest
     {
         $managedUser = $this->route('user');
 
-        return [
-            'name' => ['required', 'string', 'max:255'],
+        return $this->userProfileRules() + [
             'username' => [
                 'required',
                 'string',
@@ -45,6 +48,6 @@ class UpdateUserRequest extends FormRequest
 
     private function volunteerRoleId(): int
     {
-        return (int) \App\Models\Role::query()->where('name', 'volunteer')->value('id');
+        return (int) Role::query()->where('name', 'volunteer')->value('id');
     }
 }

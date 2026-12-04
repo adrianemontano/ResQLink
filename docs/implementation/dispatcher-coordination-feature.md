@@ -82,6 +82,11 @@ The compatibility migration
 `incidents.severity` value used for queue ordering is present alongside
 `severity_id`.
 
+The dispatcher and admin dashboards prefer workflow labels from the normalized
+`incident_statuses` table and fall back to denormalized labels on older incident
+rows without reference IDs. This keeps analytics readable while existing
+workflow records are migrated to normalized references.
+
 ## Map source
  
 The dispatcher and volunteer maps share MapLibre, the configured local
@@ -125,10 +130,10 @@ responsive behavior for incident tables and detail layouts on small screens.
 	served through authenticated Dispatcher/Admin photo routes.
 - Admin-created accounts and Admin password resets set `must_change_password`;
 	the web middleware and mobile API gate access until the password is changed.
-- Flutter uses expiring random bearer tokens stored as SHA-256 hashes in
-	`mobile_access_tokens`. This first-party token implementation was used because
-	Composer package downloads required an unavailable GitHub credential; review
-	it before production use.
+- Mobile API access now uses Laravel Sanctum personal access tokens. The
+	retired custom `mobile_access_tokens` table is removed by migration, so
+	volunteers with old tokens must sign in again through the Expo client after
+	its API integration is complete.
 
 ## Verification setup
 

@@ -7,12 +7,16 @@ import {
 } from './map/local-map';
 import { barangayName, bindFormControls } from './volunteer-map-pin';
 import { barangayValueField, populateBarangayDropdown, setBarangayDropdownValue } from './volunteer-barangay-dropdown';
+import { bindIncidentAttachmentValidation } from './volunteer-incident-attachments';
 import './volunteer-incident-photo';
 import './volunteer-media-picker';
 import './volunteer-media-viewer';
 import { bindIncidentFormConfirmations } from './volunteer-confirm';
 
-document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('[data-volunteer-map]').forEach(initializeMap));
+document.addEventListener('DOMContentLoaded', () => {
+    bindIncidentAttachmentValidation();
+    document.querySelectorAll('[data-volunteer-map]').forEach(initializeMap);
+});
 document.addEventListener('DOMContentLoaded', bindIncidentFormConfirmations);
 
 async function initializeMap(wrapper) {

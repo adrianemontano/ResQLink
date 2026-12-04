@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\IncidentController as AdminIncidentController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
@@ -7,7 +8,6 @@ use App\Http\Controllers\Admin\TeamAvailabilityController as AdminTeamAvailabili
 use App\Http\Controllers\Admin\TeamController as AdminTeamController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\VolunteerDocumentController;
-use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordChangeController;
 use App\Http\Controllers\DashboardRedirectController;
@@ -20,6 +20,7 @@ use App\Http\Controllers\Dispatcher\NotificationController;
 use App\Http\Controllers\Volunteer\DashboardController as VolunteerDashboardController;
 use App\Http\Controllers\Volunteer\IncidentController as VolunteerIncidentController;
 use App\Http\Controllers\Volunteer\IncidentPhotoController as VolunteerIncidentPhotoController;
+use App\Http\Controllers\UserAvatarController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/login');
@@ -36,6 +37,7 @@ Route::post('/logout', [LoginController::class, 'destroy'])
 Route::middleware('auth')->group(function (): void {
     Route::get('/password/change', [PasswordChangeController::class, 'show'])->name('password.change');
     Route::put('/password/change', [PasswordChangeController::class, 'update'])->name('password.update');
+    Route::get('/users/{user}/avatar', [UserAvatarController::class, 'show'])->name('users.avatar');
 });
 
 Route::get('/dashboard', DashboardRedirectController::class)
@@ -72,6 +74,7 @@ Route::middleware(['auth', 'role:admin'])
         Route::put('/teams/{team}', [AdminTeamController::class, 'update'])->name('teams.update');
         Route::get('/teams/{team}', [AdminTeamController::class, 'show'])->name('teams.show');
         Route::get('/reports', [AdminReportController::class, 'index'])->name('reports.index');
+        Route::get('/reports/export', [AdminReportController::class, 'export'])->name('reports.export');
         Route::get('/account', [AccountController::class, 'edit'])->name('account.edit');
         Route::put('/account', [AccountController::class, 'update'])->name('account.update');
         Route::put('/account/password', [AccountController::class, 'updatePassword'])->name('account.password');

@@ -20,6 +20,26 @@
     position: relative;
 }
 
+.volunteer-media-validation {
+    color: var(--maximum-red);
+    font-size: 12px;
+    margin: var(--space-2) 0;
+}
+
+.volunteer-media-validation[hidden],
+.volunteer-media-clear[hidden] {
+    display: none;
+}
+
+.volunteer-media-clear {
+    margin-top: var(--space-2);
+}
+
+.volunteer-form-footer [data-submit-incident]:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
 .volunteer-photo-optional,
 .volunteer-photo-hint,
 .volunteer-photo-status {

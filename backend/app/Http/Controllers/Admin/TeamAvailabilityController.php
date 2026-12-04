@@ -24,13 +24,13 @@ class TeamAvailabilityController extends Controller
     private function formatDuration(int $minutes): string
     {
         if ($minutes < 60) {
-            return "{$minutes} min" . ($minutes === 1 ? '' : 's');
+            return "{$minutes} min".($minutes === 1 ? '' : 's');
         }
         $hours = intdiv($minutes, 60);
         $mins = $minutes % 60;
-        $hrLabel = "{$hours} hr" . ($hours === 1 ? '' : 's');
+        $hrLabel = "{$hours} hr".($hours === 1 ? '' : 's');
 
-        return $mins > 0 ? "{$hrLabel} {$mins} min" . ($mins === 1 ? '' : 's') : $hrLabel;
+        return $mins > 0 ? "{$hrLabel} {$mins} min".($mins === 1 ? '' : 's') : $hrLabel;
     }
 
     private function buildTeamData(ResponseTeam $team): array
@@ -67,14 +67,14 @@ class TeamAvailabilityController extends Controller
                 : null;
 
             return [
-                'id'           => $i->id,
-                'inc_no'       => 'INC-' . str_pad($i->id, 4, '0', STR_PAD_LEFT),
-                'status'       => $i->status,
-                'category'     => $i->category ?? '—',
-                'barangay'     => $i->barangay ?? '—',
+                'id' => $i->id,
+                'inc_no' => 'INC-'.str_pad($i->id, 4, '0', STR_PAD_LEFT),
+                'status' => $i->status,
+                'category' => $i->category ?? '—',
+                'barangay' => $i->barangay ?? '—',
                 'responded_on' => $i->dispatched_at?->timezone('Asia/Manila')->format('M d, Y, h:i A') ?? '—',
                 'completed_on' => $i->completed_at?->timezone('Asia/Manila')->format('M d, Y, h:i A') ?? ($i->status === 'Dispatched' ? 'In Progress' : '—'),
-                'duration'     => $minutes !== null ? $this->formatDuration($minutes) : '—',
+                'duration' => $minutes !== null ? $this->formatDuration($minutes) : '—',
             ];
         })->values()->all();
 
@@ -89,8 +89,8 @@ class TeamAvailabilityController extends Controller
             'status'          => $status,
             'active_inc_no'   => $activeDispatch ? 'INC-' . str_pad($activeDispatch->id, 4, '0', STR_PAD_LEFT) : null,
             'total_responses' => $completedWithTimes->count(),
-            'avg_duration'    => $avgMinutes !== null ? $this->formatDuration($avgMinutes) : '—',
-            'activity_log'    => $activityLog,
+            'avg_duration' => $avgMinutes !== null ? $this->formatDuration($avgMinutes) : '—',
+            'activity_log' => $activityLog,
         ];
     }
 
@@ -138,8 +138,8 @@ class TeamAvailabilityController extends Controller
         $query = ResponseTeam::query()->orderBy('name');
         if ($search !== '') {
             $query->where(function ($query) use ($search): void {
-                $query->where('name', 'like', '%' . $search . '%')
-                    ->orWhere('team_leader', 'like', '%' . $search . '%');
+                $query->where('name', 'like', '%'.$search.'%')
+                    ->orWhere('team_leader', 'like', '%'.$search.'%');
             });
         }
 

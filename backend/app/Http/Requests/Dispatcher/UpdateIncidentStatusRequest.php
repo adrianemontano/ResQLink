@@ -4,8 +4,10 @@ namespace App\Http\Requests\Dispatcher;
 
 use App\Models\Incident;
 use App\Models\ResponseTeam;
+use Carbon\Carbon;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class UpdateIncidentStatusRequest extends FormRequest
 {
@@ -21,9 +23,9 @@ class UpdateIncidentStatusRequest extends FormRequest
             : ['nullable', 'string', 'max:100'];
 
         return [
-            'status'             => ['required', Rule::in(['Reported', 'Received', 'Dispatched', 'Completed'])],
-            'changed_at'         => ['required', 'date'],
-            'response_team_id'   => [
+            'status' => ['required', Rule::in(['Reported', 'Received', 'Dispatched', 'Completed'])],
+            'changed_at' => ['required', 'date'],
+            'response_team_id' => [
                 Rule::requiredIf(fn () => $this->input('status') === 'Dispatched'
                     && ! $this->filled('external_team_name')
                     && empty($this->input('dispatch_team_ids'))),
@@ -33,13 +35,13 @@ class UpdateIncidentStatusRequest extends FormRequest
             'external_team_name.*' => ['nullable', 'string', 'max:100', 'distinct'],
             'external_team_contact' => ['nullable', 'array'],
             'external_team_contact.*' => ['nullable', 'string', 'max:50'],
-            'dispatch_date'      => ['nullable', 'date'],
-            'dispatch_time'      => ['nullable', 'date_format:H:i'],
-            'notes'              => ['required', 'string', 'max:300'],
-            'cancel_team_ids'     => ['nullable', 'array'],
-            'cancel_team_ids.*'   => ['integer', 'exists:response_teams,id'],
-            'dispatch_team_ids'    => ['nullable', 'array'],
-            'dispatch_team_ids.*'  => ['integer', 'exists:response_teams,id'],
+            'dispatch_date' => ['nullable', 'date'],
+            'dispatch_time' => ['nullable', 'date_format:H:i'],
+            'notes' => ['required', 'string', 'max:300'],
+            'cancel_team_ids' => ['nullable', 'array'],
+            'cancel_team_ids.*' => ['integer', 'exists:response_teams,id'],
+            'dispatch_team_ids' => ['nullable', 'array'],
+            'dispatch_team_ids.*' => ['integer', 'exists:response_teams,id'],
         ];
     }
 
@@ -47,13 +49,13 @@ class UpdateIncidentStatusRequest extends FormRequest
     {
         return [
             'response_team_id.required' => 'Please select a response team or enter an external team name.',
-            'changed_at.required'       => 'Date and time is required.',
+            'changed_at.required' => 'Date and time is required.',
         ];
     }
 
-    public function withValidator(\Illuminate\Validation\Validator $validator): void
+    public function withValidator(Validator $validator): void
     {
-        $validator->after(function (\Illuminate\Validation\Validator $v) {
+        $validator->after(function (Validator $v) {
             $status = $this->input('status');
             $teamId = $this->input('response_team_id');
             $dispatchTeamIds = $this->input('dispatch_team_ids', []);
@@ -68,13 +70,14 @@ class UpdateIncidentStatusRequest extends FormRequest
             // Validate at least one team is selected
             if (empty($dispatchTeamIds) && empty($externalTeamNames) && empty($teamId)) {
                 $v->errors()->add('dispatch_team_ids', 'Please select at least one response team or add an external team.');
+
                 return;
             }
 
             // Validate dispatch date/time is not in the future
             if ($dispatchDate && $dispatchTime) {
-                $dispatchDateTime = \Carbon\Carbon::parse("{$dispatchDate} {$dispatchTime}", 'Asia/Manila');
-                $now = \Carbon\Carbon::now('Asia/Manila');
+                $dispatchDateTime = Carbon::parse("{$dispatchDate} {$dispatchTime}", 'Asia/Manila');
+                $now = Carbon::now('Asia/Manila');
                 if ($dispatchDateTime->gt($now)) {
                     $v->errors()->add('dispatch_date', 'Dispatch date and time cannot be in the future.');
                 }
@@ -87,12 +90,12 @@ class UpdateIncidentStatusRequest extends FormRequest
                 foreach ($dispatchTeamIds as $dispatchTeamId) {
                     $busy = Incident::query()
                         ->where('status', 'Dispatched')
-                        ->whereHas('responseTeams', fn($q) => $q->where('response_team_id', $dispatchTeamId)->where('status', 'active'))
+                        ->whereHas('responseTeams', fn ($q) => $q->where('response_team_id', $dispatchTeamId)->where('status', 'active'))
                         ->when($incident, fn ($q) => $q->where('id', '!=', $incident->id))
                         ->first();
 
                     if ($busy) {
-                        $incNo = 'INC-' . str_pad($busy->id, 4, '0', STR_PAD_LEFT);
+                        $incNo = 'INC-'.str_pad($busy->id, 4, '0', STR_PAD_LEFT);
                         $v->errors()->add(
                             'dispatch_team_ids',
                             "Team ID {$dispatchTeamId} is currently dispatched to {$incNo}. Complete or cancel that dispatch first."
@@ -115,7 +118,7 @@ class UpdateIncidentStatusRequest extends FormRequest
                     ->first();
 
                 if ($busy) {
-                    $incNo = 'INC-' . str_pad($busy->id, 4, '0', STR_PAD_LEFT);
+                    $incNo = 'INC-'.str_pad($busy->id, 4, '0', STR_PAD_LEFT);
                     $v->errors()->add(
                         'response_team_id',
                         "This team is currently dispatched to {$incNo}. Complete or cancel that dispatch first."

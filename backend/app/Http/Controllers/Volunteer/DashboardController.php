@@ -8,6 +8,7 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -19,7 +20,7 @@ class DashboardController extends Controller
 
         // Single query for counts by status instead of multiple count() calls
         $statusCounts = $this->incidentsFor($volunteer)
-            ->selectRaw("COUNT(*) as total, SUM(status = ?) as completed", [Incident::STATUS_COMPLETED])
+            ->selectRaw('COUNT(*) as total, SUM(status = ?) as completed', [Incident::STATUS_COMPLETED])
             ->first();
 
         $totalReports = (int) $statusCounts->total;
@@ -33,7 +34,7 @@ class DashboardController extends Controller
         $lastMonth = $months->last()->endOfMonth();
 
         // Use SQL GROUP BY instead of fetching all rows and counting in PHP
-        $driver = \Illuminate\Support\Facades\DB::connection()->getDriverName();
+        $driver = DB::connection()->getDriverName();
         $monthExpr = $driver === 'sqlite'
             ? "strftime('%Y-%m', COALESCE(reported_at, created_at))"
             : "DATE_FORMAT(COALESCE(reported_at, created_at), '%Y-%m')";

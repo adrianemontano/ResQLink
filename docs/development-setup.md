@@ -45,6 +45,14 @@ The volunteer incident form and dispatcher incident map share MapLibre and a
 local TileServer GL process. Their packages are declared in
 `backend/package.json`.
 
+The incident form accepts up to five additional media files, each up to 25 MB.
+Before starting Laravel, configure the loaded `php.ini` with
+`upload_max_filesize=25M` and `post_max_size=150M`. Run `php --ini` from
+`backend/` to find the loaded file. The request limit must cover all selected
+attachments and multipart form data; otherwise PHP rejects the request before
+Laravel can validate it. Restart the Laravel server after changing these
+settings.
+
 ## Map view quick start
 
 Run the dependency installation once from the repository root:
@@ -193,37 +201,38 @@ After successful seeding, use these accounts:
 The values can be overridden by the corresponding `DEFAULT_*` variables in
 `.env`.
 
-## Volunteer Flutter app
+## Volunteer Expo app
 
-Install Flutter packages from `mobile/` after pulling changes:
+The Android-first Expo foundation lives in `mobile/`. From that directory,
+install its locked dependencies and configure the public development URLs:
 
 ```powershell
-cd mobile
-flutter pub get
+npm.cmd install
+Copy-Item .env.example .env.local
 ```
 
-For an Android emulator with Laravel running on the development host, the app
-defaults to `http://10.0.2.2:8000/api`. Override this with
-`--dart-define=RESQLINK_API_URL=https://your-api.example/api` for other targets.
-Android network security allows cleartext only for `10.0.2.2` and `localhost`
-for emulator development; production builds must use HTTPS. Mobile login returns a 30-day
-bearer token stored in Flutter secure storage. Admin-created accounts must
-change their temporary password before submitting an incident.
+Set `EXPO_PUBLIC_API_BASE_URL` to the Laravel `/api` address and
+`EXPO_PUBLIC_MAP_STYLE_URL` to the local TileServer style. A physical phone
+must use the laptop's reachable LAN address; `localhost` refers to the phone.
+Never put credentials, bearer tokens, database details, or Laravel secrets in
+Expo public environment variables.
 
-The incident form can attach an optional camera/gallery JPG or PNG. Flutter
-resizes and JPEG-compresses it before upload; Laravel independently validates
-the detected image type and a 5 MB maximum, then stores it on the private local
-disk. Only authenticated dispatchers/admins can stream or download that file.
+MapLibre requires an Expo Development Build, so Expo Go cannot verify the map.
+After configuring Android tooling, build with
+`npx.cmd expo run:android --device` and start Metro with
+`npx.cmd expo start --dev-client`. The mobile interface and API integration are
+still pending; Laravel's Sanctum endpoints are documented in the
+[migration guide](mobile/sanctum-migration-guide.md). Use HTTPS outside local
+development.
 
 ## Pending database migrations
 
-This enhancement adds password-change fields, Laravel database notifications,
-private incident-photo metadata, and hashed mobile access tokens. Review the
-migration files and configured database before applying them. From `backend/`,
-use `php artisan migrate` on an existing database; do not use `migrate:fresh`
-unless that database is disposable. Existing `incident_histories` already
-contains status, actor, and timestamp data and is reused for Dispatcher
-resolution-time reporting.
+This merge adds Sanctum's personal access-token table, removes the retired
+custom mobile-token table, and adds response-team and dispatch-tracking schema.
+Review the migration files and configured database before applying them. From
+`backend/`, use `php artisan migrate` on an existing database; do not use
+`migrate:fresh` unless that database is disposable. Existing
+`incident_histories` continues to provide status, actor, and timestamp history.
 
 ### Mock defense dataset & verification
 
