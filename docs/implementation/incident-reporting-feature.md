@@ -241,6 +241,10 @@ The sync also works the other way (`resources/js/volunteer-map-pin.js`):
   shared `incidents/partials/submission-form` takes an optional
   `notesPlaceholder`, so the Admin incident form keeps its own placeholder.
   (Changed 2026-12-04; the field was briefly labelled "Situation".)
+- Report times on volunteer pages (Reports list "Reported at" column, the
+  dashboard's recent reports, and the Edit Incident subtitle) use the same
+  format as the Dispatcher pages: Manila time, `M d, Y, h:i A` (for example
+  "Dec 04, 2026, 03:15 PM"), taken from `reported_at` or, if empty, `created_at`.
 - Buttons on volunteer pages use the standard `.button` size (primary or
   `secondary`), without the compact `dispatcher-view-button` style, so they
   share one height, font size and padding. Buttons inside table rows keep the
