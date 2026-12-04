@@ -86,7 +86,7 @@ class VolunteerIncidentPhotoTest extends TestCase
                 'notes' => 'Photo added later.',
                 'photo' => $this->tinyPng(),
             ])
-            ->assertRedirect(route('volunteer.dashboard'))
+            ->assertRedirect(route('volunteer.incidents.index'))
             ->assertSessionHasNoErrors();
 
         $photo = $incident->photos()->firstOrFail();

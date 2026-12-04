@@ -4,7 +4,9 @@
     Submit Incident. They cannot be replaced or removed here. Clicking a photo
     opens it full size; videos play inline.
 --}}
-@php($reference = 'INC-'.str_pad((string) $incident->id, 4, '0', STR_PAD_LEFT))
+@php
+    $reference = 'INC-'.str_pad((string) $incident->id, 4, '0', STR_PAD_LEFT);
+@endphp
 <div class="volunteer-field volunteer-photo-field">
     <span class="volunteer-photo-label">{{ $photos->count() === 1 ? 'Attachment' : 'Attachments' }} sent with this report</span>
     @foreach ($photos as $photo)
