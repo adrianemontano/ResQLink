@@ -35,6 +35,8 @@ automatically expose Laravel or TileServer.
 
 - PHP 8.3 or newer with the extensions listed in the root `README.md`
 - PHP `zip` extension for Dispatcher XLSX report downloads
+- PHP upload limits `upload_max_filesize = 25M` and `post_max_size = 130M`, so
+  incident videos can be uploaded (see the root `README.md`)
 - Composer 2
 - Node.js 20 or newer and npm
 - MySQL 8.0 or MariaDB 10.6 or newer

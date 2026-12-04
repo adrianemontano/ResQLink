@@ -112,6 +112,21 @@ You can check installed PHP extensions with:
 php -m
 ```
 
+Incident reports accept photos and videos up to 25 MB each (up to 5 extra
+files plus the photo), so raise PHP's upload limits in your `php.ini` (or an
+extra `.ini` file in PHP's `conf.d` folder):
+
+```ini
+upload_max_filesize = 25M
+post_max_size = 130M
+```
+
+Check them with `php -r "echo ini_get('upload_max_filesize'), ' ', ini_get('post_max_size');"`
+and restart `php artisan serve` after changing them. For deployment,
+`backend/public/.user.ini` (PHP-FPM) and `backend/public/.htaccess` (Apache
+with mod_php) set the same limits; on Nginx also set
+`client_max_body_size 130m;`.
+
 ### Composer
 
 Composer installs PHP and Laravel dependencies.
