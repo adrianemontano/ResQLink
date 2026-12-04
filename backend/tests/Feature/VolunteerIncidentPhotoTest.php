@@ -86,7 +86,7 @@ class VolunteerIncidentPhotoTest extends TestCase
                 'notes' => 'Photo added later.',
                 'photo' => $this->tinyPng(),
             ])
-            ->assertRedirect(route('volunteer.incidents.index'))
+            ->assertRedirect(route('volunteer.incidents.show', $incident))
             ->assertSessionHasNoErrors();
 
         $photo = $incident->photos()->firstOrFail();
@@ -107,6 +107,29 @@ class VolunteerIncidentPhotoTest extends TestCase
         $this->actingAs($volunteer)->get($photoUrl)->assertOk();
 
         $this->actingAs($this->verifiedVolunteer())->get($photoUrl)->assertForbidden();
+    }
+
+    public function test_report_details_page_shows_the_report_to_its_reporter_only(): void
+    {
+        $volunteer = $this->verifiedVolunteer();
+        $incident = $this->submitIncident($volunteer, withPhoto: true);
+        $photo = $incident->photos()->firstOrFail();
+
+        $this->actingAs($volunteer)->get(route('volunteer.incidents.index'))
+            ->assertOk()
+            ->assertSee(route('volunteer.incidents.show', $incident), false);
+
+        $this->actingAs($volunteer)->get(route('volunteer.incidents.show', $incident))
+            ->assertOk()
+            ->assertSee('INC-'.str_pad((string) $incident->id, 4, '0', STR_PAD_LEFT))
+            ->assertSee('Report details')
+            ->assertSee('Progress')
+            ->assertSee(route('volunteer.incidents.photo.show', [$incident, $photo]), false)
+            ->assertSee(route('volunteer.incidents.edit', $incident), false);
+
+        $this->actingAs($this->verifiedVolunteer())
+            ->get(route('volunteer.incidents.show', $incident))
+            ->assertForbidden();
     }
 
     public function test_existing_photo_cannot_be_replaced_while_editing(): void

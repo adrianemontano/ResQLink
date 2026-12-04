@@ -11,7 +11,7 @@
 @endpush
 
 @section('content')
-    <div class="header-row"><div><h1>Edit Incident</h1><p>INC-{{ str_pad((string) $incident->id, 4, '0', STR_PAD_LEFT) }} · {{ $incident->category }} emergency reported {{ ($incident->reported_at ?? $incident->created_at)->timezone('Asia/Manila')->format('M d, Y, h:i A') }}</p></div><a class="button secondary" href="{{ route('volunteer.incidents.index') }}">Back to reports</a></div>
+    <div class="header-row"><div><h1>Edit Incident</h1><p>INC-{{ str_pad((string) $incident->id, 4, '0', STR_PAD_LEFT) }} · {{ $incident->category }} emergency reported {{ ($incident->reported_at ?? $incident->created_at)->timezone('Asia/Manila')->format('M d, Y, h:i A') }}</p></div><a class="button secondary" href="{{ route('volunteer.incidents.show', $incident) }}">Back to report</a></div>
     <div class="volunteer-report-grid">
         <form class="card volunteer-form-card" method="POST" action="{{ route('volunteer.incidents.update', $incident) }}" enctype="multipart/form-data" novalidate>
             @csrf

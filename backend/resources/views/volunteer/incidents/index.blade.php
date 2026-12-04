@@ -34,7 +34,7 @@
                             <tr
                                 class="row-navigation"
                                 data-row-navigation
-                                data-row-url="{{ route('volunteer.incidents.edit', $incident) }}"
+                                data-row-url="{{ route('volunteer.incidents.show', $incident) }}"
                                 tabindex="0"
                                 aria-label="View incident INC-{{ str_pad((string) $incident->getKey(), 4, '0', STR_PAD_LEFT) }} details"
                             >

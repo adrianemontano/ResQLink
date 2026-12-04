@@ -60,6 +60,17 @@ class IncidentController extends Controller
         return view('volunteer.incidents.index', compact('incidents', 'perPage'));
     }
 
+    /**
+     * Read-only details of one of the volunteer's own reports, with an Edit button.
+     */
+    public function show(Incident $incident): View
+    {
+        $this->verifyVolunteerOwnsIncident($incident);
+        $incident->load('photos');
+
+        return view('volunteer.incidents.show', compact('incident'));
+    }
+
     public function edit(Incident $incident): View
     {
         $this->verifyVolunteerOwnsIncident($incident);
@@ -88,7 +99,7 @@ class IncidentController extends Controller
             $photoService->attachAll($incident, [$photo, ...(is_array($mediaFiles) ? $mediaFiles : [])]);
         });
 
-        return redirect()->route('volunteer.incidents.index')
+        return redirect()->route('volunteer.incidents.show', $incident)
             ->with('status', 'Incident report updated successfully.');
     }
 }

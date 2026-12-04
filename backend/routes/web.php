@@ -125,6 +125,7 @@ Route::middleware(['auth', 'role:volunteer'])
         Route::get('/incidents', [VolunteerIncidentController::class, 'index'])->name('incidents.index');
         Route::get('/incidents/create', [VolunteerIncidentController::class, 'create'])->name('incidents.create');
         Route::post('/incidents', [VolunteerIncidentController::class, 'store'])->name('incidents.store');
+        Route::get('/incidents/{incident}', [VolunteerIncidentController::class, 'show'])->name('incidents.show');
         Route::get('/incidents/{incident}/edit', [VolunteerIncidentController::class, 'edit'])->name('incidents.edit');
         Route::patch('/incidents/{incident}', [VolunteerIncidentController::class, 'update'])->name('incidents.update');
         Route::get('/incidents/{incident}/photos/{photo}', [VolunteerIncidentPhotoController::class, 'show'])->name('incidents.photo.show');

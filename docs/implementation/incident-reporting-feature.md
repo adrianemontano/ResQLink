@@ -28,7 +28,8 @@ incident structure through `/volunteer/incidents/create`. The web form posts to
 incident data, severity, timestamp, and `Reported` status.
 The volunteer incident list uses the shared 10/25/50 pagination controls and
 preserves the selected page size when navigating pages. Clicking a report row
-or its Edit action opens that volunteer's report form.
+opens the report details page (see below); the row's Edit button opens the
+edit form directly. The details page also has an Edit report button.
 The required incident Category and Barangay fields use the shared dropdown
 component with consistent hover styling and inline required-field validation.
 Barangay search options come from the local map dataset, and map selection
@@ -107,6 +108,25 @@ The web form (`multipart/form-data`) has an optional photo field
   volunteer must take the photo again if the form is returned with errors.
 - Coverage: `tests/Feature/VolunteerIncidentPhotoTest.php` (written, not yet
   executed).
+
+### Report details page
+
+`GET /volunteer/incidents/{incident}` (`volunteer.incidents.show`,
+`volunteer/incidents/show.blade.php`) shows one of the volunteer's own reports,
+read-only, in the same two-column layout as the Dispatcher incident page:
+
+- **Report details:** status and preliminary severity badges, category,
+  barangay, nearest landmark, affected persons, coordinates, impact radius, and
+  reported time.
+- **Notes:** the volunteer's notes, or "No notes were added to this report."
+- **Progress:** Reported → Received → Dispatched → Completed, with the time of
+  each step reached (`reported_at`, `received_at`, `dispatched_at`,
+  `completed_at`) and "Pending" for later steps. Dispatcher notes are not shown.
+- **Photos and videos:** the same side-by-side tiles as on Edit Incident.
+- **Buttons:** Back to reports and Edit report. Edit Incident's back button
+  returns to this page, and saving an edit redirects here with the
+  "Incident report updated successfully." message.
+- Only the volunteer who reported the incident can open it; other users get 403.
 
 ### Incident photos and videos on Edit Incident
 
