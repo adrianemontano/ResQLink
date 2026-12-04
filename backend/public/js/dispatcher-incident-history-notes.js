@@ -66,6 +66,18 @@
         notesOpener = null;
     };
 
+    historyNotesModal.addEventListener('click', event => {
+        if (event.target.closest('[data-modal-dismiss]')) {
+            closeHistoryNotesModal();
+        }
+    });
+
+    document.addEventListener('keydown', event => {
+        if (historyNotesModal.hidden || event.key !== 'Escape') return;
+        event.preventDefault();
+        closeHistoryNotesModal();
+    });
+
     historyNotesEditBtn?.addEventListener('click', () => {
         if (!historyNotesEditInput) return;
         historyNotesEditInput.value = notesOpener?.dataset?.notes || '';
