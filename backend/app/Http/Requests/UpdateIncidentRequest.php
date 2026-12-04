@@ -27,7 +27,7 @@ class UpdateIncidentRequest extends FormRequest
             'notes' => ['sometimes', 'nullable', 'string', 'max:5000', function ($attribute, $value, $fail) {
                 $words = str_word_count(strip_tags((string) $value));
                 if ($words > 300) {
-                    $fail('The situation field must not exceed 300 words.');
+                    $fail('The notes field must not exceed 300 words.');
                 }
             }],
             // The camera photo can be added only when the report has none, so
@@ -45,12 +45,6 @@ class UpdateIncidentRequest extends FormRequest
                 'max:25600',
             ],
         ];
-    }
-
-    public function attributes(): array
-    {
-        // The form labels the `notes` field "Situation".
-        return ['notes' => 'situation'];
     }
 
     public function messages(): array

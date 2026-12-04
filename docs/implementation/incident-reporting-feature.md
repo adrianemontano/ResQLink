@@ -107,7 +107,7 @@ The web form (`multipart/form-data`) has an optional photo field
 - **Existing attachments, read-only:** if the incident has photos or videos,
   the Edit Incident page (`/volunteer/incidents/{incident}/edit`) lists them in
   the same place as the photo field on Submit Incident (after the location
-  note, before Situation), using
+  note, before Notes), using
   `volunteer/incidents/partials/photo-existing.blade.php`. Photos open full size
   in a new tab, videos play inline, and each can be downloaded. They are served
   by `VolunteerIncidentPhotoController` through
@@ -235,11 +235,12 @@ The sync also works the other way (`resources/js/volunteer-map-pin.js`):
 
 ## Volunteer form labels and buttons
 
-- The `notes` field is labelled **Situation** on the volunteer Submit Incident
-  and Edit Incident pages. The shared `incidents/partials/submission-form` takes a
-  `notesLabel` (default "Notes"), so the Admin incident form keeps "Notes". The
-  database column and request field stay `notes`; validation messages call it
-  "situation".
+- The `notes` field is labelled **Notes** on every form. On the volunteer
+  Submit Incident and Edit Incident pages its placeholder reads "Describe the
+  situation and anything dispatchers should know before they respond". The
+  shared `incidents/partials/submission-form` takes an optional
+  `notesPlaceholder`, so the Admin incident form keeps its own placeholder.
+  (Changed 2026-12-04; the field was briefly labelled "Situation".)
 - Buttons on volunteer pages use the standard `.button` size (primary or
   `secondary`), without the compact `dispatcher-view-button` style, so they
   share one height, font size and padding. Buttons inside table rows keep the

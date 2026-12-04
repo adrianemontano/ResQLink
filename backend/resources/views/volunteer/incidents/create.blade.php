@@ -15,6 +15,6 @@
     @include('incidents.partials.submission-form', [
         'actionUrl' => route('volunteer.incidents.store'),
         'submitLabel' => 'Submit Incident Report',
-        'notesLabel' => 'Situation',
+        'notesPlaceholder' => 'Describe the situation and anything dispatchers should know before they respond',
     ])
 @endsection

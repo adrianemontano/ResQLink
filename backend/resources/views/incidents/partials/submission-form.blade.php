@@ -35,7 +35,7 @@
         <x-volunteer-field label="Impact radius (metres)" name="impact_radius" type="number" step="any" min="0.01" :value="300" required placeholder="Enter radius or use map slider" />
         <p class="volunteer-synced-note">ⓘ Place a pin and adjust the map slider to fill these fields, or enter the location and radius manually.</p>
         @include('volunteer.incidents.partials.photo-field')
-        <x-volunteer-field :label="$notesLabel ?? 'Notes'" name="notes" type="textarea" placeholder="Anything dispatchers should know before they respond" required />
+        <x-volunteer-field label="Notes" name="notes" type="textarea" :placeholder="$notesPlaceholder ?? 'Anything dispatchers should know before they respond'" required />
         <div class="volunteer-field">
             <label for="media">Additional photos or videos <span style="font-weight: 400; color: var(--text-muted);">(Optional)</span></label>
             <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">

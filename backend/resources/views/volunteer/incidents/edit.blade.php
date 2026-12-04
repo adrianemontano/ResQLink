@@ -55,7 +55,7 @@
             @else
                 @include('volunteer.incidents.partials.photo-field')
             @endif
-            <x-volunteer-field label="Situation" name="notes" type="textarea" placeholder="Anything dispatchers should know before they respond" :value="old('notes', $incident->notes)" required />
+            <x-volunteer-field label="Notes" name="notes" type="textarea" placeholder="Describe the situation and anything dispatchers should know before they respond" :value="old('notes', $incident->notes)" required />
             <div class="volunteer-field">
                 <label for="media">Add photo or video evidence <span class="volunteer-photo-optional">(Optional)</span></label>
                 <input id="media" type="file" name="media[]" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" multiple>
