@@ -87,6 +87,12 @@ The web form (`multipart/form-data`) has an optional photo field
 - **Choose from gallery** picks an existing image; it is copied into the
   submitted `photo` input, so one file is always sent.
 - A preview with **Retake** and **Remove** is shown before submitting.
+- **Additional photos or videos** (`media[]`) is hidden until a photo is taken or
+  chosen, so the form starts with a single photo area. Removing the photo hides
+  it again and clears any extra files picked there. It is shown straight away if
+  it has a validation error. Edit Incident works the same way when the report
+  has no attachments yet; when it already has some, the add-more field is always
+  shown.
 - `resources/js/volunteer-incident-photo.js` resizes large photos in the browser
   (longest side 1,920 px, JPEG, target about 1.5 MB). Phone camera photos are
   often 3–10 MB, and PHP's default `upload_max_filesize` is 2 MB.
@@ -107,20 +113,24 @@ The web form (`multipart/form-data`) has an optional photo field
 - **Existing attachments, read-only:** if the incident has photos or videos,
   the Edit Incident page (`/volunteer/incidents/{incident}/edit`) lists them in
   the same place as the photo field on Submit Incident (after the location
-  note, before Notes), using
-  `volunteer/incidents/partials/photo-existing.blade.php`. Photos open full size
-  in a new tab, videos play inline, and each can be downloaded. They are served
-  by `VolunteerIncidentPhotoController` through
-  `GET /volunteer/incidents/{incident}/photos/{photo}` (`volunteer.incidents.photo.show`)
-  and `.../download` (`volunteer.incidents.photo.download`). Only the volunteer
-  who reported the incident can load them; other users get 403.
+  note, before the add-media field and Notes), using
+  `volunteer/incidents/partials/photo-existing.blade.php`. They are shown as
+  equal-size tiles side by side, with the whole photo visible (not cropped).
+  Photos open full size in a new tab and videos play inline; there is no
+  Download button on the volunteer side. They are served by
+  `VolunteerIncidentPhotoController` through
+  `GET /volunteer/incidents/{incident}/photos/{photo}`
+  (`volunteer.incidents.photo.show`). Only the volunteer who reported the
+  incident can load them; other users get 403.
 - **Camera photo when there is none:** if the incident has no attachments, the
   Edit form shows the same photo field as the Submit form. `UpdateIncidentRequest`
   rejects a `photo` upload when the incident already has an attachment ("This
   incident already has a photo.").
-- **Add more photos or videos:** the Edit form always has the "Add photo or
-  video evidence" field (`media[]`, up to 5 files per update; JPG, PNG, WEBP,
-  MP4, MOV or WEBM; 25 MB each). New files are added next to the existing ones.
+- **Additional photos or videos:** the Edit form has the same "Additional
+  photos or videos" field as Submit Incident (`media[]`, up to 5 files per
+  update; JPG, PNG, WEBP, MP4, MOV or WEBM; 25 MB each). It is shown when the
+  report already has attachments, or after a photo is taken or chosen. New
+  files are added next to the existing ones.
 - **No replacing or deleting:** the update only ever adds files, so the
   evidence dispatchers already reviewed is never overwritten.
 - The Edit form keeps latitude and longitude read-only; the location is changed
@@ -241,6 +251,10 @@ The sync also works the other way (`resources/js/volunteer-map-pin.js`):
   shared `incidents/partials/submission-form` takes an optional
   `notesPlaceholder`, so the Admin incident form keeps its own placeholder.
   (Changed 2026-12-04; the field was briefly labelled "Situation".)
+- Field order at the end of the incident forms (Submit Incident, Edit Incident,
+  and the Admin incident form, which shares the Submit form): photo (or the
+  existing attachments on Edit), then additional photos or videos, then Notes,
+  then the submit button. Photo fields stay together and Notes comes last.
 - Report times on volunteer pages (Reports list "Reported at" column, the
   dashboard's recent reports, and the Edit Incident subtitle) use the same
   format as the Dispatcher pages: Manila time, `M d, Y, h:i A` (for example

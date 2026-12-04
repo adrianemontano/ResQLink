@@ -152,6 +152,10 @@
 }
 
 /* Photo label on Edit Incident, and label-based buttons (Take photo, Choose from gallery, Retake) that the design system would otherwise colour as field labels. */
-.volunteer-photo-label{font-size:12.5px;font-weight:600}.volunteer-photo-preview>a{display:block}
+.volunteer-photo-label{color:var(--rosewood);font-size:12.5px;font-weight:600}@media (max-width:600px){.volunteer-photo-label{font-size:14px}}.volunteer-photo-preview>a{display:block}
 .volunteer-field label.button{color:#fff;font-size:14px;margin:0}.volunteer-field label.button.secondary{color:var(--text-primary)}.volunteer-field label.button.secondary:hover{color:var(--rosewood)}
-.volunteer-photo-field>.volunteer-photo-preview+.volunteer-photo-preview{margin-top:var(--space-2)}.volunteer-photo-preview video{background:#000;display:block;max-height:260px;width:100%}
+.volunteer-photo-preview video{background:#000;display:block;max-height:260px;width:100%}
+/* Existing attachments on Edit Incident: equal-size tiles side by side; the whole photo is shown (no cropping). */
+.volunteer-attachment-grid{display:grid;gap:var(--space-3);grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}.volunteer-attachment-grid .volunteer-photo-preview{display:flex;flex-direction:column;margin:0}.volunteer-attachment-grid .volunteer-photo-preview img,.volunteer-attachment-grid .volunteer-photo-preview video{aspect-ratio:4/3;background:var(--gray-50);height:auto;max-height:none;object-fit:contain;width:100%}.volunteer-attachment-grid figcaption{flex:1;flex-direction:column;align-items:stretch;gap:var(--space-2)}.volunteer-attachment-grid figcaption>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.volunteer-field small.volunteer-photo-hint{color:var(--text-muted)}
+[data-additional-media][hidden]{display:none!important}

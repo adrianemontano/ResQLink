@@ -35,8 +35,8 @@
         <x-volunteer-field label="Impact radius (metres)" name="impact_radius" type="number" step="any" min="0.01" :value="300" required placeholder="Enter radius or use map slider" />
         <p class="volunteer-synced-note">ⓘ Place a pin and adjust the map slider to fill these fields, or enter the location and radius manually.</p>
         @include('volunteer.incidents.partials.photo-field')
-        <x-volunteer-field label="Notes" name="notes" type="textarea" :placeholder="$notesPlaceholder ?? 'Anything dispatchers should know before they respond'" required />
-        <div class="volunteer-field">
+        {{-- Shown once a photo is taken or chosen (volunteer-incident-photo.js). --}}
+        <div class="volunteer-field" data-additional-media @unless ($errors->has('media') || $errors->has('media.*')) hidden @endunless>
             <label for="media">Additional photos or videos <span style="font-weight: 400; color: var(--text-muted);">(Optional)</span></label>
             <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
                 <input id="media" type="file" name="media[]" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" multiple>
@@ -45,6 +45,7 @@
             @error('media')<small>{{ $message }}</small>@enderror
             @error('media.*')<small>{{ $message }}</small>@enderror
         </div>
+        <x-volunteer-field label="Notes" name="notes" type="textarea" :placeholder="$notesPlaceholder ?? 'Anything dispatchers should know before they respond'" required />
         <div class="volunteer-form-footer">
             <button class="button" type="submit" data-submit-incident>{{ $submitLabel }}</button>
         </div>

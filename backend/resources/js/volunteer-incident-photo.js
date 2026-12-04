@@ -25,6 +25,8 @@ function initializePhotoField(field) {
     const previewImage = field.querySelector('[data-photo-preview-image]');
     const fileName = field.querySelector('[data-photo-name]');
     const status = field.querySelector('[data-photo-status]');
+    // The "Additional photos or videos" field appears only after a photo is taken or chosen.
+    const additionalMedia = field.closest('form')?.querySelector('[data-additional-media]');
     let previewUrl = null;
 
     const setStatus = (message) => {
@@ -39,6 +41,11 @@ function initializePhotoField(field) {
         fileName.textContent = file ? `${file.name} - ${formatSize(file.size)}` : '';
         preview.hidden = !file;
         empty.hidden = Boolean(file);
+        if (additionalMedia) {
+            additionalMedia.hidden = !file;
+            // Removing the photo also clears any extra files, so nothing hidden is submitted.
+            if (!file) additionalMedia.querySelectorAll('input[type="file"]').forEach((extra) => { extra.value = ''; });
+        }
     };
 
     const usePhoto = async (file) => {

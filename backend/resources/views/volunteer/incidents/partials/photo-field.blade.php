@@ -7,13 +7,14 @@
     (resources/js/volunteer-incident-photo.js).
 --}}
 <div class="volunteer-field volunteer-photo-field" data-incident-photo>
-    <label for="incident-photo-camera">Photo of the incident <span class="volunteer-photo-optional">(Optional)</span></label>
+    {{-- Plain heading, not a <label>: a label would make clicking the heading open the camera. --}}
+    <span class="volunteer-photo-label" id="incident-photo-heading">Photo of the incident <span class="volunteer-photo-optional">(Optional)</span></span>
     <input id="incident-photo-camera" class="volunteer-photo-input" name="photo" type="file"
         accept="image/jpeg,image/png" capture="environment" data-photo-input>
     <input id="incident-photo-gallery" class="volunteer-photo-input" type="file"
         accept="image/jpeg,image/png" data-photo-gallery>
 
-    <div class="volunteer-photo-actions" data-photo-empty>
+    <div class="volunteer-photo-actions" role="group" aria-labelledby="incident-photo-heading" data-photo-empty>
         <label for="incident-photo-camera" class="button secondary volunteer-photo-camera-button" data-photo-take>
             <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>

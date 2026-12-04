@@ -128,7 +128,6 @@ Route::middleware(['auth', 'role:volunteer'])
         Route::get('/incidents/{incident}/edit', [VolunteerIncidentController::class, 'edit'])->name('incidents.edit');
         Route::patch('/incidents/{incident}', [VolunteerIncidentController::class, 'update'])->name('incidents.update');
         Route::get('/incidents/{incident}/photos/{photo}', [VolunteerIncidentPhotoController::class, 'show'])->name('incidents.photo.show');
-        Route::get('/incidents/{incident}/photos/{photo}/download', [VolunteerIncidentPhotoController::class, 'download'])->name('incidents.photo.download');
         Route::get('/account', [AccountController::class, 'edit'])->name('account.edit');
         Route::put('/account', [AccountController::class, 'update'])->name('account.update');
         Route::put('/account/password', [AccountController::class, 'updatePassword'])->name('account.password');
