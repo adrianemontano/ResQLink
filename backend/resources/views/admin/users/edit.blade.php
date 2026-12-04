@@ -9,50 +9,66 @@
         <a class="button secondary" href="{{ route('admin.users.index') }}">Back to Users</a>
     </div>
 
-    <div class="split">
-        <section class="card">
-            <form method="POST" action="{{ route('admin.users.update', $managedUser) }}" novalidate>
+    <div class="profile-shell-grid">
+        <section class="profile-form-card">
+            <form method="POST" action="{{ route('admin.users.update', $managedUser) }}" enctype="multipart/form-data" novalidate>
                 @csrf
                 @method('PUT')
                 @include('admin.users.partials.form')
 
-                <div class="actions">
-                    <button type="submit">Save Changes</button>
+                <div class="profile-form-footer">
+                    <a class="button rq-btn-cancel" href="{{ route('admin.users.index') }}">
+                        <x-field-icon name="x" />
+                        <span>Cancel</span>
+                    </a>
+                    <button class="button rq-btn-maroon" type="submit">
+                        <x-field-icon name="save" />
+                        <span>Save Changes</span>
+                    </button>
                 </div>
             </form>
         </section>
 
-        <section class="card">
-            <h2>Reset Password</h2>
-            <p>Set a new temporary password for this account.</p>
-
-            <form method="POST" action="{{ route('admin.users.password', $managedUser) }}" novalidate>
-                @csrf
-                @method('PATCH')
-
-                <div class="field">
-                    <label for="password">Temporary Password (user must change on next sign in) <span class="required-asterisk" aria-hidden="true">*</span></label>
-                    <input id="password" name="password" type="password" autocomplete="new-password" required>
-                    @error('password')
-                        <div class="error-text">{{ $message }}</div>
-                    @enderror
-                </div>
-
-                <div class="field">
-                    <label for="password_confirmation">Confirm New Password <span class="required-asterisk" aria-hidden="true">*</span></label>
-                    <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" required>
-                </div>
-
-                <div class="actions">
-                    <button type="submit">Reset Password</button>
-                </div>
-            </form>
-        </section>
-
-        @if ($managedUser->hasRole('volunteer') && $managedUser->volunteerProfile)
-            <section class="card">
-                @include('admin.users.partials.volunteer-documents')
+        <aside class="profile-side-stack">
+            <section class="profile-form-card">
+                <h2 class="profile-card-title">Reset Password</h2>
+                <form method="POST" action="{{ route('admin.users.password', $managedUser) }}" novalidate>
+                    @csrf
+                    @method('PATCH')
+                    <div class="rq-fields-stack">
+                        <x-password-field
+                            id="reset_password"
+                            name="password"
+                            label="Temporary Password"
+                            placeholder="Enter temporary password"
+                        />
+                        <x-password-field
+                            id="reset_password_confirmation"
+                            name="password_confirmation"
+                            label="Confirm New Password"
+                            placeholder="Confirm new password"
+                        />
+                        <div class="rq-info-notice">
+                            <x-field-icon name="info" />
+                            <span>The temporary password will be used for initial login and should be changed afterward.</span>
+                        </div>
+                    </div>
+                    <button class="button rq-btn-maroon rq-btn-full" type="submit">
+                        <x-field-icon name="lock" />
+                        <span>Reset Password</span>
+                    </button>
+                </form>
             </section>
-        @endif
+
+            @if ($managedUser->hasRole('volunteer') && $managedUser->volunteerProfile)
+                <section class="profile-form-card">
+                    @include('admin.users.partials.volunteer-documents')
+                </section>
+            @endif
+        </aside>
     </div>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('js/user-profile-picture.js') }}" defer></script>
+@endpush

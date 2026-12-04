@@ -13,8 +13,8 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['name', 'first_name', 'last_name', 'contact_number', 'username', 'email', 'password', 'role_id', 'is_active', 'must_change_password', 'password_changed_at'])]
-#[Hidden(['password', 'remember_token'])]
+#[Fillable(['name', 'first_name', 'middle_name', 'last_name', 'suffix', 'profile_picture_path', 'contact_number', 'username', 'email', 'password', 'role_id', 'is_active', 'must_change_password', 'password_changed_at'])]
+#[Hidden(['password', 'remember_token', 'profile_picture_path'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -22,14 +22,38 @@ class User extends Authenticatable
 
     public function getNameAttribute(?string $value): string
     {
+        if ($value !== null && $value !== '') {
+            return $value;
+        }
+
+        return implode(' ', array_filter([
+            $this->attributes['first_name'] ?? null,
+            $this->attributes['middle_name'] ?? null,
+            $this->attributes['last_name'] ?? null,
+            $this->attributes['suffix'] ?? null,
+        ], fn ($part) => $part !== null && $part !== ''));
+    }
+
+    public function getFirstNameAttribute(?string $value): ?string
+    {
         if ($value !== null) {
             return $value;
         }
 
-        return trim(implode(' ', array_filter([
-            $this->attributes['first_name'] ?? null,
-            $this->attributes['last_name'] ?? null,
-        ])));
+        $parts = preg_split('/\s+/', trim((string) ($this->attributes['name'] ?? '')), 2);
+
+        return $parts[0] ?? null;
+    }
+
+    public function getLastNameAttribute(?string $value): ?string
+    {
+        if ($value !== null) {
+            return $value;
+        }
+
+        $parts = preg_split('/\s+/', trim((string) ($this->attributes['name'] ?? '')), 2);
+
+        return $parts[1] ?? null;
     }
 
     /**

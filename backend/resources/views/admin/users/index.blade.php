@@ -62,7 +62,12 @@
                             };
                         @endphp
                         <tr>
-                            <td>{{ $managedUser->name }}</td>
+                            <td>
+                                <div class="user-name-display">
+                                <x-user-avatar :user="$managedUser" class="user-table-avatar" />
+                                <span>{{ $managedUser->name }}</span>
+                                </div>
+                            </td>
                             <td>{{ $managedUser->username }}</td>
                             <td>{{ $managedUser->email }}</td>
                             <td><span class="badge role-badge">{{ $displayRole }}</span></td>

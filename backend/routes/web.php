@@ -19,6 +19,7 @@ use App\Http\Controllers\Dispatcher\IncidentPhotoController;
 use App\Http\Controllers\Dispatcher\NotificationController;
 use App\Http\Controllers\Volunteer\DashboardController as VolunteerDashboardController;
 use App\Http\Controllers\Volunteer\IncidentController as VolunteerIncidentController;
+use App\Http\Controllers\UserAvatarController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/login');
@@ -35,6 +36,7 @@ Route::post('/logout', [LoginController::class, 'destroy'])
 Route::middleware('auth')->group(function (): void {
     Route::get('/password/change', [PasswordChangeController::class, 'show'])->name('password.change');
     Route::put('/password/change', [PasswordChangeController::class, 'update'])->name('password.update');
+    Route::get('/users/{user}/avatar', [UserAvatarController::class, 'show'])->name('users.avatar');
 });
 
 Route::get('/dashboard', DashboardRedirectController::class)

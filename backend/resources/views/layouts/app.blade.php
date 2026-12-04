@@ -22,7 +22,9 @@
     <link rel="stylesheet" href="{{ asset('css/resqlink-refresh-shell.css') }}?v=20261126">
     <link rel="stylesheet" href="{{ asset('css/resqlink-responsive.css') }}?v=20261126">
     <link rel="stylesheet" href="{{ asset('css/resqlink-layout-scroll.css') }}?v=20261123">
-    <link rel="stylesheet" href="{{ asset('css/account.css') }}?v=20261123">
+    <link rel="stylesheet" href="{{ asset('css/account.css') }}?v=20261204-redesign">
+    <link rel="stylesheet" href="{{ asset('css/user-profile-picture.css') }}?v=20261204-redesign">
+    <link rel="stylesheet" href="{{ asset('css/resqlink-profile-forms.css') }}?v=20261204-redesign-2">
     <link rel="stylesheet" href="{{ asset('css/resqlink-forms.css') }}?v=20261128-dropdown-validation">
     <link rel="stylesheet" href="{{ asset('css/resqlink-footer.css') }}?v=20261123">
     <link rel="stylesheet" href="{{ asset('css/dispatcher-dropdowns.css') }}?v=20261130-admin-dropdowns">

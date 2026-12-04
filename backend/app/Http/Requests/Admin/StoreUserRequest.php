@@ -2,12 +2,15 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Http\Requests\Concerns\HasUserProfileRules;
 use App\Models\Role;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class StoreUserRequest extends FormRequest
 {
+    use HasUserProfileRules;
+
     public function authorize(): bool
     {
         return $this->user()?->hasRole('admin') === true;
@@ -18,8 +21,7 @@ class StoreUserRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
-            'name' => ['required', 'string', 'max:255'],
+        return $this->userProfileRules() + [
             'username' => ['required', 'string', 'alpha_dash:ascii', 'max:255', 'unique:users,username'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'role_id' => [

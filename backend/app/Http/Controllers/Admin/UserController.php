@@ -9,6 +9,7 @@ use App\Http\Requests\Admin\UpdateUserRequest;
 use App\Models\Role;
 use App\Models\User;
 use App\Models\VolunteerProfile;
+use App\Services\ProfilePictureStorage;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,6 +17,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Throwable;
 
 class UserController extends Controller
 {
@@ -76,29 +78,32 @@ class UserController extends Controller
         ]);
     }
 
-    public function store(StoreUserRequest $request): RedirectResponse
+    public function store(StoreUserRequest $request, ProfilePictureStorage $pictureStorage): RedirectResponse
     {
         $data = $request->validated();
+        $profilePicture = $request->file('profile_picture');
+        unset($data['profile_picture'], $data['remove_profile_picture']);
         $data['is_active'] = $request->boolean('is_active');
         $data['must_change_password'] = true;
         $data['password_changed_at'] = null;
         $this->normalizeNameFields($data);
 
-        $role = Role::query()->findOrFail($data['role_id']);
-        $barangay = $data['barangay'] ?? null;
-        unset($data['barangay']);
+        try {
+            DB::transaction(function () use ($data, $role, $barangay): void {
+                $user = User::query()->create($data);
 
-        DB::transaction(function () use ($data, $role, $barangay): void {
-            $user = User::query()->create($data);
-
-            if ($role->name === 'volunteer') {
-                VolunteerProfile::query()->create([
-                    'user_id' => $user->id,
-                    'barangay' => $barangay,
-                    'verification_status' => 'pending',
-                ]);
-            }
-        });
+                if ($role->name === 'volunteer') {
+                    VolunteerProfile::query()->create([
+                        'user_id' => $user->id,
+                        'barangay' => $barangay,
+                        'verification_status' => 'pending',
+                    ]);
+                }
+            });
+        } catch (Throwable $exception) {
+            $pictureStorage->delete($picturePath);
+            throw $exception;
+        }
 
         return redirect()->route('admin.users.index')->with('status', 'User account created.');
     }
@@ -113,11 +118,18 @@ class UserController extends Controller
         ]);
     }
 
-    public function update(UpdateUserRequest $request, User $user): RedirectResponse
+    public function update(
+        UpdateUserRequest $request,
+        User $user,
+        ProfilePictureStorage $pictureStorage,
+    ): RedirectResponse
     {
         $this->abortUnlessManageable($user);
 
         $data = $request->validated();
+        $profilePicture = $request->file('profile_picture');
+        $removeProfilePicture = $request->boolean('remove_profile_picture');
+        unset($data['profile_picture'], $data['remove_profile_picture']);
         $data['is_active'] = $request->boolean('is_active');
         $this->normalizeNameFields($data);
 
@@ -132,21 +144,25 @@ class UserController extends Controller
         $barangay = $data['barangay'] ?? $user->volunteerProfile?->barangay;
         unset($data['barangay']);
 
-        DB::transaction(function () use ($data, $role, $barangay, $user): void {
-            $user->update($data);
-
-            if ($role->name === 'volunteer') {
-                $user->volunteerProfile()->updateOrCreate(
-                    [],
-                    [
-                        'barangay' => $barangay,
-                        'verification_status' => $user->volunteerProfile?->verification_status ?? 'pending',
-                    ],
-                );
-            } else {
-                $user->volunteerProfile()->delete();
-            }
-        });
+        $pictureStorage->updateUserWithPicture(
+            $user,
+            $data,
+            $profilePicture,
+            $removeProfilePicture,
+            function (User $savedUser) use ($role, $barangay): void {
+                if ($role->name === 'volunteer') {
+                    $savedUser->volunteerProfile()->updateOrCreate(
+                        [],
+                        [
+                            'barangay' => $barangay,
+                            'verification_status' => $savedUser->volunteerProfile?->verification_status ?? 'pending',
+                        ],
+                    );
+                } else {
+                    $savedUser->volunteerProfile()->delete();
+                }
+            },
+        );
 
         return redirect()->route('admin.users.index')->with('status', 'User account updated.');
     }
@@ -211,13 +227,39 @@ class UserController extends Controller
     /** @param array<string, mixed> $data */
     private function normalizeNameFields(array &$data): void
     {
+        $data['first_name'] = trim((string) $data['first_name']);
+        $data['last_name'] = trim((string) $data['last_name']);
+
+        if (Schema::hasColumn('users', 'middle_name')) {
+            $data['middle_name'] = isset($data['middle_name']) && trim((string) $data['middle_name']) !== ''
+                ? trim((string) $data['middle_name'])
+                : null;
+        } else {
+            unset($data['middle_name']);
+        }
+
+        if (Schema::hasColumn('users', 'suffix')) {
+            $data['suffix'] = isset($data['suffix']) && trim((string) $data['suffix']) !== ''
+                ? trim((string) $data['suffix'])
+                : null;
+        } else {
+            unset($data['suffix']);
+        }
+
         if (Schema::hasColumn('users', 'name')) {
+            $data['name'] = implode(' ', array_filter([
+                $data['first_name'],
+                $data['middle_name'] ?? null,
+                $data['last_name'],
+                $data['suffix'] ?? null,
+            ], fn ($part) => $part !== null && $part !== ''));
+
             return;
         }
 
-        $parts = preg_split('/\s+/', trim((string) ($data['name'] ?? '')), 2);
-        $data['first_name'] = $parts[0] ?? '';
-        $data['last_name'] = $parts[1] ?? null;
         unset($data['name']);
     }
 }
+
+
+
