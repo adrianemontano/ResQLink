@@ -36,6 +36,19 @@ class VolunteerIncidentPhotoTest extends TestCase
             ->assertSee('Take photo');
     }
 
+    public function test_volunteer_can_submit_a_video_as_the_main_attachment(): void
+    {
+        $this->actingAs($this->verifiedVolunteer())
+            ->post(route('volunteer.incidents.store'), $this->incidentData([
+                'photo' => UploadedFile::fake()->create('incident.mp4', 2048, 'video/mp4'),
+            ]))
+            ->assertSessionHasNoErrors();
+
+        $attachment = Incident::query()->latest('id')->firstOrFail()->photos()->firstOrFail();
+        $this->assertSame('video', $attachment->media_type);
+        Storage::disk('local')->assertExists($attachment->file_path);
+    }
+
     public function test_photo_taken_by_volunteer_is_shown_to_the_dispatcher(): void
     {
         $this->actingAs($this->verifiedVolunteer())
