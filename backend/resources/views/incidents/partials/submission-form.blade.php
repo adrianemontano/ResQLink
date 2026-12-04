@@ -35,15 +35,11 @@
         <x-volunteer-field label="Impact radius (metres)" name="impact_radius" type="number" step="any" min="0.01" :value="300" required placeholder="Enter radius or use map slider" />
         <p class="volunteer-synced-note">ⓘ Place a pin and adjust the map slider to fill these fields, or enter the location and radius manually.</p>
         @include('volunteer.incidents.partials.photo-field')
-        {{-- Shown once a photo is taken or chosen (volunteer-incident-photo.js). --}}
-        <div class="volunteer-field" data-additional-media @unless ($errors->has('media') || $errors->has('media.*')) hidden @endunless>
-            <label for="media">Additional photos or videos <span style="font-weight: 400; color: var(--text-muted);">(Optional)</span></label>
-            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-                <input id="media" type="file" name="media[]" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" multiple>
-            </div>
-            <small style="color: var(--text-muted);">Upload up to 5 additional photos (JPG, PNG, WEBP) or videos (MP4, MOV, WEBM), max 25 MB each.</small>
-            @error('media')<small>{{ $message }}</small>@enderror
-            @error('media.*')<small>{{ $message }}</small>@enderror
+        {{-- Hidden until the first photo or video is added above (volunteer-incident-photo.js); shown straight away when it has an error. --}}
+        <div class="volunteer-field" data-additional-media @if ($errors->has('media') || $errors->has('media.*')) data-has-errors @else hidden @endif>
+            @include('volunteer.incidents.partials.media-field', [
+                'hint' => 'Upload up to 5 additional photos (JPG, PNG, WEBP) or videos (MP4, MOV, WEBM), max 25 MB each.',
+            ])
         </div>
         <x-volunteer-field label="Notes" name="notes" type="textarea" :placeholder="$notesPlaceholder ?? 'Anything dispatchers should know before they respond'" required />
         <div class="volunteer-form-footer">

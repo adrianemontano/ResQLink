@@ -55,13 +55,11 @@
             @else
                 @include('volunteer.incidents.partials.photo-field')
             @endif
-            {{-- With no attachments yet, shown once a photo is taken or chosen, as on Submit Incident. --}}
-            <div class="volunteer-field" @if ($incident->photos->isEmpty()) data-additional-media @unless ($errors->has('media') || $errors->has('media.*')) hidden @endunless @endif>
-                <label for="media">Additional photos or videos <span class="volunteer-photo-optional">(Optional)</span></label>
-                <input id="media" type="file" name="media[]" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" multiple>
-                <small class="volunteer-photo-hint">Upload up to 5 additional photos (JPG, PNG, WEBP) or videos (MP4, MOV, WEBM), max 25 MB each. Existing attachments ({{ $incident->photos->count() }}) are kept.</small>
-                @error('media')<small>{{ $message }}</small>@enderror
-                @error('media.*')<small>{{ $message }}</small>@enderror
+            {{-- With attachments already, always shown. Without any, hidden until the first photo or video is added, as on Submit Incident. --}}
+            <div class="volunteer-field" @if ($incident->photos->isEmpty()) data-additional-media @if ($errors->has('media') || $errors->has('media.*')) data-has-errors @else hidden @endif @endif>
+                @include('volunteer.incidents.partials.media-field', [
+                    'hint' => 'Upload up to 5 additional photos (JPG, PNG, WEBP) or videos (MP4, MOV, WEBM), max 25 MB each. Existing attachments ('.$incident->photos->count().') are kept.',
+                ])
             </div>
             <x-volunteer-field label="Notes" name="notes" type="textarea" placeholder="Describe the situation and anything dispatchers should know before they respond" :value="old('notes', $incident->notes)" required />
             <div class="volunteer-form-footer"><button class="button" type="submit" data-submit-incident>Update Incident Report</button></div>
