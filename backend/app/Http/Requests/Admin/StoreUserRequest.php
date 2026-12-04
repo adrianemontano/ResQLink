@@ -34,6 +34,20 @@ class StoreUserRequest extends FormRequest
         ];
     }
 
+    /**
+     * Split a full "name" into first_name and last_name for validation.
+     */
+    protected function prepareForValidation(): void
+    {
+        if (! $this->has('first_name') && $this->has('name')) {
+            $nameParts = explode(' ', trim((string) $this->input('name')), 2);
+            $this->merge([
+                'first_name' => $nameParts[0] ?? '',
+                'last_name' => $nameParts[1] ?? null,
+            ]);
+        }
+    }
+
     private function volunteerRoleId(): int
     {
         return (int) Role::query()->where('name', 'volunteer')->value('id');
