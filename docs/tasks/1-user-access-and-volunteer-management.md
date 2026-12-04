@@ -45,7 +45,7 @@ These locations follow the `resqgroup.html` Admin Control Panel layout:
 | Login page (`/login`) | Username/email field, password field, validation messages, and login action for all roles |
 | Admin sidebar | `User Management` navigation item visible only to Admin |
 | Admin — User Management page | User table with name, email, role, account state, search field, and `+ Add User` action |
-| Admin — Add User page/modal | Name, username, email, role, temporary password, confirmation, and active state |
+| Admin — Add User page/modal | First, middle, and last names, suffix, profile picture, username, email, role, temporary password, confirmation, and active state |
 | Admin — Edit User page | Account details, role, active/inactive toggle, and password reset action |
 | Admin — Volunteer details area | Required volunteer document types and document status/file references |
 | Shared dashboard footer | Logged-in user identity and Logout action |
@@ -91,6 +91,10 @@ records.
   `inactive`; workflow `status` is reserved for incidents.
 - `TASK1-007` Validation errors and duplicate account details are displayed
   clearly without exposing sensitive information.
+- `TASK1-008` Admins can create and update user names with required first and
+  last names, optional middle name and suffix, and an optional profile picture.
+- `TASK1-009` A signed-in user sees a read-only My Profile page first and can
+  explicitly edit, save, or cancel their own profile changes.
 
 ## Expected implementation outputs
 
@@ -118,6 +122,13 @@ The feature is complete when:
 - Role-inappropriate routes/actions are rejected.
 - All three required volunteer document types can be recorded and reviewed.
 - Inactive volunteers are prevented from volunteer operations.
+- User accounts require first and last names, allow optional middle name and
+  suffix, and support previewing, replacing, and removing a profile picture.
+- Uploaded profile pictures appear in account profiles, user lists, and shared
+  dashboard avatars; unauthenticated requests cannot retrieve them.
+- My Account opens a read-only profile with an Edit Profile action; saving or
+  cancelling returns to the read-only profile without changing Admin User
+  Management behavior.
 - Validation and authorization behavior is documented and the implementation
   follows the naming conventions.
 
@@ -149,6 +160,11 @@ requirement is added or removed.
   `inactive` and never use incident workflow `status` for it.
 - **TASK1-007:** Display field-level validation, duplicate-account,
   authorization, and upload errors without passwords or other sensitive data.
+- **TASK1-008:** Collect first, middle, and last names, suffix, and profile
+  picture; preview, replace, or remove a picture before saving.
+- **TASK1-009:** Show the logged-in user's existing profile values in a read-only
+  view, then reveal the prefilled edit form only after Edit Profile is selected;
+  provide Save and Cancel actions.
 
 ### Backend deliverables
 
@@ -172,6 +188,12 @@ requirement is added or removed.
 - **TASK1-007:** Add request validation, unique constraints/checks, safe error
   responses, and logging that excludes passwords and sensitive document
   contents.
+- **TASK1-008:** Require first and last names, keep middle name and suffix
+  optional, validate JPG/JPEG/PNG/WebP images up to 20 MB, and store picture
+  paths on the user while keeping files on private storage.
+- **TASK1-009:** Keep the account update scoped to the authenticated user, reuse
+  existing validation and persistence, preserve edit mode after validation
+  errors, and redirect successful saves to the read-only profile view.
 
 ## Detailed implementation checklist
 
@@ -213,3 +235,4 @@ Before marking TASK1 complete, Jassy should:
    without committing real credentials.
 8. Record routes, permissions, validation rules, and the final requirement-
    to-code mapping in the relevant documentation before marking the task done.
+
