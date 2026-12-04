@@ -227,6 +227,14 @@ development.
 
 ## Pending database migrations
 
+`2026_12_04_000001_add_review_columns_to_volunteer_documents_table` (TASK1,
+Jassy) repairs older local databases whose `volunteer_documents` table was
+created with `uploaded_at` / `verified_at` and no review columns. Symptom:
+Admin → edit a Barangay Responder fails with `Unknown column 'review_status'`.
+It adds `mime_type`, `review_status`, `reviewed_by`, and `reviewed_at` only when
+missing and marks documents with `verified_at` as `approved`; fresh databases
+are unaffected. Run `php artisan migrate`.
+
 This merge adds Sanctum's personal access-token table, removes the retired
 custom mobile-token table, and adds response-team and dispatch-tracking schema.
 Review the migration files and configured database before applying them. From
