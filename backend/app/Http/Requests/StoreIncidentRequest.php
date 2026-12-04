@@ -28,7 +28,8 @@ class StoreIncidentRequest extends FormRequest
             'longitude' => ['required', 'numeric', 'between:-180,180'],
             'impact_radius' => ['required', 'numeric', 'gt:0', 'max:100000'],
             'notes' => ['nullable', 'string', 'max:5000'],
-            'photo' => ['nullable', 'image', 'mimes:jpeg,jpg,png', 'max:5120'],
+            // "Take photo or video": a JPEG/PNG photo (resized in the browser) or a video.
+            'photo' => ['nullable', 'file', 'mimetypes:image/jpeg,image/png,video/mp4,video/webm,video/quicktime', 'max:25600'],
             'media' => ['nullable', 'array', 'max:5'],
             'media.*' => [
                 'file',
@@ -57,10 +58,9 @@ class StoreIncidentRequest extends FormRequest
             'impact_radius.required' => 'Please enter impact radius.',
             'impact_radius.numeric' => 'Impact radius must be a number.',
             'impact_radius.gt' => 'Impact radius must be greater than zero.',
-            'photo.image' => 'Photo must be an image.',
-            'photo.mimes' => 'Photo must be JPEG, JPG, or PNG.',
-            'photo.max' => 'Photo must not exceed 5 MB.',
-            'photo.uploaded' => 'The photo could not be uploaded, usually because it is too large. Please take it again.',
+            'photo.mimetypes' => 'The photo must be JPEG or PNG, or the video MP4, MOV, or WEBM.',
+            'photo.max' => 'The photo or video must not exceed 25 MB.',
+            'photo.uploaded' => 'The photo or video could not be uploaded, usually because it is too large. Please take it again.',
         ];
     }
 }
