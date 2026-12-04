@@ -52,10 +52,11 @@ read-only.
 **Assigned owner:** Adriane
 
 The volunteer incident form lets a verified volunteer optionally take a photo
-with the device camera or choose a JPEG/PNG image from the gallery. On phones
-and tablets the camera control uses the device's rear-camera capture. On
-supported desktop browsers it opens an in-page webcam dialog; if camera access
-is unavailable or denied, the form falls back to choosing a photo file. A local
+or record a video with the device camera, or choose a JPEG/PNG photo or an
+MP4/MOV/WEBM video from the gallery. On phones and tablets the camera control
+uses the device's rear-camera capture. On supported desktop browsers it opens an
+in-page webcam dialog that can capture a photo or record a video; if camera
+access is unavailable or denied, the form falls back to choosing a file. A local
 preview can be removed or retaken before submission.
 
 Large images are resized in the browser to reduce upload failures on servers
@@ -71,32 +72,59 @@ that renders as a single auto-dismissing `x-toast`. This toast is the only
 submission confirmation; the inline banner was removed. Validation
 errors from `StoreIncidentRequest` also render as error toasts.
 
-### Incident photo (camera capture)
+### Incident photo or video (camera capture)
 
-The web form (`multipart/form-data`) has an optional photo field
-(`volunteer/incidents/partials/photo-field.blade.php`):
+The web form (`multipart/form-data`) has an optional "Photo or video of the
+incident" field (`volunteer/incidents/partials/photo-field.blade.php`),
+submitted as `photo`. It accepts a JPEG/PNG photo or an MP4/MOV/WEBM video, up
+to 25 MB:
 
-- **Take photo** opens the device's rear camera directly on phones and tablets
-  (`<input type="file" capture="environment">`).
-- On laptops and desktops, whose browsers ignore `capture`, **Take photo**
-  opens an in-page webcam window with **Capture** and **Cancel**
-  (`resources/js/volunteer-incident-webcam.js`, using `getUserMedia`). The
-  webcam is switched off when the window closes. If no camera exists or
-  access is denied, the form falls back to the file picker and says why.
-  Browsers allow webcam access only on HTTPS, or on `http://localhost` /
-  `http://127.0.0.1` during development, so production needs HTTPS.
-- **Choose from gallery** picks an existing image; it is copied into the
-  submitted `photo` input, so one file is always sent.
-- A preview with **Retake** and **Remove** is shown before submitting.
-- **Additional photos or videos** (`media[]`) is hidden until a photo is taken or
-  chosen, so the form starts with a single photo area. Removing the photo hides
-  it again and clears any extra files picked there. It is shown straight away if
-  it has a validation error. Edit Incident works the same way when the report
-  has no attachments yet; when it already has some, the add-more field is always
-  shown.
+- **Take photo or video** opens the device's rear camera directly on phones and
+  tablets (`<input type="file" capture="environment">` accepting images and
+  videos), where the camera app lets the volunteer take a photo or record a
+  video. Some Android browsers open the photo camera only; the volunteer can
+  then use **Choose from gallery** for a video recorded in the camera app.
+- On laptops and desktops, whose browsers ignore `capture`, **Take photo or
+  video** opens an in-page webcam window with **Capture photo**, **Record
+  video** and **Cancel** (`resources/js/volunteer-incident-webcam.js`, using
+  `getUserMedia` and `MediaRecorder`). **Record video** becomes **Stop
+  recording** and shows the elapsed time; recording stops by itself after
+  1 minute so the file stays under 25 MB. The video is saved as WEBM (or MP4 in
+  Safari), with sound if the microphone is allowed. **Record video** is hidden
+  in browsers without `MediaRecorder`. The webcam is switched off when the
+  window closes. If no camera exists or access is denied, the form falls back
+  to the file picker and says why. Browsers allow webcam access only on HTTPS,
+  or on `http://localhost` / `http://127.0.0.1` during development, so
+  production needs HTTPS.
+- **Choose from gallery** picks an existing photo or video; it is copied into
+  the submitted `photo` input, so one file is always sent.
+- A preview (image, or a playable video) with **Retake** and **Remove** is
+  shown before submitting. Videos over 25 MB or other file types are refused
+  with a message before upload.
+- **Additional photos or videos** (`media[]`) is hidden until the first photo
+  or video is added, so a first upload only shows **Take photo or video** and
+  **Choose from gallery**. Removing the first file hides it again unless files
+  were already picked there (those are kept). It is shown straight away if it
+  has a validation error. Edit Incident works the same way when the report has
+  no attachments yet; when it already has some, the field is always shown.
+- PHP's upload limits must allow these files: `upload_max_filesize = 25M` and
+  `post_max_size = 130M` (up to 5 files plus the photo). See the root
+  `README.md`; `backend/public/.user.ini` and `backend/public/.htaccess` set the
+  same limits on PHP-FPM and Apache hosts. With lower limits, PHP drops larger
+  files and the upload fails.
+- The "Photo or video of the incident" and "Additional photos or videos" headings are
+  plain text, not `<label>`s, so clicking a heading does not open the camera or
+  file picker; only the buttons and the file input do. Screen readers still
+  read each heading as the field's name (`aria-labelledby`).
+- **Additional photos or videos** uses a styled **Choose files** button (same
+  look as **Take photo or video**) instead of the browser's file box
+  (`resources/views/volunteer/incidents/partials/media-field.blade.php`, shared
+  by Submit, Edit and the Admin form). The chosen file names show next to it
+  with a **Clear** button (`resources/js/volunteer-media-picker.js`).
 - `resources/js/volunteer-incident-photo.js` resizes large photos in the browser
   (longest side 1,920 px, JPEG, target about 1.5 MB). Phone camera photos are
-  often 3–10 MB, and PHP's default `upload_max_filesize` is 2 MB.
+  often 3–10 MB, and PHP's default `upload_max_filesize` is 2 MB. Videos are
+  sent unchanged.
 - The photo, and any additional photos or videos from the `media[]` field, are
   stored on the private `local` disk by `IncidentPhotoService` (called from
   `IncidentSubmissionService`), which also records `media_type` (`image` or
@@ -105,7 +133,8 @@ The web form (`multipart/form-data`) has an optional photo field
   incident page (`<x-incident-photo-card>`), and through the protected
   Dispatcher/Admin photo routes.
 - Browsers do not keep a selected file after a validation error, so the
-  volunteer must take the photo again if the form is returned with errors.
+  volunteer must take the photo or video again if the form is returned with
+  errors.
 - Coverage: `tests/Feature/VolunteerIncidentPhotoTest.php` (written, not yet
   executed).
 
@@ -142,15 +171,16 @@ read-only, in the same two-column layout as the Dispatcher incident page:
   `GET /volunteer/incidents/{incident}/photos/{photo}`
   (`volunteer.incidents.photo.show`). Only the volunteer who reported the
   incident can load them; other users get 403.
-- **Camera photo when there is none:** if the incident has no attachments, the
-  Edit form shows the same photo field as the Submit form. `UpdateIncidentRequest`
+- **Camera photo or video when there is none:** if the incident has no
+  attachments, the Edit form shows the same photo or video field as the Submit
+  form. `UpdateIncidentRequest`
   rejects a `photo` upload when the incident already has an attachment ("This
   incident already has a photo.").
 - **Additional photos or videos:** the Edit form has the same "Additional
   photos or videos" field as Submit Incident (`media[]`, up to 5 files per
-  update; JPG, PNG, WEBP, MP4, MOV or WEBM; 25 MB each). It is shown when the
-  report already has attachments, or after a photo is taken or chosen. New
-  files are added next to the existing ones.
+  update; JPG, PNG, WEBP, MP4, MOV or WEBM; 25 MB each). It is always shown
+  when the report already has attachments; otherwise it appears after the
+  first photo or video is added. New files are added next to the existing ones.
 - **No replacing or deleting:** the update only ever adds files, so the
   evidence dispatchers already reviewed is never overwritten.
 - The Edit form keeps latitude and longitude read-only; the location is changed
@@ -174,7 +204,7 @@ The endpoint accepts JSON or form data with:
 | `longitude` | Yes | Numeric value from -180 to 180 |
 | `impact_radius` | Yes | Positive numeric value, maximum 100,000 metres |
 | `notes` | No | Text, maximum 5,000 characters |
-| `photo` | No | JPEG or PNG image, maximum 5 MB (multipart upload) |
+| `photo` | No | JPEG or PNG photo, or MP4, WebM or QuickTime video, maximum 25 MB (multipart upload) |
 | `media[]` | No | Up to 5 JPEG, PNG or WEBP images or MP4, WebM or QuickTime videos, maximum 25 MB each (multipart upload) |
 
 The authenticated volunteer is assigned automatically; clients cannot choose a
@@ -279,10 +309,6 @@ The sync also works the other way (`resources/js/volunteer-map-pin.js`):
   dashboard's recent reports, and the Edit Incident subtitle) use the same
   format as the Dispatcher pages: Manila time, `M d, Y, h:i A` (for example
   "Dec 04, 2026, 03:15 PM"), taken from `reported_at` or, if empty, `created_at`.
-- Buttons on volunteer pages use the standard `.button` size (primary or
-  `secondary`), without the compact `dispatcher-view-button` style, so they
-  share one height, font size and padding. Buttons inside table rows keep the
-  app-wide compact table size.
 - Confirmation modals (`resources/js/volunteer-confirm.js`, a native
   `<dialog>`) on Submit Incident, Edit Incident and the shared Admin form:
   - **Submit / Update:** after the form passes the required-field checks, a
@@ -297,3 +323,7 @@ The sync also works the other way (`resources/js/volunteer-map-pin.js`):
   - **Remove selected photo or video:** the preview's Remove button asks before
     clearing the photo or video; additional files picked are kept.
   - Esc or clicking outside the modal cancels.
+- Buttons on volunteer pages use the standard `.button` size (primary or
+  `secondary`), without the compact `dispatcher-view-button` style, so they
+  share one height, font size and padding. Buttons inside table rows keep the
+  app-wide compact table size.
