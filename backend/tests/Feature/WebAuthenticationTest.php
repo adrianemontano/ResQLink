@@ -111,7 +111,7 @@ class WebAuthenticationTest extends TestCase
         ]);
 
         $response->assertRedirect('/login');
-        $response->assertSessionHasErrors('login');
+        $response->assertSessionHas('error', 'Your account has been deactivated. Please contact your administrator.');
         $this->assertGuest();
     }
 

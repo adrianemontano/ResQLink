@@ -4,12 +4,14 @@ namespace Tests\Feature;
 
 use App\Models\Incident;
 use App\Models\IncidentStatus;
+use App\Models\ResponseTeam;
 use App\Models\Role;
 use App\Models\User;
 use Database\Seeders\ReferenceDataSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 class AdminRecordsAndReportsTest extends TestCase
@@ -200,7 +202,7 @@ class AdminRecordsAndReportsTest extends TestCase
 
         $response->assertOk();
         $this->assertSame(16, $response->viewData('incidents')->total());
-        $this->assertSame(1, $response->viewData('incidents')->count());
+        $this->assertSame(6, $response->viewData('incidents')->count());
         $response->assertSee('category=Flood', false)->assertSee('search=Lahug', false);
     }
 
@@ -253,6 +255,12 @@ class AdminRecordsAndReportsTest extends TestCase
             'status' => 'Received',
         ]);
         Incident::factory()->create([
+            'reported_at' => '2026-08-10 12:00:00',
+            'category' => 'Earthquake',
+            'barangay' => 'Mabolo',
+            'status' => 'Completed',
+        ]);
+        Incident::factory()->create([
             'reported_at' => '2026-08-11 00:00:00',
             'category' => 'Fire',
             'barangay' => 'Mabolo',
@@ -267,12 +275,13 @@ class AdminRecordsAndReportsTest extends TestCase
         $response->assertOk()
             ->assertSee('2026-08-10 00:00')
             ->assertSee('2026-08-11 00:00')
-            ->assertSee('UTC. Weekly periods run Monday through Sunday.');
-        $this->assertSame(2, $response->viewData('totalIncidents'));
+            ->assertSee('Asia/Manila.');
+        $this->assertSame(3, $response->viewData('totalIncidents'));
         $this->assertSame(2, $response->viewData('byCategory')->first()->total);
         $this->assertSame('Lahug', $response->viewData('byBarangay')->first()->label);
         $this->assertCount(1, $response->viewData('byStatus')->where('label', 'Reported'));
-        $this->assertSame([['date' => '2026-08-10', 'total' => 2]], $response->viewData('byFrequency'));
+        $this->assertCount(1, $response->viewData('byStatus')->where('label', 'Completed'));
+        $this->assertSame([['date' => '2026-08-10', 'total' => 3]], $response->viewData('byFrequency'));
     }
 
     public function test_weekly_report_uses_monday_to_monday_exclusive_boundaries(): void
@@ -288,7 +297,7 @@ class AdminRecordsAndReportsTest extends TestCase
             'date' => '2026-08-12',
         ]));
 
-        $response->assertOk()->assertSee('Weekly periods run Monday through Sunday.');
+        $response->assertOk()->assertSee('Asia/Manila.');
         $this->assertSame(2, $response->viewData('totalIncidents'));
         $this->assertCount(7, $response->viewData('byFrequency'));
     }
@@ -299,7 +308,8 @@ class AdminRecordsAndReportsTest extends TestCase
             'period' => 'daily', 'date' => '2026-08-10',
         ]))->assertOk()
             ->assertSee('Total Incidents')
-            ->assertSee('Archived — Completed')
+            ->assertSee('Active Incidents')
+            ->assertSee('Archived Incidents')
             ->assertSee('Days With Incidents');
     }
 
@@ -319,7 +329,7 @@ class AdminRecordsAndReportsTest extends TestCase
         $response->assertOk()
             ->assertSee('2026-08-01 00:00')
             ->assertSee('2026-09-01 00:00')
-            ->assertSee('UTC. Weekly periods run Monday through Sunday.');
+            ->assertSee('Asia/Manila.');
         $this->assertSame(2, $response->viewData('totalIncidents'));
         $this->assertCount(31, $response->viewData('byFrequency'));
     }
@@ -348,11 +358,104 @@ class AdminRecordsAndReportsTest extends TestCase
         $response->assertOk()
             ->assertSee('0')
             ->assertSee('No incident data in this period. All totals are zero.')
-            ->assertSee('2030-01-31: 0');
+            ->assertSee('data-chart-type="line"', false)
+            ->assertSee('No incidents for the selected report filters.');
         $this->assertSame(0, $response->viewData('totalIncidents'));
         $this->assertFalse($response->viewData('hasIncidents'));
         $this->assertCount(31, $response->viewData('byFrequency'));
         $this->assertSame(0, $response->viewData('byFrequency')[30]['total']);
+    }
+
+    public function test_report_charts_use_persisted_data_and_all_selected_filters(): void
+    {
+        $this->seed(ReferenceDataSeeder::class);
+        $admin = $this->admin();
+        $teams = ResponseTeam::query()->orderBy('id')->take(2)->get();
+        $this->assertCount(2, $teams);
+        $dispatchedStatusId = IncidentStatus::query()->where('name', 'Dispatched')->value('id');
+        $this->assertNotNull($dispatchedStatusId);
+
+        $floodIncident = Incident::factory()->create([
+            'reported_at' => '2026-08-10 10:00:00',
+            'category' => 'Flood',
+            'barangay' => 'Lahug',
+            'status' => 'Dispatched',
+            'severity' => 'High',
+            'dispatched_team_id' => $teams[0]->id,
+        ]);
+        $completedIncident = Incident::factory()->create([
+            'reported_at' => '2026-08-10 12:00:00',
+            'category' => 'Fire',
+            'barangay' => 'Mabolo',
+            'status' => 'Completed',
+            'severity' => 'Moderate',
+            'dispatched_team_id' => $teams[1]->id,
+        ]);
+        $outOfRangeIncident = Incident::factory()->create([
+            'reported_at' => '2026-08-11 10:00:00',
+            'category' => 'Flood',
+            'barangay' => 'Lahug',
+            'status' => 'Dispatched',
+            'severity' => 'High',
+            'dispatched_team_id' => $teams[0]->id,
+        ]);
+
+        foreach ([[$floodIncident, $teams[0]], [$completedIncident, $teams[1]], [$outOfRangeIncident, $teams[0]]] as [$incident, $team]) {
+            $incident->history()->create([
+                'status_id' => $dispatchedStatusId,
+                'changed_by' => $admin->id,
+                'response_team_id' => $team->id,
+                'changed_at' => $incident->reported_at,
+            ]);
+        }
+
+        $reportUrl = route('admin.reports.index', [
+            'period' => 'custom',
+            'start_date' => '2026-08-10',
+            'end_date' => '2026-08-10',
+        ]);
+        $response = $this->actingAs($admin)->get($reportUrl)->assertOk();
+        $this->assertSame(2, $response->viewData('totalIncidents'));
+
+        $document = $this->reportDocument($response);
+        $charts = (new \DOMXPath($document))->query('//*[@data-chart-card]');
+        $this->assertSame(6, $charts->length);
+        $this->assertSame(2, array_sum(array_column($this->chartSeries($response, 'line'), 'value')));
+        $this->assertEquals(['Fire' => 1, 'Flood' => 1], array_column($this->chartSeries($response, 'horizontal-bar', 0), 'value', 'label'));
+        $this->assertEquals(['Dispatched' => 1, 'Completed' => 1], array_column($this->chartSeries($response, 'donut'), 'value', 'colorKey'));
+        $this->assertEquals(['High' => 1, 'Moderate' => 1], array_column($this->chartSeries($response, 'bar', 0), 'value', 'label'));
+        $this->assertEquals(['Lahug' => 1, 'Mabolo' => 1], array_column($this->chartSeries($response, 'horizontal-bar', 1), 'value', 'label'));
+        $this->assertEquals([
+            $teams[0]->name => 1,
+            $teams[1]->name => 1,
+        ], array_column($this->chartSeries($response, 'bar', 1), 'value', 'label'));
+
+        $chartFilters = [
+            'category' => ['Flood'],
+            'status' => ['Dispatched'],
+            'severity' => ['High'],
+            'barangay' => ['Lahug'],
+            'response_team' => [(string) $teams[0]->id],
+            'search' => 'INC-'.str_pad((string) $floodIncident->id, 4, '0', STR_PAD_LEFT),
+        ];
+        $filtered = $this->get($reportUrl.'&'.http_build_query($chartFilters))->assertOk();
+
+        $this->assertSame(1, $filtered->viewData('totalIncidents'));
+        foreach (['line', 'horizontal-bar', 'donut', 'bar'] as $type) {
+            $this->assertSame(1, array_sum(array_column($this->chartSeries($filtered, $type), 'value')));
+        }
+        $this->assertSame([['label' => 'Flood', 'value' => 1]], $this->chartSeries($filtered, 'horizontal-bar', 0));
+        $this->assertSame([['label' => 'Lahug', 'value' => 1]], $this->chartSeries($filtered, 'horizontal-bar', 1));
+        $this->assertSame([['label' => $teams[0]->name, 'value' => 1]], $this->chartSeries($filtered, 'bar', 1));
+
+        $export = $this->get(route('admin.reports.export', [
+            'period' => 'custom', 'start_date' => '2026-08-10', 'end_date' => '2026-08-10',
+            ...$chartFilters,
+        ]))->assertOk()->assertHeader('content-type', 'text/csv; charset=UTF-8');
+        $csv = $export->streamedContent();
+        $this->assertStringContainsString('"Total incidents",1', $csv);
+        $this->assertStringContainsString('INC-'.str_pad((string) $floodIncident->id, 4, '0', STR_PAD_LEFT), $csv);
+        $this->assertStringNotContainsString('INC-'.str_pad((string) $completedIncident->id, 4, '0', STR_PAD_LEFT), $csv);
     }
 
     public function test_dispatcher_and_volunteer_are_denied_every_admin_record_and_report_route(): void
@@ -372,6 +475,35 @@ class AdminRecordsAndReportsTest extends TestCase
     private function admin(): User
     {
         return $this->userWithRole('admin');
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function chartSeries(TestResponse $response, string $type, int $index = 0): array
+    {
+        $document = $this->reportDocument($response);
+        $charts = (new \DOMXPath($document))->query(sprintf(
+            '//*[@data-chart-card and @data-chart-type="%s"]',
+            $type,
+        ));
+        $this->assertNotFalse($charts);
+        $this->assertGreaterThan($index, $charts->length);
+
+        return json_decode(
+            $charts->item($index)->getAttribute('data-chart-series'),
+            true,
+            flags: JSON_THROW_ON_ERROR,
+        );
+    }
+
+    private function reportDocument(TestResponse $response): \DOMDocument
+    {
+        $document = new \DOMDocument();
+        $previousErrors = libxml_use_internal_errors(true);
+        $document->loadHTML($response->getContent(), LIBXML_NOERROR | LIBXML_NOWARNING);
+        libxml_clear_errors();
+        libxml_use_internal_errors($previousErrors);
+
+        return $document;
     }
 
     /** @param array<string, mixed> $attributes */

@@ -3,7 +3,9 @@
     the shared Admin form. The native file input is visually hidden and opened by
     a styled "Choose files" button, matching the photo field's buttons; the chosen
     file names and a Clear button are shown next to it
-    (resources/js/volunteer-media-picker.js).
+    (resources/js/volunteer-media-picker.js). The input also carries
+    data-incident-media so resources/js/volunteer-incident-attachments.js can
+    block submission when too many files, or files over 25 MB, are selected.
 
     Parameters: $hint (string) — help text under the button.
 --}}
@@ -11,7 +13,8 @@
 <span class="volunteer-photo-label" id="media-heading">Additional photos or videos <span class="volunteer-photo-optional">(Optional)</span></span>
 <div class="volunteer-media-picker" data-media-picker>
     <input id="media" class="volunteer-photo-input" aria-labelledby="media-heading" type="file" name="media[]"
-        accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" multiple data-media-input>
+        accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" multiple
+        data-media-input data-incident-media aria-describedby="media-validation">
     <label for="media" class="button secondary volunteer-photo-camera-button">
         <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
@@ -21,8 +24,9 @@
         Choose files
     </label>
     <span class="volunteer-media-names" data-media-names aria-live="polite">No files chosen</span>
-    <button type="button" class="button secondary" data-media-clear hidden>Clear</button>
+    <button type="button" class="button secondary" data-media-clear data-clear-media hidden>Clear</button>
 </div>
 <small class="volunteer-photo-hint">{{ $hint }}</small>
+<p class="volunteer-media-validation" data-media-validation role="alert" hidden></p>
 @error('media')<small role="alert">{{ $message }}</small>@enderror
 @error('media.*')<small role="alert">{{ $message }}</small>@enderror

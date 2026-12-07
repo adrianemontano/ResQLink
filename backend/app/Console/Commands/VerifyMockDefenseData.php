@@ -98,7 +98,7 @@ class VerifyMockDefenseData extends Command
         foreach ($statuses as $st) {
             $sampleIncident = Incident::query()->where('status', $st)->with(['history.status', 'history.dispatcher'])->first();
             if ($sampleIncident !== null) {
-                $this->line("<comment>Sample {$st} Incident (INC-" . str_pad($sampleIncident->id, 4, '0', STR_PAD_LEFT) . " - {$sampleIncident->category}):</comment>");
+                $this->line("<comment>Sample {$st} Incident (INC-".str_pad($sampleIncident->id, 4, '0', STR_PAD_LEFT)." - {$sampleIncident->category}):</comment>");
                 $trails = $sampleIncident->history->sortBy('changed_at')->map(fn ($h) => [
                     'Step' => $h->status?->name,
                     'By' => $h->dispatcher?->name ?? 'System',
@@ -110,6 +110,7 @@ class VerifyMockDefenseData extends Command
         }
 
         $this->info('Verification complete!');
+
         return self::SUCCESS;
     }
 }

@@ -23,15 +23,9 @@ MapLibre React Native `11.5.1`, Expo Router, Axios, SecureStore, Location, and
 Expo Dev Client. The Android package is `com.resqlink.volunteer`; public local
 URLs are declared through `mobile/.env.example`.
 
-1. Create a task-scoped branch and generate a fresh Expo TypeScript application
-   at repository-root `mobile/`.
-2. Configure Expo Router and a feature-oriented structure.
-3. Establish typed environment configuration for API and map-style URLs.
-4. Install the approved dependencies with Expo-compatible versions: Axios,
-   Expo Router, `expo-secure-store`, `expo-location`, `expo-dev-client`, and
-   `@maplibre/maplibre-react-native`.
-5. Add the MapLibre config plugin to app configuration.
-6. Document the selected versions and why they are compatible.
+The checked-in foundation includes Expo Router, typed API/map environment
+configuration, locked dependencies, and the MapLibre config plugin in
+`mobile/app.json`. The physical Android build and MapLibre proof remain pending.
 
 Never put Laravel secrets, database credentials, signing material, or passwords
 in Expo public environment values. Commit dependency lockfiles once created.

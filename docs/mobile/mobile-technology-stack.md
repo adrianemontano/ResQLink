@@ -51,8 +51,9 @@ Expo Go therefore cannot execute the ResQLink map. A development build is a
 project-specific debug application containing `expo-dev-client`, MapLibre
 Native, and other configured native modules.
 
-The initial implementation must install the package through Expo and configure
-its official config plugin:
+The generated foundation already includes the MapLibre package and config
+plugin in `mobile/app.json`. The Android native build remains unverified. This
+excerpt shows the relevant plugin entry:
 
 ```json
 {
@@ -62,8 +63,8 @@ its official config plugin:
 }
 ```
 
-This is a planning example, not a generated project file. Validate plugin
-options against the selected package release before creating the app.
+The excerpt mirrors the current app configuration. Recheck plugin options when
+changing the selected package release.
 
 Use `npx expo run:android` for a local Android development build, or an EAS
 development profile for a cloud build. After installing the client, use
@@ -75,12 +76,12 @@ and style changes need only Metro reload.
 
 ## Compatibility gate
 
-Do not pin versions until implementation begins. At that time:
+Before the physical Android proof, confirm the selected versions and toolchain:
 
-1. Select a supported Expo SDK and its bundled React Native version.
+1. Confirm the selected Expo SDK and bundled React Native version are supported.
 2. Confirm Android SDK, Gradle, JDK, and Node requirements in Expo's current
    documentation.
-3. Select a compatible stable `@maplibre/maplibre-react-native` release.
+3. Confirm the selected stable `@maplibre/maplibre-react-native` release.
 4. Confirm New Architecture support. Current MapLibre v11 documentation says
    v11 requires React Native's New Architecture.
 5. Confirm the selected release's config plugin and Android requirements.

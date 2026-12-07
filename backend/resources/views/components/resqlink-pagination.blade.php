@@ -1,4 +1,4 @@
-@props(['paginator', 'perPage' => 10])
+@props(['paginator', 'perPage' => 10, 'preserveArrayParameters' => false])
 
 <div class="resqlink-pagination">
     @if ($paginator->hasPages())
@@ -9,6 +9,12 @@
         @foreach (request()->except(['page', 'per_page']) as $key => $value)
             @if (is_scalar($value))
                 <input type="hidden" name="{{ $key }}" value="{{ $value }}">
+            @elseif ($preserveArrayParameters && is_array($value))
+                @foreach ($value as $selectedValue)
+                    @if (is_scalar($selectedValue))
+                        <input type="hidden" name="{{ $key }}[]" value="{{ $selectedValue }}">
+                    @endif
+                @endforeach
             @endif
         @endforeach
 

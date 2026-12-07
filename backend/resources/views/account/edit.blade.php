@@ -2,34 +2,57 @@
 
 @section('content')
     <div class="header-row">
-        <div><h1>My Account</h1><p>Update your profile and password.</p></div>
+        <div>
+            <h1>My Account</h1>
+            <p>View and update your profile information, profile picture, and account security.</p>
+        </div>
     </div>
 
-    <section class="card account-card">
-        <h2>My Profile</h2>
-        <form method="POST" action="{{ route($routePrefix.'.account.update') }}" novalidate>
-            @csrf
-            @method('PUT')
-            <div class="form-grid">
-                <label><span>Name <span class="required-asterisk" aria-hidden="true">*</span></span><input name="name" value="{{ old('name', $user->name) }}" required>@error('name')<small>{{ $message }}</small>@enderror</label>
-                <label><span>Username <span class="required-asterisk" aria-hidden="true">*</span></span><input name="username" value="{{ old('username', $user->username) }}" required>@error('username')<small>{{ $message }}</small>@enderror</label>
-                <label><span>Email <span class="required-asterisk" aria-hidden="true">*</span></span><input type="email" name="email" value="{{ old('email', $user->email) }}" required>@error('email')<small>{{ $message }}</small>@enderror</label>
-                <label><span>Contact number</span><input name="contact_number" value="{{ old('contact_number', $user->contact_number) }}">@error('contact_number')<small>{{ $message }}</small>@enderror</label>
-            </div>
-            <div class="actions"><button class="button secondary dispatcher-view-button" type="submit">Save profile</button></div>
-        </form>
-    </section>
+    <div class="profile-shell-grid">
+        <section class="profile-form-card">
+            @if ($isEditing)
+                @include('account.partials.profile-form')
+            @else
+                @include('account.partials.profile-details')
+            @endif
+        </section>
 
-    <section class="card account-card">
-        <h2>Change Password</h2>
-        <form method="POST" action="{{ route($routePrefix.'.account.password') }}" novalidate>
-            @csrf
-            @method('PUT')
-            <div class="form-grid">
-                <label><span>New password <span class="required-asterisk" aria-hidden="true">*</span></span><input type="password" name="password" minlength="8" autocomplete="new-password" required>@error('password')<small>{{ $message }}</small>@enderror</label>
-                <label><span>Confirm new password <span class="required-asterisk" aria-hidden="true">*</span></span><input type="password" name="password_confirmation" minlength="8" autocomplete="new-password" required></label>
-            </div>
-            <div class="actions"><button class="button secondary dispatcher-view-button" type="submit">Update password</button></div>
-        </form>
-    </section>
+        <aside class="profile-side-stack">
+            <section class="profile-form-card">
+                <h2 class="profile-card-title">Change Password</h2>
+                <form method="POST" action="{{ route($routePrefix.'.account.password') }}" novalidate>
+                    @csrf
+                    @method('PUT')
+                    <div class="rq-fields-stack">
+                        <x-password-field
+                            id="account_password"
+                            name="password"
+                            label="New Password"
+                            placeholder="Enter new password"
+                        />
+                        <x-password-field
+                            id="account_password_confirmation"
+                            name="password_confirmation"
+                            label="Confirm New Password"
+                            placeholder="Confirm new password"
+                        />
+                        <div class="rq-info-notice">
+                            <x-field-icon name="info" />
+                            <span>Use at least 8 characters and choose a password different from your current one.</span>
+                        </div>
+                    </div>
+                    <button class="button rq-btn-maroon rq-btn-full" type="submit">
+                        <x-field-icon name="lock" />
+                        <span>Update Password</span>
+                    </button>
+                </form>
+            </section>
+        </aside>
+    </div>
 @endsection
+
+@if ($isEditing)
+    @push('scripts')
+        <script src="{{ asset('js/user-profile-picture.js') }}" defer></script>
+    @endpush
+@endif

@@ -51,7 +51,7 @@ class VolunteerDashboardAnalyticsTest extends TestCase
         $this->actingAs($volunteer)
             ->get(route('volunteer.dashboard'))
             ->assertOk()
-            ->assertSee('Your response impact')
+            ->assertSee('Your reports')
             ->assertSee('Reporting trend')
             ->assertSee('Incident categories')
             ->assertSee('Recent reports')

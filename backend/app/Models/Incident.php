@@ -3,12 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Builder;
 
 #[Fillable([
     'volunteer_id', 'reported_by', 'category_id', 'barangay_id', 'severity_id',
@@ -30,7 +30,7 @@ class Incident extends Model
     /**
      * Add stable display labels from the normalized reference tables.
      *
-     * @param Builder<Incident> $query
+     * @param  Builder<Incident>  $query
      * @return Builder<Incident>
      */
     public function scopeWithReferenceLabels(Builder $query): Builder

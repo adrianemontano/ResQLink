@@ -48,7 +48,14 @@ command or committed to Git.
 ## Update the repository
 
 ```powershell
-git pull origin volunteer-mobile-app
+git status
+git branch --show-current
+```
+
+Pull or merge the coordinated shared branch using the team's current workflow,
+then install the locked dependencies:
+
+```powershell
 Set-Location backend
 composer install
 ```

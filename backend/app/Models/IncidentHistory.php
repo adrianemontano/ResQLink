@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class IncidentHistory extends Model
 {
     public const ENTRY_TYPE_STATUS_CHANGE = 'status_change';
+
     public const ENTRY_TYPE_UPDATE = 'update';
 
     public const UPDATE_CATEGORIES = [

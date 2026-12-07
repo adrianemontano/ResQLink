@@ -2,6 +2,11 @@
     margin-bottom: var(--space-4);
 }
 
+.account-card .profile-picture-field {
+    margin-bottom: var(--space-4);
+    margin-top: 0;
+}
+
 .account-card .form-grid {
     max-width: 860px;
 }
@@ -15,4 +20,55 @@
 .account-card input:not([type="checkbox"]):not([type="radio"]) {
     height: 38px;
     padding: 6px 10px;
+}
+
+.account-profile-heading {
+    align-items: center;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.account-profile-heading h2 {
+    margin: 0;
+}
+
+.account-profile-layout {
+    align-items: start;
+    display: grid;
+    gap: 24px;
+    grid-template-columns: auto minmax(0, 1fr);
+}
+
+.account-profile-layout .account-profile-avatar {
+    margin: 0;
+}
+
+.account-profile-details {
+    display: grid;
+    gap: 16px 24px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0;
+}
+
+.account-profile-details dt {
+    color: var(--text-secondary, #71666a);
+    font-size: 12px;
+    margin-bottom: 4px;
+}
+
+.account-profile-details dd {
+    font-weight: 500;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 680px) {
+    .account-profile-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .account-profile-details {
+        grid-template-columns: 1fr;
+    }
 }

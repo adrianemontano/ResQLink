@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use Illuminate\Support\Collection;
+
 class SimplePdfReportWriter
 {
     /** @param array<string, mixed> $report */
@@ -31,7 +33,9 @@ class SimplePdfReportWriter
             $lines[] = '  Stage minutes: Reported-Received '.($row['reported_received_minutes'] ?? '-').'; Received-Dispatched '.($row['received_dispatched_minutes'] ?? '-').'; Dispatched-Completed '.($row['dispatched_completed_minutes'] ?? '-').'; Total '.($row['resolution_minutes'] ?? '-');
             $lines[] = '  History: '.collect($row['history'])->map(fn ($entry) => $entry['status'].' / '.$entry['who'].' / '.$entry['at']?->format('M d, Y h:i A'))->implode(' | ');
         }
-        if ($report['total'] === 0) $lines[] = 'No incidents found for the selected date range.';
+        if ($report['total'] === 0) {
+            $lines[] = 'No incidents found for the selected date range.';
+        }
 
         return $this->buildPdf($lines);
     }
@@ -41,7 +45,7 @@ class SimplePdfReportWriter
         return $minutes === null ? 'N/A' : sprintf('%dh %02dm', intdiv($minutes, 60), $minutes % 60);
     }
 
-    /** @param \Illuminate\Support\Collection<string, int> $counts */
+    /** @param Collection<string, int> $counts */
     private function counts($counts): string
     {
         return $counts->map(fn ($count, $label) => $label.': '.$count)->implode(', ') ?: 'None';
@@ -78,13 +82,17 @@ class SimplePdfReportWriter
         $xref = strlen($pdf);
         $size = max(array_keys($objects)) + 1;
         $pdf .= "xref\n0 {$size}\n0000000000 65535 f \n";
-        for ($id = 1; $id < $size; $id++) $pdf .= sprintf("%010d 00000 n \n", $offsets[$id] ?? 0);
+        for ($id = 1; $id < $size; $id++) {
+            $pdf .= sprintf("%010d 00000 n \n", $offsets[$id] ?? 0);
+        }
+
         return $pdf."trailer\n<< /Size {$size} /Root 1 0 R >>\nstartxref\n{$xref}\n%%EOF";
     }
 
     private function pdfText(string $text): string
     {
         $ascii = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $text) ?: '';
+
         return str_replace(['\\', '(', ')', "\r", "\n"], ['\\\\', '\\(', '\\)', ' ', ' '], $ascii);
     }
 }

@@ -51,7 +51,7 @@
 
             <div class="sidebar-footer">
                 <div class="sidebar-user">
-                    <span class="sidebar-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}</span>
+                    <x-user-avatar :user="auth()->user()" class="sidebar-avatar" />
                     <span class="sidebar-label">
                         Logged in as
                         <strong>{{ auth()->user()->hasRole('dispatcher') ? (auth()->user()->username ?: auth()->user()->name) : auth()->user()->name }}</strong>
