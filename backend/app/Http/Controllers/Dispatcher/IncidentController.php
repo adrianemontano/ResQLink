@@ -23,15 +23,20 @@ class IncidentController extends Controller
         $perPage = in_array($requestedPerPage, ['10', '25', '50'], true)
             ? (int) $requestedPerPage
             : 10;
+        $severities = ['Critical', 'High', 'Moderate', 'Low'];
+        $requestedSeverity = request('severity');
+        $selectedSeverity = is_string($requestedSeverity) && in_array($requestedSeverity, $severities, true)
+            ? $requestedSeverity
+            : '';
         $baseQuery = Incident::query()
             ->when(request('category'), fn ($query, $category) => $query->where('category', $category))
             ->when(request('status'), fn ($query, $status) => $query->where('status', $status))
-            ->when(request('barangay'), fn ($query, $barangay) => $query->where('barangay', $barangay));
+            ->when(request('barangay'), fn ($query, $barangay) => $query->where('barangay', $barangay))
+            ->when($selectedSeverity !== '', fn ($query) => $query->where('severity', $selectedSeverity));
 
         $incidents = (clone $baseQuery)
             ->with(['reporter.volunteerProfile', 'photos'])
-            ->orderByRaw('COALESCE(reported_at, created_at) DESC')
-            ->orderByDesc('id')
+            ->orderByDispatchPriority()
             ->paginate($perPage)
             ->withQueryString();
 
@@ -42,9 +47,11 @@ class IncidentController extends Controller
         return view('dispatcher.incidents.index', [
             'incidents' => $incidents,
             'perPage' => $perPage,
+            'severities' => $severities,
+            'selectedSeverity' => $selectedSeverity,
             'categories' => (clone $baseQuery)->select('category')->distinct()->orderBy('category')->pluck('category'),
             'statuses' => ['Reported', 'Received', 'Dispatched', 'Completed'],
-            'barangays' => request()->hasAny(['category', 'status', 'barangay'])
+            'barangays' => request()->hasAny(['category', 'status', 'barangay', 'severity'])
                 ? (clone $baseQuery)->select('barangay')->distinct()->orderBy('barangay')->pluck('barangay')->filter()->values()->all()
                 : $this->mapBarangays(),
         ]);

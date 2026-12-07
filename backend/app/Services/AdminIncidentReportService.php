@@ -12,10 +12,6 @@ use Illuminate\Support\Facades\DB;
 
 class AdminIncidentReportService
 {
-    public function __construct(private readonly TeamDispatchReportService $teamReports)
-    {
-    }
-
     /**
      * Build report totals and distributions for one application-timezone window.
      *
@@ -42,7 +38,6 @@ class AdminIncidentReportService
             'byTeam' => $this->teamDispatches($from, $until),
             'responseMetrics' => $this->responseMetrics(clone $scope),
             'byFrequency' => $this->frequency(clone $scope, $from, $until),
-            'byTeam' => $this->teamReports->summarize($from, $until),
             'hasIncidents' => $total > 0,
         ];
     }

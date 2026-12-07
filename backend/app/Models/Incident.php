@@ -50,6 +50,21 @@ class Incident extends Model
     }
 
     /**
+     * Prioritize dispatcher queues by severity, workflow stage, then report time.
+     *
+     * @param Builder<Incident> $query
+     * @return Builder<Incident>
+     */
+    public function scopeOrderByDispatchPriority(Builder $query): Builder
+    {
+        return $query
+            ->orderByRaw("CASE incidents.severity WHEN 'Critical' THEN 4 WHEN 'High' THEN 3 WHEN 'Moderate' THEN 2 WHEN 'Low' THEN 1 ELSE 0 END DESC")
+            ->orderByRaw("CASE incidents.status WHEN 'Reported' THEN 1 WHEN 'Received' THEN 2 WHEN 'Dispatched' THEN 3 WHEN 'Completed' THEN 4 ELSE 0 END ASC")
+            ->orderByRaw('COALESCE(incidents.reported_at, incidents.created_at) DESC')
+            ->orderByDesc('incidents.id');
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
@@ -106,16 +121,6 @@ class Incident extends Model
     public function history(): HasMany
     {
         return $this->hasMany(IncidentHistory::class)->latest('changed_at');
-    }
-
-    /**
-     * Teams sent to this incident, newest first, including cancelled dispatches.
-     *
-     * @return HasMany<IncidentDispatch, $this>
-     */
-    public function dispatches(): HasMany
-    {
-        return $this->hasMany(IncidentDispatch::class)->latest('dispatched_at')->latest('id');
     }
 
     /**

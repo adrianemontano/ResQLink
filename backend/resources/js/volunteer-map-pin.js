@@ -8,6 +8,7 @@
  * are shown as a pin without overwriting the barangay or landmark.
  */
 import { maplibregl, radiusPolygon } from './map/local-map';
+import { barangayValueField, setBarangayDropdownValue } from './volunteer-barangay-dropdown';
 
 const TYPING_DELAY_MS = 500;
 
@@ -18,7 +19,7 @@ export function bindFormControls(map, wrapper) {
     const slider = wrapper.querySelector('[data-radius-slider]');
     const radiusValue = wrapper.querySelector('[data-radius-value]');
     const noPin = wrapper.querySelector('[data-no-pin]');
-    const barangayField = document.querySelector('[data-barangay-field]');
+    const barangayField = barangayValueField();
     const landmarkField = document.querySelector('[data-landmark-field]');
     let marker;
     let circleSource;
@@ -69,7 +70,7 @@ export function bindFormControls(map, wrapper) {
         // Skip until the barangay overlay has loaded, so an early lookup cannot clear the landmark.
         if (!map.__resqlinkBarangayFeatures) return;
         const barangay = findBarangayAtPosition(map, position);
-        if (barangay && barangayField) barangayField.value = barangayName(barangay);
+        if (barangay && barangayField) setBarangayDropdownValue(barangayField, barangayName(barangay));
         updateLandmarkChoices(map, position, barangay, landmarkField);
     };
     const onMapClicked = (event) => {

@@ -12,7 +12,14 @@ class IncidentMapController extends Controller
 {
     public function map(): View
     {
-        return view('dispatcher.map');
+        $categories = Incident::query()
+            ->whereNotNull('category')
+            ->select('category')
+            ->distinct()
+            ->orderBy('category')
+            ->pluck('category');
+
+        return view('dispatcher.map', compact('categories'));
     }
 
     public function mapIncidents(): JsonResponse
@@ -25,18 +32,21 @@ class IncidentMapController extends Controller
                 'severity',
                 'category',
                 'barangay',
+                'nearest_landmark',
+                'landmark',
+                'notes',
                 'affected_population',
                 'persons_count',
                 'impact_radius',
                 'latitude',
                 'longitude',
                 'reported_at',
+                'created_at',
             ])
             ->with('reporter:id,name')
             ->whereNotNull('latitude')
             ->whereNotNull('longitude')
             ->orderByDesc('reported_at')
-            ->limit(500)
             ->get()
             ->map(fn (Incident $incident): array => [
                 'type' => 'Feature',
@@ -52,8 +62,11 @@ class IncidentMapController extends Controller
                     'reporter' => $incident->reporter?->name ?? 'Unknown',
                     'category' => $incident->category ?? 'Unspecified',
                     'barangay' => $incident->barangay ?? 'Unknown',
+                    'nearest_landmark' => $incident->nearest_landmark ?? $incident->landmark,
                     'affected_population' => $incident->affected_population ?? $incident->persons_count ?? 0,
                     'impact_radius' => (float) ($incident->impact_radius ?? 0),
+                    'notes' => $incident->notes,
+                    'reported_at' => $incident->reported_at ?? $incident->created_at,
                     'detail_url' => route('dispatcher.incidents.show', $incident),
                 ],
             ]);

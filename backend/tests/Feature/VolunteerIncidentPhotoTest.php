@@ -36,6 +36,19 @@ class VolunteerIncidentPhotoTest extends TestCase
             ->assertSee('Take photo');
     }
 
+    public function test_volunteer_can_submit_a_video_as_the_main_attachment(): void
+    {
+        $this->actingAs($this->verifiedVolunteer())
+            ->post(route('volunteer.incidents.store'), $this->incidentData([
+                'photo' => UploadedFile::fake()->create('incident.mp4', 2048, 'video/mp4'),
+            ]))
+            ->assertSessionHasNoErrors();
+
+        $attachment = Incident::query()->latest('id')->firstOrFail()->photos()->firstOrFail();
+        $this->assertSame('video', $attachment->media_type);
+        Storage::disk('local')->assertExists($attachment->file_path);
+    }
+
     public function test_photo_taken_by_volunteer_is_shown_to_the_dispatcher(): void
     {
         $this->actingAs($this->verifiedVolunteer())
@@ -86,7 +99,7 @@ class VolunteerIncidentPhotoTest extends TestCase
                 'notes' => 'Photo added later.',
                 'photo' => $this->tinyPng(),
             ])
-            ->assertRedirect(route('volunteer.dashboard'))
+            ->assertRedirect(route('volunteer.incidents.show', $incident))
             ->assertSessionHasNoErrors();
 
         $photo = $incident->photos()->firstOrFail();
@@ -107,6 +120,29 @@ class VolunteerIncidentPhotoTest extends TestCase
         $this->actingAs($volunteer)->get($photoUrl)->assertOk();
 
         $this->actingAs($this->verifiedVolunteer())->get($photoUrl)->assertForbidden();
+    }
+
+    public function test_report_details_page_shows_the_report_to_its_reporter_only(): void
+    {
+        $volunteer = $this->verifiedVolunteer();
+        $incident = $this->submitIncident($volunteer, withPhoto: true);
+        $photo = $incident->photos()->firstOrFail();
+
+        $this->actingAs($volunteer)->get(route('volunteer.incidents.index'))
+            ->assertOk()
+            ->assertSee(route('volunteer.incidents.show', $incident), false);
+
+        $this->actingAs($volunteer)->get(route('volunteer.incidents.show', $incident))
+            ->assertOk()
+            ->assertSee('INC-'.str_pad((string) $incident->id, 4, '0', STR_PAD_LEFT))
+            ->assertSee('Report details')
+            ->assertSee('Progress')
+            ->assertSee(route('volunteer.incidents.photo.show', [$incident, $photo]), false)
+            ->assertSee(route('volunteer.incidents.edit', $incident), false);
+
+        $this->actingAs($this->verifiedVolunteer())
+            ->get(route('volunteer.incidents.show', $incident))
+            ->assertForbidden();
     }
 
     public function test_existing_photo_cannot_be_replaced_while_editing(): void

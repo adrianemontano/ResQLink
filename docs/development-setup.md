@@ -35,6 +35,8 @@ automatically expose Laravel or TileServer.
 
 - PHP 8.3 or newer with the extensions listed in the root `README.md`
 - PHP `zip` extension for Dispatcher XLSX report downloads
+- PHP upload limits `upload_max_filesize = 25M` and `post_max_size = 130M`, so
+  incident videos can be uploaded (see the root `README.md`)
 - Composer 2
 - Node.js 20 or newer and npm
 - MySQL 8.0 or MariaDB 10.6 or newer
@@ -222,13 +224,6 @@ use `php artisan migrate` on an existing database; do not use `migrate:fresh`
 unless that database is disposable. Existing `incident_histories` already
 contains status, actor, and timestamp data and is reused for Dispatcher
 resolution-time reporting.
-
-The `2026_11_27_000000_create_teams_table` migration (TASK1, Jassy) adds the
-`teams` table and the `team_user` membership pivot for Admin-managed Barangay
-Responder teams. The `2026_11_27_000001_create_incident_dispatches_table`
-migration (TASK3, Angela) adds `incident_dispatches`, which records each team
-sent to an incident. Both only create new tables and do not change existing
-data; apply them with `php artisan migrate`.
 
 ### Mock defense dataset & verification
 

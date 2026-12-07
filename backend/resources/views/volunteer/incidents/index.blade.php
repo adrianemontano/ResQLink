@@ -25,7 +25,7 @@
                             <th>Barangay</th>
                             <th>Status</th>
                             <th>Severity</th>
-                            <th>Reported</th>
+                            <th>Reported at</th>
                             <th></th>
                         </tr>
                     </thead>
@@ -34,7 +34,7 @@
                             <tr
                                 class="row-navigation"
                                 data-row-navigation
-                                data-row-url="{{ route('volunteer.incidents.edit', $incident) }}"
+                                data-row-url="{{ route('volunteer.incidents.show', $incident) }}"
                                 tabindex="0"
                                 aria-label="View incident INC-{{ str_pad((string) $incident->getKey(), 4, '0', STR_PAD_LEFT) }} details"
                             >
@@ -43,7 +43,7 @@
                                 <td>{{ $incident->barangay ?: 'Not specified' }}</td>
                                 <td><span class="badge status-{{ strtolower($incident->status ?: 'reported') }}">{{ $incident->status ?: 'Reported' }}</span></td>
                                 <td><span class="badge severity-{{ strtolower($incident->severity ?: 'unrated') }}">{{ $incident->severity ?: 'Unrated' }}</span></td>
-                                <td>{{ ($incident->reported_at ?? $incident->created_at)->format('M j, Y') }}</td>
+                                <td>{{ ($incident->reported_at ?? $incident->created_at)->timezone('Asia/Manila')->format('M d, Y, h:i A') }}</td>
                                 <td>
                                     <a class="button secondary" href="{{ route('volunteer.incidents.edit', $incident) }}">Edit</a>
                                 </td>

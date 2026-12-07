@@ -44,8 +44,7 @@ class DashboardController extends Controller
                 $selectedStatus !== 'all',
                 fn ($query) => $query->where('incident_statuses.name', $statusOptions[$selectedStatus]),
             )
-            ->orderByRaw('COALESCE(reported_at, created_at) DESC')
-            ->orderByDesc('incidents.id')
+            ->orderByDispatchPriority()
             ->paginate($perPage)
             ->withQueryString();
 

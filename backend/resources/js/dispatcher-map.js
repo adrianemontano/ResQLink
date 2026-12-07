@@ -49,8 +49,8 @@ async function initializeMap(wrapper) {
         const incidents = await loadIncidents(wrapper, message);
         const visibleIncidents = selectIncidentFeatures(incidents, wrapper.dataset.focusIncidentId);
         addIncidentLayers(map, visibleIncidents);
-        bindIncidentPopups(map);
-        bindStatusFilters(map, wrapper);
+        bindIncidentOverview(map, wrapper);
+        bindMapFilters(map, wrapper, visibleIncidents);
         setInitialView(map, wrapper, visibleIncidents, datasets.barangays);
         if (!isFocusedIncidentMap) bindMapInspection(map);
     });
@@ -131,7 +131,10 @@ function addIncidentLayers(map, incidents) {
         .filter((feature) => Number(feature.properties?.impact_radius) > 0)
         .map((feature) => ({
             ...radiusPolygon({ lng: feature.geometry.coordinates[0], lat: feature.geometry.coordinates[1] }, Number(feature.properties.impact_radius)),
-            properties: { status: feature.properties.status },
+            properties: {
+                status: feature.properties.status,
+                category: feature.properties.category,
+            },
         }));
 
     map.addSource('dispatcher-impact-radii', {
@@ -163,50 +166,103 @@ function statusColorExpression() {
         '#5A0006'];
 }
 
-function bindIncidentPopups(map) {
+function bindIncidentOverview(map, wrapper) {
+    const dialog = wrapper.querySelector('[data-map-incident-overview]');
+    if (!dialog) return;
+
+    const closeButton = dialog.querySelector('[data-overview-close]');
+    const detailLink = dialog.querySelector('[data-overview-detail]');
+    closeButton?.addEventListener('click', () => dialog.close());
+
     map.on('mouseenter', 'dispatcher-incidents', () => { map.getCanvas().style.cursor = 'pointer'; });
     map.on('mouseleave', 'dispatcher-incidents', () => { map.getCanvas().style.cursor = ''; });
     map.on('click', 'dispatcher-incidents', (event) => {
         event.originalEvent.cancelBubble = true;
-        const feature = event.features[0];
-        new maplibregl.Popup({ closeButton: true, className: 'resqlink-incident-popup' })
-            .setLngLat(feature.geometry.coordinates)
-            .setHTML(incidentPopup(feature.properties))
-            .addTo(map);
+        const feature = event.features?.[0];
+        if (!feature) return;
+
+        const incident = feature.properties || {};
+        const coordinates = feature.geometry?.coordinates || [];
+        const fields = {
+            reference: incident.reference || 'Incident',
+            status: incident.status,
+            category: incident.category,
+            reporter: incident.reporter,
+            reportedAt: formatReportedAt(incident.reported_at),
+            severity: incident.severity,
+            affectedPopulation: incident.affected_population,
+            barangay: incident.barangay,
+            nearestLandmark: incident.nearest_landmark,
+            coordinates: coordinates.length >= 2
+                ? `${Number(coordinates[1]).toFixed(5)}, ${Number(coordinates[0]).toFixed(5)}`
+                : null,
+            impactRadius: Number(incident.impact_radius) > 0
+                ? `${Number(incident.impact_radius).toLocaleString()} m`
+                : null,
+            notes: incident.notes || 'No notes provided',
+        };
+
+        Object.entries(fields).forEach(([name, value]) => {
+            const field = dialog.querySelector(`[data-overview-field="${name}"]`);
+            if (field) field.textContent = value === null || value === undefined || value === '' ? 'Not provided' : String(value);
+        });
+
+        if (detailLink) detailLink.href = incident.detail_url || '#';
+        if (!dialog.open) dialog.showModal();
     });
 }
 
-function incidentPopup(incident) {
-    return `<div class="resqlink-popup-card">
-        <div class="resqlink-popup-title">${escapeHtml(incident.reference)} (${escapeHtml(incident.status)})</div>
-        <div class="resqlink-popup-reporter">Reporter: ${escapeHtml(incident.reporter)}</div>
-        <div class="resqlink-popup-category">${escapeHtml(incident.category)} · ${escapeHtml(incident.barangay)}</div>
-        <div class="resqlink-popup-members">Affected persons: ${escapeHtml(incident.affected_population)}</div>
-        <div><a href="${escapeHtml(incident.detail_url)}">Open incident details</a></div>
-    </div>`;
+function formatReportedAt(value) {
+    if (!value) return null;
+
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return null;
+
+    return new Intl.DateTimeFormat('en-PH', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+        timeZone: 'Asia/Manila',
+    }).format(date);
 }
 
-function bindStatusFilters(map, wrapper) {
+function bindMapFilters(map, wrapper, incidents) {
+    const categoryFilter = wrapper.querySelector('#map-category-filter [data-dropdown-value]');
+
+    let selectedStatus = wrapper.querySelector('[data-map-filter].active')?.dataset.mapFilter || 'all';
+    let selectedCategory = categoryFilter?.value || 'all';
+    const applyFilters = () => {
+        const filters = [];
+        if (selectedStatus !== 'all') filters.push(['==', ['get', 'status'], selectedStatus]);
+        if (selectedCategory !== 'all') filters.push(['==', ['get', 'category'], selectedCategory]);
+        const filter = filters.length > 1 ? ['all', ...filters] : (filters[0] || null);
+
+        ['dispatcher-incidents', 'dispatcher-impact-radii'].forEach((layer) => {
+            if (map.getLayer(layer)) map.setFilter(layer, filter);
+        });
+        if (map.getLayer('dispatcher-facilities')) {
+            map.setLayoutProperty(
+                'dispatcher-facilities',
+                'visibility',
+                selectedStatus === 'all' ? 'visible' : 'none',
+            );
+        }
+    };
+
     wrapper.querySelectorAll('[data-map-filter]').forEach((button) => {
         button.addEventListener('click', () => {
-            const status = button.dataset.mapFilter;
+            selectedStatus = button.dataset.mapFilter;
             wrapper.querySelectorAll('[data-map-filter]').forEach((item) => {
                 const isActive = item === button;
                 item.classList.toggle('active', isActive);
                 item.setAttribute('aria-pressed', String(isActive));
             });
-            const filter = status === 'all' ? null : ['==', ['get', 'status'], status];
-            ['dispatcher-incidents', 'dispatcher-impact-radii'].forEach((layer) => {
-                if (map.getLayer(layer)) map.setFilter(layer, filter);
-            });
-            if (map.getLayer('dispatcher-facilities')) {
-                map.setLayoutProperty(
-                    'dispatcher-facilities',
-                    'visibility',
-                    status === 'all' ? 'visible' : 'none',
-                );
-            }
+            applyFilters();
         });
+    });
+
+    categoryFilter?.addEventListener('change', () => {
+        selectedCategory = categoryFilter.value || 'all';
+        applyFilters();
     });
 }
 

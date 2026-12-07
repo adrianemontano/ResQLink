@@ -36,6 +36,36 @@ class DispatcherIncidentCoordinationTest extends TestCase
             ->assertOk()->assertDontSee('Lahug (Pob.)')->assertDontSee('Mabolo');
     }
 
+    public function test_dispatcher_can_filter_the_incident_queue_by_severity(): void
+    {
+        $dispatcher = $this->userWithRole('dispatcher');
+        $this->seedReferenceData();
+        $this->createIncident(['category' => 'Flood', 'severity' => 'Critical']);
+        $this->createIncident(['category' => 'Fire', 'severity' => 'Low']);
+
+        $this->actingAs($dispatcher)->get(route('dispatcher.incidents.index', ['severity' => 'Critical']))
+            ->assertOk()
+            ->assertSee('Flood')
+            ->assertDontSee('Fire');
+    }
+
+    public function test_dispatcher_queue_prioritizes_severity_before_workflow_stage_and_time(): void
+    {
+        $dispatcher = $this->userWithRole('dispatcher');
+        $this->seedReferenceData();
+        $low = $this->createIncident(['severity' => 'Low', 'status' => 'Reported']);
+        $critical = $this->createIncident(['severity' => 'Critical', 'status' => 'Completed']);
+        $high = $this->createIncident(['severity' => 'High', 'status' => 'Reported']);
+
+        $response = $this->actingAs($dispatcher)->get(route('dispatcher.incidents.index'));
+
+        $response->assertOk()->assertSeeInOrder([
+            'INC-'.str_pad((string) $critical->id, 4, '0', STR_PAD_LEFT),
+            'INC-'.str_pad((string) $high->id, 4, '0', STR_PAD_LEFT),
+            'INC-'.str_pad((string) $low->id, 4, '0', STR_PAD_LEFT),
+        ]);
+    }
+
     public function test_dispatcher_can_view_details_and_map_shell(): void
     {
         $dispatcher = $this->userWithRole('dispatcher');
@@ -45,7 +75,13 @@ class DispatcherIncidentCoordinationTest extends TestCase
         $this->actingAs($dispatcher)->get(route('dispatcher.incidents.show', $incident))
             ->assertOk()->assertSee('Incident Summary')->assertSee('Lahug')->assertSee('80')->assertSee('metres');
         $this->actingAs($dispatcher)->get(route('dispatcher.map'))
-            ->assertOk()->assertSee('data-resqlink-map', false)->assertDontSee('data-marker-endpoint', false);
+            ->assertOk()
+            ->assertSee('data-resqlink-map', false)
+            ->assertSee('Incident overview')
+            ->assertSee('id="map-category-filter"', false)
+            ->assertSee('data-overview-field="category"', false)
+            ->assertSee('data-overview-field="impactRadius"', false)
+            ->assertDontSee('data-marker-endpoint', false);
     }
 
     public function test_dispatcher_map_feed_returns_database_incidents_as_geojson(): void
@@ -56,6 +92,10 @@ class DispatcherIncidentCoordinationTest extends TestCase
             'latitude' => 10.3157,
             'longitude' => 123.8854,
             'impact_radius' => 300,
+            'category' => 'Flood',
+            'severity' => 'High',
+            'nearest_landmark' => 'Community Hall',
+            'notes' => 'Water level rising.',
         ]);
 
         $this->actingAs($dispatcher)->getJson(route('dispatcher.map.incidents'))
@@ -65,7 +105,11 @@ class DispatcherIncidentCoordinationTest extends TestCase
             ->assertJsonPath('features.0.geometry.coordinates.1', 10.3157)
             ->assertJsonPath('features.0.properties.id', $incident->id)
             ->assertJsonPath('features.0.properties.status', 'Reported')
-            ->assertJsonPath('features.0.properties.impact_radius', 300.0);
+            ->assertJsonPath('features.0.properties.impact_radius', 300.0)
+            ->assertJsonPath('features.0.properties.category', 'Flood')
+            ->assertJsonPath('features.0.properties.severity', 'High')
+            ->assertJsonPath('features.0.properties.nearest_landmark', 'Community Hall')
+            ->assertJsonPath('features.0.properties.notes', 'Water level rising.');
     }
 
     public function test_valid_status_update_records_dispatcher_history(): void
