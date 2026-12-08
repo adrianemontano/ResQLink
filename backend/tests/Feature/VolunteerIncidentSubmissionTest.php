@@ -33,8 +33,7 @@ class VolunteerIncidentSubmissionTest extends TestCase
         );
 
         $response->assertRedirect(route('volunteer.incidents.create'))
-            ->assertSessionHas('incident', fn (array $incident): bool =>
-                $incident['status'] === 'Reported'
+            ->assertSessionHas('incident', fn (array $incident): bool => $incident['status'] === 'Reported'
                 && $incident['severity'] === 'High'
             );
 

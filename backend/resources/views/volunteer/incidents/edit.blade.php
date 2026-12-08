@@ -11,7 +11,7 @@
 @endpush
 
 @section('content')
-    <div class="header-row"><div><h1>Edit Incident</h1><p>Update the incident details.</p></div><a class="button secondary dispatcher-view-button" href="{{ route('volunteer.incidents.index') }}">Back to reports</a></div>
+    <div class="header-row"><div><h1>Edit Incident</h1><p>INC-{{ str_pad((string) $incident->id, 4, '0', STR_PAD_LEFT) }} · {{ $incident->category }} emergency reported {{ ($incident->reported_at ?? $incident->created_at)->timezone('Asia/Manila')->format('M d, Y, h:i A') }}</p></div><a class="button secondary" href="{{ route('volunteer.incidents.show', $incident) }}">Back to report</a></div>
     <div class="volunteer-report-grid">
         <form class="card volunteer-form-card" method="POST" action="{{ route('volunteer.incidents.update', $incident) }}" enctype="multipart/form-data" novalidate>
             @csrf
@@ -49,14 +49,19 @@
             <div class="volunteer-field-row"><div class="volunteer-field"><label for="latitude">Latitude</label><input id="latitude" name="latitude" type="number" step="any" min="-90" max="90" required readonly value="{{ old('latitude', $incident->latitude) }}" data-location></div><div class="volunteer-field"><label for="longitude">Longitude</label><input id="longitude" name="longitude" type="number" step="any" min="-180" max="180" required readonly value="{{ old('longitude', $incident->longitude) }}" data-location></div></div>
             <x-volunteer-field label="Impact radius (metres)" name="impact_radius" type="number" step="any" min="0.01" :value="max(300, old('impact_radius', $incident->impact_radius))" required placeholder="Enter radius or use map slider" />
             <p class="volunteer-synced-note">ⓘ Latitude, longitude, and nearest landmark auto-update when you place a pin on the map. You can also type a landmark manually.</p>
-            <x-volunteer-field label="Notes" name="notes" type="textarea" placeholder="Anything dispatchers should know before they respond" :value="old('notes', $incident->notes)" required />
-            <div class="volunteer-field">
-                <label for="media">Add Photo or Video Evidence <span style="font-weight: 400; color: var(--text-muted);">(Optional)</span></label>
-                <input id="media" type="file" name="media[]" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" multiple>
-                <small style="color: var(--text-muted);">Optional. Existing attachments ({{ $incident->photos->count() }}) will be kept. Max 25 MB per file.</small>
-                @error('media')<small>{{ $message }}</small>@enderror
-                @error('media.*')<small>{{ $message }}</small>@enderror
+            {{-- Same spot as on Submit Incident. Existing attachments are read-only; the camera photo can be added only when the report has no attachments yet. --}}
+            @if ($incident->photos->isNotEmpty())
+                @include('volunteer.incidents.partials.photo-existing', ['photos' => $incident->photos])
+            @else
+                @include('volunteer.incidents.partials.photo-field')
+            @endif
+            {{-- With attachments already, always shown. Without any, hidden until the first photo or video is added, as on Submit Incident. --}}
+            <div class="volunteer-field" @if ($incident->photos->isEmpty()) data-additional-media @if ($errors->has('media') || $errors->has('media.*')) data-has-errors @else hidden @endif @endif>
+                @include('volunteer.incidents.partials.media-field', [
+                    'hint' => 'Upload up to 5 additional photos (JPG, PNG, WEBP) or videos (MP4, MOV, WEBM), max 25 MB each. Existing attachments ('.$incident->photos->count().') are kept.',
+                ])
             </div>
+            <x-volunteer-field label="Notes" name="notes" type="textarea" placeholder="Describe the situation and anything dispatchers should know before they respond" :value="old('notes', $incident->notes)" required />
             <div class="volunteer-form-footer"><button class="button" type="submit" data-submit-incident>Update Incident Report</button></div>
         </form>
         <section class="card volunteer-map-card"><div class="volunteer-map-head"><h2>Mark the incident</h2><span>Tap to place a pin, drag the slider to set radius</span></div><div class="volunteer-map-wrap" data-volunteer-map><div class="volunteer-map-search"><input type="search" placeholder="Search a barangay" data-barangay-search aria-label="Search a local barangay"></div><div class="volunteer-map" data-map-canvas aria-label="Offline Cebu City barangay map"></div><div class="volunteer-no-pin" data-no-pin>⌖<span>Tap anywhere on the map to place the incident location</span></div><div class="volunteer-map-controls"><div><strong>Impact radius</strong><span><b data-radius-value>300</b> m</span></div><input type="range" min="100" max="3000" step="50" value="300" data-radius-slider><small>Local map data • no external tiles required</small></div></div></section>

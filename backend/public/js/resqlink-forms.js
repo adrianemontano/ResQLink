@@ -110,7 +110,7 @@
 
   function showInlineError(input, message) {
     input.setAttribute('aria-invalid', 'true');
-    var container = input.parentElement;
+    var container = input.closest('.rq-field, .field') || input.parentElement;
     var existing = container.querySelector('.rq-field-error');
     if (!existing) {
       existing = document.createElement('div');
@@ -128,7 +128,7 @@
 
   function clearInlineError(input) {
     input.removeAttribute('aria-invalid');
-    var container = input.parentElement;
+    var container = input.closest('.rq-field, .field') || input.parentElement;
     var existing = container.querySelector('.rq-field-error');
     if (existing) {
       existing.style.display = 'none';
@@ -268,5 +268,17 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('form').forEach(setupForm);
+
+    document.querySelectorAll('[data-password-toggle]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        var box = button.closest('.rq-input-box');
+        var input = box ? box.querySelector('input') : null;
+        if (!input) return;
+        var reveal = input.type === 'password';
+        input.type = reveal ? 'text' : 'password';
+        button.setAttribute('aria-label', reveal ? 'Hide password' : 'Show password');
+        button.setAttribute('aria-pressed', reveal ? 'true' : 'false');
+      });
+    });
   });
 })();

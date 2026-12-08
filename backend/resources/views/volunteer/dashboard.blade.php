@@ -138,8 +138,8 @@
                         <span>INC-{{ str_pad((string) $incident->getKey(), 4, '0', STR_PAD_LEFT) }}</span>
                     </div>
                     <span class="badge status-{{ strtolower($incident->status ?: 'reported') }}">{{ $incident->status ?: 'Reported' }}</span>
-                    <time datetime="{{ ($incident->reported_at ?? $incident->created_at)->toDateString() }}">
-                        {{ ($incident->reported_at ?? $incident->created_at)->format('M j, Y') }}
+                    <time datetime="{{ ($incident->reported_at ?? $incident->created_at)->timezone('Asia/Manila')->toIso8601String() }}">
+                        {{ ($incident->reported_at ?? $incident->created_at)->timezone('Asia/Manila')->format('M d, Y, h:i A') }}
                     </time>
                 </article>
             @empty

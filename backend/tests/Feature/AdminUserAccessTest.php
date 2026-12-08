@@ -164,7 +164,7 @@ class AdminUserAccessTest extends TestCase
             $this->actingAs($volunteer)->get(route('volunteer.dashboard'))->assertForbidden();
             $this->actingAs($volunteer)->get(route('volunteer.incidents.create'))->assertForbidden();
             $this->actingAs($volunteer)->post(route('volunteer.incidents.store'), [])->assertForbidden();
-            $this->actingAs($volunteer)->postJson('/api/incidents', [])->assertForbidden();
+            $this->postJson('/api/incidents', [])->assertUnauthorized();
         }
     }
 

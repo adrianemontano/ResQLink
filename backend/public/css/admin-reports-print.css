@@ -1,0 +1,116 @@
+@media print {
+    @page {
+        margin: 12mm;
+        size: landscape;
+    }
+
+    html,
+    body,
+    .dashboard-shell,
+    .dashboard-main {
+        background: var(--surface) !important;
+        color: var(--text-primary) !important;
+        height: auto !important;
+        margin: 0 !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+        padding: 0 !important;
+        width: 100% !important;
+    }
+
+    .dashboard-shell {
+        display: block !important;
+    }
+
+    .sidebar,
+    .sidebar-overlay,
+    .mobile-header,
+    .dashboard-topbar,
+    .header-row,
+    .report-filter-card,
+    .report-filter-actions,
+    .report-advanced-actions,
+    .resqlink-pagination,
+    .app-footer,
+    button,
+    .button {
+        display: none !important;
+    }
+
+    .report-print-summary {
+        border-bottom: 1px solid var(--border);
+        color: var(--text-primary);
+        display: block !important;
+        margin-bottom: var(--space-4);
+        padding-bottom: var(--space-2);
+        print-color-adjust: exact;
+    }
+
+    .report-print-brand {
+        align-items: center;
+        color: var(--rosewood);
+        display: flex;
+        font-size: 13px;
+        font-weight: 600;
+        gap: var(--space-3);
+    }
+
+    .report-print-brand img {
+        height: 26px;
+        object-fit: contain;
+        width: auto;
+    }
+
+    .report-print-summary h1 {
+        color: var(--rosewood);
+        font-size: 18px;
+        margin: var(--space-2) 0;
+    }
+
+    .report-print-summary p {
+        color: var(--text-muted);
+        font-size: 10px;
+        margin: var(--space-1) 0;
+        overflow-wrap: anywhere;
+    }
+
+    .report-kpi-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+
+    .report-chart-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+
+    .report-stat,
+    .report-visual-chart {
+        break-inside: avoid;
+        box-shadow: none !important;
+        print-color-adjust: exact;
+    }
+
+    .report-details-card {
+        break-before: page;
+        box-shadow: none !important;
+    }
+
+    .report-details-card .table-scroll {
+        max-height: none !important;
+        overflow: visible !important;
+    }
+
+    .report-details-card .record-table {
+        min-width: 0 !important;
+        width: 100% !important;
+    }
+
+    .report-details-card .record-table tr {
+        break-inside: avoid;
+    }
+
+    .report-details-card .report-print-optional,
+    .report-details-card .record-table th:last-child,
+    .report-details-card .record-table td:last-child {
+        display: none !important;
+    }
+}

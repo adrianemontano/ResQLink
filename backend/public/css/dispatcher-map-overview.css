@@ -1,0 +1,102 @@
+.map-incident-overview {
+    border: 0;
+    border-radius: var(--radius-lg);
+    box-shadow: 0 20px 60px rgba(34, 20, 20, .24);
+    color: var(--rosewood);
+    margin: auto;
+    max-height: min(90vh, 760px);
+    max-width: none;
+    overflow-y: auto;
+    padding: var(--space-5);
+    width: min(680px, calc(100vw - 32px));
+}
+
+.map-incident-overview::backdrop {
+    backdrop-filter: blur(2px);
+    background: rgba(25, 16, 16, .5);
+}
+
+.map-overview-header {
+    align-items: flex-start;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: var(--space-4);
+    justify-content: space-between;
+    margin-bottom: var(--space-4);
+    padding-bottom: var(--space-3);
+}
+
+.map-overview-eyebrow {
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    margin: 0 0 4px;
+}
+
+.map-overview-header h2 {
+    color: var(--rosewood);
+    font-size: 21px;
+    margin: 0;
+}
+
+.map-overview-close {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    color: var(--rosewood);
+    cursor: pointer;
+    flex: 0 0 auto;
+    min-height: var(--control-height);
+    padding: 0 var(--space-3);
+}
+
+.map-overview-grid {
+    display: grid;
+    gap: var(--space-3) var(--space-5);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0;
+}
+
+.map-overview-grid > div {
+    min-width: 0;
+}
+
+.map-overview-grid dt {
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 3px;
+}
+
+.map-overview-grid dd {
+    color: var(--rosewood);
+    font-size: 14px;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.map-overview-notes {
+    grid-column: 1 / -1;
+}
+
+.map-overview-actions {
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    margin-top: var(--space-5);
+    padding-top: var(--space-4);
+}
+
+@media (max-width: 560px) {
+    .map-incident-overview {
+        padding: var(--space-4);
+    }
+
+    .map-overview-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .map-overview-notes {
+        grid-column: auto;
+    }
+}

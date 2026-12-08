@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\ResponseTeam;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class ResponseTeamSeeder extends Seeder
@@ -59,6 +58,6 @@ class ResponseTeamSeeder extends Seeder
             );
         }
 
-        $this->command->info('Seeded ' . count($teams) . ' response teams.');
+        $this->command->info('Seeded '.count($teams).' response teams.');
     }
 }

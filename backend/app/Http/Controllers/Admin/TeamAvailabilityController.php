@@ -5,32 +5,41 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Incident;
 use App\Models\ResponseTeam;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class TeamAvailabilityController extends Controller
 {
+    private function dispatchesForTeam(ResponseTeam $team): Builder
+    {
+        return Incident::query()->where(function (Builder $query) use ($team): void {
+            $query->where('incidents.dispatched_team_id', $team->id)
+                ->orWhereHas('responseTeams', fn (Builder $teams) => $teams
+                    ->where('response_teams.id', $team->id));
+        });
+    }
+
     private function formatDuration(int $minutes): string
     {
         if ($minutes < 60) {
-            return "{$minutes} min" . ($minutes === 1 ? '' : 's');
+            return "{$minutes} min".($minutes === 1 ? '' : 's');
         }
         $hours = intdiv($minutes, 60);
         $mins = $minutes % 60;
-        $hrLabel = "{$hours} hr" . ($hours === 1 ? '' : 's');
+        $hrLabel = "{$hours} hr".($hours === 1 ? '' : 's');
 
-        return $mins > 0 ? "{$hrLabel} {$mins} min" . ($mins === 1 ? '' : 's') : $hrLabel;
+        return $mins > 0 ? "{$hrLabel} {$mins} min".($mins === 1 ? '' : 's') : $hrLabel;
     }
 
     private function buildTeamData(ResponseTeam $team): array
     {
-        $activeDispatch = Incident::query()
-            ->where('dispatched_team_id', $team->id)
+        $activeDispatch = $this->dispatchesForTeam($team)
             ->where('status', 'Dispatched')
             ->first();
 
-        $allDispatches = Incident::query()
-            ->where('dispatched_team_id', $team->id)
+        $allDispatches = $this->dispatchesForTeam($team)
             ->whereIn('status', ['Dispatched', 'Completed'])
             ->orderByDesc('dispatched_at')
             ->orderByDesc('id')
@@ -58,30 +67,30 @@ class TeamAvailabilityController extends Controller
                 : null;
 
             return [
-                'id'           => $i->id,
-                'inc_no'       => 'INC-' . str_pad($i->id, 4, '0', STR_PAD_LEFT),
-                'status'       => $i->status,
-                'category'     => $i->category ?? '—',
-                'barangay'     => $i->barangay ?? '—',
+                'id' => $i->id,
+                'inc_no' => 'INC-'.str_pad($i->id, 4, '0', STR_PAD_LEFT),
+                'status' => $i->status,
+                'category' => $i->category ?? '—',
+                'barangay' => $i->barangay ?? '—',
                 'responded_on' => $i->dispatched_at?->timezone('Asia/Manila')->format('M d, Y, h:i A') ?? '—',
                 'completed_on' => $i->completed_at?->timezone('Asia/Manila')->format('M d, Y, h:i A') ?? ($i->status === 'Dispatched' ? 'In Progress' : '—'),
-                'duration'     => $minutes !== null ? $this->formatDuration($minutes) : '—',
+                'duration' => $minutes !== null ? $this->formatDuration($minutes) : '—',
             ];
         })->values()->all();
 
         return [
-            'id'              => $team->id,
-            'name'            => $team->name,
-            'type'            => $team->type,
-            'team_leader'     => $team->team_leader ?: '—',
-            'contact_number'  => $team->contact_number ?: '—',
-            'members'         => $team->memberNames(),
-            'is_active'       => $team->is_active,
-            'status'          => $status,
-            'active_inc_no'   => $activeDispatch ? 'INC-' . str_pad($activeDispatch->id, 4, '0', STR_PAD_LEFT) : null,
+            'id' => $team->id,
+            'name' => $team->name,
+            'type' => $team->type,
+            'team_leader' => $team->team_leader ?: '—',
+            'contact_number' => $team->contact_number ?: '—',
+            'members' => $team->memberNames(),
+            'is_active' => $team->is_active,
+            'status' => $status,
+            'active_inc_no' => $activeDispatch ? 'INC-'.str_pad($activeDispatch->id, 4, '0', STR_PAD_LEFT) : null,
             'total_responses' => $completedWithTimes->count(),
-            'avg_duration'    => $avgMinutes !== null ? $this->formatDuration($avgMinutes) : '—',
-            'activity_log'    => $activityLog,
+            'avg_duration' => $avgMinutes !== null ? $this->formatDuration($avgMinutes) : '—',
+            'activity_log' => $activityLog,
         ];
     }
 
@@ -98,11 +107,19 @@ class TeamAvailabilityController extends Controller
         $selectedStatus = is_string($requestedStatus) && in_array($requestedStatus, $allowedStatuses, true)
             ? $requestedStatus
             : 'all';
-        $activeTeamIds = Incident::query()
-            ->where('status', 'Dispatched')
-            ->whereNotNull('dispatched_team_id')
-            ->distinct()
-            ->pluck('dispatched_team_id')
+        $activeTeamIds = DB::table('incident_response_teams')
+            ->join('incidents', 'incidents.id', '=', 'incident_response_teams.incident_id')
+            ->where('incidents.status', 'Dispatched')
+            ->where('incident_response_teams.status', 'active')
+            ->pluck('incident_response_teams.response_team_id')
+            ->merge(
+                Incident::query()
+                    ->where('status', 'Dispatched')
+                    ->whereNotNull('dispatched_team_id')
+                    ->pluck('dispatched_team_id'),
+            )
+            ->unique()
+            ->values()
             ->all();
 
         $teamCount = ResponseTeam::query()->count();
@@ -121,8 +138,8 @@ class TeamAvailabilityController extends Controller
         $query = ResponseTeam::query()->orderBy('name');
         if ($search !== '') {
             $query->where(function ($query) use ($search): void {
-                $query->where('name', 'like', '%' . $search . '%')
-                    ->orWhere('team_leader', 'like', '%' . $search . '%');
+                $query->where('name', 'like', '%'.$search.'%')
+                    ->orWhere('team_leader', 'like', '%'.$search.'%');
             });
         }
 

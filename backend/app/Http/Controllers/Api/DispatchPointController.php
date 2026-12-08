@@ -33,5 +33,4 @@ class DispatchPointController extends Controller
 
         return response()->json(['data' => $incidents]);
     }
-
 }

@@ -62,19 +62,19 @@ class SampleIncidentSeeder extends Seeder
             }
 
             $attributes = [
-                    ...$sample,
-                    'reported_by' => $volunteer->id,
-                    'volunteer_id' => $volunteer->id,
-                    'category_id' => $categoryId,
-                    'barangay_id' => $barangayId,
-                    'severity_id' => $severityId,
-                    'status_id' => $statusId,
-                    'persons_count' => $sample['severity'] === 'Critical' ? 100 : 50,
-                    'affected_population' => $sample['severity'] === 'Critical' ? 100 : 50,
-                    'nearest_landmark' => $sample['barangay'].' area',
-                    'landmark' => $sample['barangay'].' area',
-                    'reported_at' => now()->subMinutes($sample['status'] === 'Dispatched' ? 25 : 10),
-                ];
+                ...$sample,
+                'reported_by' => $volunteer->id,
+                'volunteer_id' => $volunteer->id,
+                'category_id' => $categoryId,
+                'barangay_id' => $barangayId,
+                'severity_id' => $severityId,
+                'status_id' => $statusId,
+                'persons_count' => $sample['severity'] === 'Critical' ? 100 : 50,
+                'affected_population' => $sample['severity'] === 'Critical' ? 100 : 50,
+                'nearest_landmark' => $sample['barangay'].' area',
+                'landmark' => $sample['barangay'].' area',
+                'reported_at' => now()->subMinutes($sample['status'] === 'Dispatched' ? 25 : 10),
+            ];
 
             $attributes = array_intersect_key($attributes, $incidentColumns);
 

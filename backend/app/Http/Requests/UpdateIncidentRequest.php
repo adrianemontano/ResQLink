@@ -27,9 +27,17 @@ class UpdateIncidentRequest extends FormRequest
             'notes' => ['sometimes', 'nullable', 'string', 'max:5000', function ($attribute, $value, $fail) {
                 $words = str_word_count(strip_tags((string) $value));
                 if ($words > 300) {
-                    $fail('The situation field must not exceed 300 words.');
+                    $fail('The notes field must not exceed 300 words.');
                 }
             }],
+            // The camera photo or video can be added only when the report has
+            // none, so the evidence dispatchers already reviewed is never replaced.
+            'photo' => ['nullable', 'file', 'mimetypes:image/jpeg,image/png,video/mp4,video/webm,video/quicktime', 'max:25600', function ($attribute, $value, $fail) {
+                if ($this->route('incident')?->photos()->exists()) {
+                    $fail('This incident already has a photo.');
+                }
+            }],
+            // Additional photos or videos are always added alongside existing ones.
             'media' => ['nullable', 'array', 'max:5'],
             'media.*' => [
                 'file',
@@ -42,5 +50,14 @@ class UpdateIncidentRequest extends FormRequest
     public function attributes(): array
     {
         return ['notes' => 'situation'];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'photo.mimetypes' => 'The photo must be JPEG or PNG, or the video MP4, MOV, or WEBM.',
+            'photo.max' => 'The photo or video must not exceed 25 MB.',
+            'photo.uploaded' => 'The photo or video could not be uploaded, usually because it is too large. Please take it again.',
+        ];
     }
 }

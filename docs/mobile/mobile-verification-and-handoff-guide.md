@@ -1,6 +1,7 @@
 # ResQLink Mobile Verification and Handoff Guide
 
-**Status:** Backend implementation awaiting approved verification; Expo planned
+**Status:** Sanctum backend verification recorded; Expo build and client
+verification pending
 
 Do not run repository lint, test, or build commands without explicit user
 approval. Record the command, environment, result, and unresolved failures when

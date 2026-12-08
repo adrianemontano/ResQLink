@@ -1,0 +1,487 @@
+.report-filter-card {
+    display: grid;
+    gap: var(--space-4);
+    min-width: 0;
+    width: 100%;
+}
+
+.report-config-form {
+    display: grid;
+    gap: var(--space-4);
+    min-width: 0;
+    width: 100%;
+}
+
+.report-filter-heading p,
+.report-filter-window,
+.report-details-summary,
+.report-kpi-note {
+    color: var(--text-muted);
+    margin: 0;
+}
+
+.report-period-fields {
+    align-items: end;
+    display: grid;
+    gap: var(--space-3);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    min-width: 0;
+}
+
+.report-filter-field {
+    display: grid;
+    gap: var(--space-2);
+    min-width: 0;
+    width: 100%;
+}
+
+.report-filter-field > label {
+    margin: 0;
+}
+
+.report-date-format {
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 400;
+}
+
+.report-date-control {
+    min-width: 0;
+    position: relative;
+    width: 100%;
+}
+
+.report-date-control input[type="date"] {
+    box-sizing: border-box;
+    color: transparent;
+    min-width: 0;
+    width: 100%;
+    -webkit-text-fill-color: transparent;
+}
+
+.report-date-control input[type="date"]::-webkit-datetime-edit {
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+}
+
+.report-date-display {
+    color: var(--rosewood);
+    left: var(--space-3);
+    line-height: 1;
+    pointer-events: none;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.report-filter-error {
+    color: var(--status-reported);
+    font-size: 12px;
+}
+
+.report-filter-actions {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    justify-content: flex-end;
+}
+
+.report-filter-actions > .button {
+    align-items: center;
+    box-sizing: border-box;
+    display: inline-flex;
+    height: var(--control-height);
+    justify-content: center;
+    line-height: 1;
+    margin: 0;
+    min-height: var(--control-height);
+    min-width: 0;
+    text-decoration: none;
+}
+
+.report-export-actions {
+    align-items: end;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.report-export-form {
+    min-width: 0;
+}
+
+.report-export-format {
+    min-width: 0;
+    width: 150px;
+}
+
+.report-export-format .dispatcher-dropdown,
+.report-export-format .dispatcher-dropdown-trigger-wrap,
+.report-export-format .dispatcher-dropdown-trigger {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+    width: 100%;
+}
+
+.report-export-actions > .button {
+    align-items: center;
+    box-sizing: border-box;
+    display: inline-flex;
+    height: var(--control-height);
+    justify-content: center;
+    line-height: 1;
+    margin: 0;
+    min-height: var(--control-height);
+    min-width: 0;
+    text-decoration: none;
+}
+
+.report-print-summary {
+    display: none;
+}
+
+.report-advanced-filters {
+    border-top: 1px solid var(--border);
+    min-width: 0;
+    padding-top: var(--space-3);
+}
+
+.report-advanced-filters > summary {
+    align-items: center;
+    color: var(--rosewood);
+    cursor: pointer;
+    display: flex;
+    font-size: 14px;
+    font-weight: 600;
+    gap: var(--space-2);
+    justify-content: space-between;
+    list-style: none;
+}
+
+.report-advanced-filters > summary::-webkit-details-marker {
+    display: none;
+}
+
+.report-advanced-chevron {
+    fill: none;
+    flex: 0 0 16px;
+    height: 16px;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2;
+    transition: transform .2s ease;
+    width: 16px;
+}
+
+.report-advanced-filters[open] .report-advanced-chevron {
+    transform: rotate(180deg);
+}
+
+.report-filter-count {
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.report-advanced-filter-grid {
+    display: grid;
+    gap: var(--space-3);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: var(--space-4);
+    min-width: 0;
+    width: 100%;
+}
+
+.report-advanced-filter-grid > *,
+.report-advanced-filter-grid .dispatcher-dropdown,
+.report-advanced-filter-grid .dispatcher-dropdown-trigger-wrap,
+.report-advanced-filter-grid .dispatcher-dropdown-trigger {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+    width: 100%;
+}
+
+.report-multi-filter {
+    display: grid;
+    gap: var(--space-2);
+    min-width: 0;
+}
+
+.report-multi-filter-label {
+    color: var(--text-label);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.report-multi-filter-control {
+    min-width: 0;
+    position: relative;
+    width: 100%;
+}
+
+.report-multi-filter-control > summary {
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--control-border);
+    border-radius: var(--radius-sm);
+    color: var(--rosewood);
+    cursor: pointer;
+    display: flex;
+    font-size: 14px;
+    font-weight: 600;
+    gap: var(--space-2);
+    height: var(--control-height);
+    justify-content: space-between;
+    list-style: none;
+    min-width: 0;
+    padding: 0 var(--space-3);
+}
+
+.report-multi-filter-control > summary::-webkit-details-marker {
+    display: none;
+}
+
+.report-multi-filter-control > summary:hover {
+    background: var(--surface-alt);
+    border-color: var(--rosewood);
+}
+
+.report-multi-filter-control > summary:focus-visible {
+    box-shadow: var(--focus-ring);
+    outline: none;
+}
+
+.report-multi-filter-control > summary > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.report-multi-filter-control > summary > svg {
+    fill: none;
+    flex: 0 0 14px;
+    height: 14px;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2;
+    transition: transform .2s ease;
+    width: 14px;
+}
+
+.report-multi-filter-control[open] {
+    z-index: 2;
+}
+
+.report-multi-filter-control[open] > summary > svg {
+    transform: rotate(180deg);
+}
+
+.report-multi-filter-options {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-sm);
+    display: grid;
+    gap: var(--space-1);
+    left: 0;
+    max-height: min(240px, 42vh);
+    min-width: 0;
+    overflow-y: auto;
+    padding: var(--space-2);
+    position: absolute;
+    right: 0;
+    top: calc(100% + var(--space-1));
+    z-index: 10;
+}
+
+.report-multi-filter-option {
+    align-items: center;
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    cursor: pointer;
+    display: flex;
+    font-size: 13px;
+    font-weight: 400;
+    gap: var(--space-2);
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    padding: var(--space-2);
+}
+
+.report-multi-filter-option:hover {
+    background: var(--surface-alt);
+}
+
+.report-multi-filter-option input[type="checkbox"] {
+    flex: 0 0 16px;
+    margin: 0;
+}
+
+.report-multi-filter-empty {
+    color: var(--text-muted);
+    font-size: 13px;
+    margin: 0;
+    padding: var(--space-2);
+}
+
+.report-advanced-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    justify-content: flex-end;
+    margin-top: var(--space-3);
+}
+
+.report-filter-window {
+    font-size: 13px;
+}
+
+.report-kpi-section {
+    display: grid;
+    gap: var(--space-3);
+}
+
+.report-kpi-section > .chart-title {
+    margin-bottom: 0;
+}
+
+.report-kpi-grid,
+.report-status-kpi-grid {
+    display: grid;
+    gap: var(--space-3);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.report-status-kpi-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.report-chart-grid {
+    align-items: start;
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.report-chart-grid > .chart-card {
+    min-width: 0;
+}
+
+.report-details-card {
+    min-width: 0;
+}
+
+.report-details-heading {
+    margin-bottom: var(--space-3);
+}
+
+.report-details-heading .chart-title {
+    margin-bottom: var(--space-1);
+}
+
+.report-details-card .table-scroll {
+    margin-bottom: var(--space-3);
+}
+
+.report-table-sort {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--control-border);
+    text-underline-offset: 3px;
+}
+
+.report-table-sort:hover {
+    color: var(--rosewood);
+    text-decoration-color: currentColor;
+}
+
+.report-table-sort:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+}
+
+@media (max-width: 1100px) {
+    .report-kpi-grid,
+    .report-status-kpi-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 900px) {
+    .report-period-fields {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .report-chart-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .report-advanced-filter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 700px) {
+    .report-period-fields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .report-filter-actions {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        justify-content: stretch;
+    }
+
+    .report-advanced-actions {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .report-filter-actions > .button {
+        width: 100%;
+    }
+
+    .report-export-actions {
+        display: grid;
+        grid-column: 1 / -1;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        min-width: 0;
+        width: 100%;
+    }
+
+    .report-export-form {
+        grid-column: 1 / -1;
+        min-width: 0;
+        width: 100%;
+    }
+
+    .report-export-format {
+        grid-column: 1 / -1;
+        width: 100%;
+    }
+
+    .report-export-actions > .button {
+        width: 100%;
+    }
+
+    .report-kpi-grid,
+    .report-status-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 420px) {
+    .report-advanced-filter-grid,
+    .report-kpi-grid,
+    .report-status-kpi-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+

@@ -3,12 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Builder;
 
 #[Fillable([
     'volunteer_id', 'reported_by', 'category_id', 'barangay_id', 'severity_id',
@@ -30,7 +30,7 @@ class Incident extends Model
     /**
      * Add stable display labels from the normalized reference tables.
      *
-     * @param Builder<Incident> $query
+     * @param  Builder<Incident>  $query
      * @return Builder<Incident>
      */
     public function scopeWithReferenceLabels(Builder $query): Builder
@@ -47,6 +47,21 @@ class Incident extends Model
                 'severity_levels.name as severity',
                 'incident_statuses.name as status',
             ]);
+    }
+
+    /**
+     * Prioritize dispatcher queues by severity, workflow stage, then report time.
+     *
+     * @param Builder<Incident> $query
+     * @return Builder<Incident>
+     */
+    public function scopeOrderByDispatchPriority(Builder $query): Builder
+    {
+        return $query
+            ->orderByRaw("CASE incidents.severity WHEN 'Critical' THEN 4 WHEN 'High' THEN 3 WHEN 'Moderate' THEN 2 WHEN 'Low' THEN 1 ELSE 0 END DESC")
+            ->orderByRaw("CASE incidents.status WHEN 'Reported' THEN 1 WHEN 'Received' THEN 2 WHEN 'Dispatched' THEN 3 WHEN 'Completed' THEN 4 ELSE 0 END ASC")
+            ->orderByRaw('COALESCE(incidents.reported_at, incidents.created_at) DESC')
+            ->orderByDesc('incidents.id');
     }
 
     /**
@@ -106,16 +121,6 @@ class Incident extends Model
     public function history(): HasMany
     {
         return $this->hasMany(IncidentHistory::class)->latest('changed_at');
-    }
-
-    /**
-     * Teams sent to this incident, newest first, including cancelled dispatches.
-     *
-     * @return HasMany<IncidentDispatch, $this>
-     */
-    public function dispatches(): HasMany
-    {
-        return $this->hasMany(IncidentDispatch::class)->latest('dispatched_at')->latest('id');
     }
 
     /**

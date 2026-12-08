@@ -36,17 +36,18 @@ The page structure follows the Admin Control Panel in
 | Admin — Incident Records tab | Search field, category filter, status filter, archived/history access, and incident table |
 | Admin — Incident Records table | Incident ID, reporter, category, affected persons, barangay, landmark, reported time, status, severity, and view action |
 | Admin — Incident detail view | Full incident data and read-only status/history information; no dispatcher status controls |
-| Admin — Reports tab | Daily/weekly/monthly period selector and report summary area |
-| Admin — Reports summary cards | Total incidents and status/frequency totals for the selected period |
-| Admin — Reports charts/tables | Incident distribution by category, barangay, status, and frequency statistics |
+| Admin — Reports tab | Report type and six-period selector, start/end dates, expandable advanced filters, and report summary area |
+| Admin — Reports summary cards | Total incidents, response-time averages, active days, and status totals for the selected period |
+| Admin — Reports charts/tables | Responsive incident distribution charts, incident details table, PDF, Excel, CSV, and print actions |
 | Shared dashboard footer | Logged-in admin identity and Logout action |
 
 The HTML reference presents `Incident Records` and `Reports` as Admin sidebar
 tabs. The Laravel implementation may split them into resource pages, provided
 the same navigation labels, filters, tables, and report summaries remain easy
 to find.
-Admin incident category/status filters and the report-period selector use the
-shared dropdown styling and matching option hover behavior.
+Admin incident category/status filters, the report type/period selectors, and
+the report's advanced filters use the shared dropdown styling and matching
+option hover behavior.
 
 ## System requirements covered
 
@@ -73,17 +74,25 @@ Task 1; dispatcher operations belong to Task 3.
 - `TASK4-005` The system can generate daily incident reports.
 - `TASK4-006` The system can generate weekly incident reports.
 - `TASK4-007` The system can generate monthly incident reports.
-- `TASK4-008` Reports include incident distribution by category, distribution by
-  barangay, status summaries, and incident frequency statistics.
+- `TASK4-008` Reports include incident trends, category, status, severity,
+  barangay, and response-team dispatch visualizations.
 - `TASK4-009` Report results use persisted incident data and respect the
   selected reporting period.
 - `TASK4-010` Unauthorized users cannot access admin records or reports.
+- `TASK4-011` Admins can combine multi-select category, status, severity,
+  barangay, response team, and incident ID or keyword report filters.
+- `TASK4-012` Admins can review matching incident details and export or print
+  the selected report as PDF, Excel, or CSV.
+- `TASK4-013` Admins can choose Incident Summary, Incident Details, Dispatch
+  Performance, Response Time Analysis, or Incident Trends.
+- `TASK4-014` Admins can select daily, weekly, monthly, quarterly, yearly, or
+  custom reporting periods with a validated start and end date in Asia/Manila.
 
 ## Expected implementation outputs
 
 - Admin incident-record routes using `admin.incidents.*` naming.
 - Admin report routes using `admin.reports.*` naming.
-- Controllers, query/service classes, requests, policies, and Blade views.
+- Controllers, query/service classes, requests, policies, report exporters, and Blade views.
 - Views under `resources/views/admin/incidents/` and
   `resources/views/admin/reports/`.
 - Reusable filters and report summary partials.
@@ -103,6 +112,11 @@ The feature is complete when:
 - Daily, weekly, and monthly report periods produce the correct scoped results.
 - Reports include category distribution, barangay distribution, status summary,
   and frequency statistics.
+- Advanced report filters apply to all summaries and matching incident details.
+- Admins can review paginated incident details, download PDF/Excel/CSV exports,
+  and print the selected report.
+- Each report type shows its matching persisted metrics, charts, or incident rows.
+- Date ranges reject invalid dates and an end date earlier than the start date.
 - Empty periods display a clear empty state rather than incorrect totals.
 - Admin-only pages and actions reject unauthorized users.
 - Report behavior and field definitions are documented.
@@ -122,13 +136,54 @@ records page, where the terminal `Completed` status marks archived records; no
 incident data is changed and no migration is required.
 
 Reports are built by `App\Services\AdminIncidentReportService` and support
-daily, weekly, and monthly date scopes with category, barangay, status, and
-date-frequency aggregations, plus status and frequency summary cards. Empty
-periods return zero totals and an explicit empty state. Date windows use the
-configured application timezone, start-inclusive/end-exclusive boundaries,
-Monday-based weeks, and `created_at` as the fallback for legacy incidents
-without `reported_at`. Coverage is defined in
-backend/tests/Feature/AdminRecordsAndReportsTest.php.
+five report types and daily, weekly, monthly, quarterly, yearly, and custom
+date periods with category, barangay, status, severity, and trend aggregations.
+Empty periods return zero totals and an explicit empty state. Date windows use
+Asia/Manila, inclusive selected dates, and start-inclusive/end-exclusive query
+boundaries; `created_at` remains the fallback for legacy incidents without
+`reported_at`. Coverage is defined in
+backend/tests/Feature/AdminRecordsAndReportsTest.php. The existing coverage
+checks report period boundaries, persisted totals, and empty-period behavior.
+
+The report page supports multiple category, status, severity, barangay, and
+response team selections plus incident ID or keyword search. Values come from
+existing incident fields, response-team records, dispatch assignments, and
+incident history. These filters apply together to KPI totals, distributions,
+response-time averages, team dispatch counts, incident detail rows, pagination,
+and CSV export. Apply Filters submits the selection; Clear Filters clears only
+the advanced filters while preserving the report type and date range. Incident
+details use the shared admin record table styles and pagination. Its report
+search matches incident ID, reporter, category, and barangay. Reported date,
+category, status, and severity are sortable within the selected report scope.
+Page-size changes preserve all selected report filters, and View opens the
+existing admin incident detail route. Report KPIs
+show persisted total, active, received, dispatched, completed, and archived
+counts plus response-time averages. Completed incidents are also archived under
+the existing admin record scope; missing or invalid timestamp pairs do not enter
+response-time averages, and an empty average displays a dash. The admin-only
+`admin.reports.export` route exports the generated report selection as CSV,
+Excel, or PDF, independent of table pagination. CSV retains its report window,
+selected filters, summary distributions, and all matching incident details.
+Excel includes Summary and Incident Records worksheets with the existing
+ResQLink colors, logo, formatted metrics, trend/distribution data, filters,
+freeze panes, and conditional status/severity fills. PDF includes the logo,
+report title, range, filters, KPIs, six charts, and paginated incident details.
+The browser Print action prints the current report content and hides navigation,
+configuration controls, pagination, and action buttons. Export downloads and
+printing use persisted report data and existing PHP/runtime capabilities; no
+third-party export or chart dependency is added.
+The report configuration keeps its advanced filters equal-width and responsive,
+shows dates in `YYYY-MM-DD` format, and updates period guidance with the selected
+reporting period.
+
+`TASK4` report analytics include persisted, selected-period and advanced-filter
+scoped charts for incident trends (line), category (horizontal bar), status
+(donut), severity (bar), barangay (horizontal bar), and dispatches by response
+team (bar). Each chart includes labels, a legend, accurate series percentages,
+and an empty state. They render
+with inline SVG and the shared ResQLink chart/status tokens; no external chart
+library or mock data is used. The team chart keeps the existing fallback when
+response-team tables or history fields are unavailable.
 
 Routes, permissions, search fields, report definitions, field meanings, and
 dependencies are documented in
@@ -137,7 +192,7 @@ dependencies are documented in
 ## Frontend/backend split
 
 The split below defines the concrete interface and server responsibilities for
-each requirement; no requirements are added.
+each approved TASK4 requirement.
 
 - **`TASK4-001`** Admins can access persisted incident records.
   - Frontend: Build the admin incident-records view.
@@ -161,11 +216,25 @@ each requirement; no requirements are added.
   - Frontend: Provide a monthly period selector and results view.
   - Backend: Generate monthly results from persisted data.
 - **`TASK4-008`** Reports include category, barangay, status, and frequency statistics.
-  - Frontend: Display the required statistics.
-  - Backend: Aggregate the required statistics.
+  - Frontend: Display labeled trend, category, status, severity, barangay, and response-team charts with legends and empty states.
+  - Backend: Aggregate the chart series from persisted, period-scoped and filtered records.
 - **`TASK4-009`** Report results are scoped to the selected reporting period.
   - Frontend: Show the selected period and result scope.
   - Backend: Enforce the selected period in queries and aggregation.
 - **`TASK4-010`** Users without admin access cannot access records or reports.
   - Frontend: Show an unauthorized state.
   - Backend: Enforce authorization for all admin record/report routes.
+- **`TASK4-011`** Admins can combine report category, status, severity, barangay,
+  response team, and incident ID or keyword filters.
+  - Frontend: Keep multi-select filters and keyword search in the expandable report configuration.
+  - Backend: Apply validated filters together to report metrics, charts, and incident rows.
+- **`TASK4-012`** Admins can inspect report incidents and export the selected report.
+  - Frontend: Show a paginated incident table and an export action.
+  - Backend: Export matching persisted rows as CSV, Excel, or PDF and retain
+    admin-only access; browser printing uses the current report view.
+- **`TASK4-013`** Admins can select one of five report types.
+  - Frontend: Provide the report type selector and matching report content.
+  - Backend: Build selected output from persisted incidents and dispatch history.
+- **`TASK4-014`** Admins can select a report period and date range.
+  - Frontend: Provide period presets and start/end date controls.
+  - Backend: Validate the inclusive date range and scope it to Asia/Manila.

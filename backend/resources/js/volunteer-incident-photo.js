@@ -1,8 +1,24 @@
+/**
+ * Volunteer incident photo or video: camera capture, preview, and in-browser
+ * resizing of photos.
+ *
+ * The camera input (capture="environment") is the one submitted as `photo`.
+ * A gallery pick is copied into it, so the server always receives one file.
+ * Photos larger than the limits below are re-encoded as JPEG, because phone
+ * camera photos are often 3–10 MB. Videos are sent as they are, up to 25 MB.
+ *
+ * The form's "Additional photos or videos" field ([data-additional-media]) is
+ * hidden until this first photo or video is added.
+ */
 import { captureFromWebcam, shouldUseWebcam } from './volunteer-incident-webcam';
+import { confirmAction } from './volunteer-confirm';
 
 const MAX_DIMENSION = 1920;
 const TARGET_BYTES = 1.5 * 1024 * 1024;
 const JPEG_QUALITIES = [0.85, 0.7, 0.55];
+const IMAGE_TYPES = ['image/jpeg', 'image/png'];
+const VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/quicktime'];
+const MAX_VIDEO_BYTES = 25 * 1024 * 1024;
 
 document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('[data-incident-photo]').forEach(initializePhotoField);
@@ -14,9 +30,18 @@ function initializePhotoField(field) {
     const empty = field.querySelector('[data-photo-empty]');
     const preview = field.querySelector('[data-photo-preview]');
     const previewImage = field.querySelector('[data-photo-preview-image]');
+    const previewVideo = field.querySelector('[data-photo-preview-video]');
     const fileName = field.querySelector('[data-photo-name]');
     const status = field.querySelector('[data-photo-status]');
+    const additionalMedia = field.closest('form')?.querySelector('[data-additional-media]');
     let previewUrl = null;
+
+    // Shown once a photo or video is added, and kept open while it holds files of its own.
+    const updateAdditionalMedia = () => {
+        if (!additionalMedia) return;
+        const hasExtras = [...additionalMedia.querySelectorAll('input[type="file"]')].some((extra) => extra.files?.length);
+        additionalMedia.hidden = !input.files?.length && !hasExtras && !additionalMedia.hasAttribute('data-has-errors');
+    };
 
     const setStatus = (message) => {
         status.textContent = message;
@@ -26,19 +51,38 @@ function initializePhotoField(field) {
     const showPreview = (file) => {
         if (previewUrl) URL.revokeObjectURL(previewUrl);
         previewUrl = file ? URL.createObjectURL(file) : null;
-        previewImage.src = previewUrl || '';
+        const isVideo = Boolean(file?.type.startsWith('video/'));
+        previewImage.hidden = isVideo;
+        previewVideo.hidden = !isVideo;
+        previewImage.src = file && !isVideo ? previewUrl : '';
+        if (isVideo) previewVideo.src = previewUrl;
+        else previewVideo.removeAttribute('src');
         fileName.textContent = file ? `${file.name} - ${formatSize(file.size)}` : '';
         preview.hidden = !file;
         empty.hidden = Boolean(file);
+        updateAdditionalMedia();
+    };
+
+    const rejectFile = (message) => {
+        input.value = '';
+        showPreview(null);
+        setStatus(message);
     };
 
     const usePhoto = async (file) => {
         if (!file) return;
-        if (!file.type.startsWith('image/')) {
-            input.value = '';
-            showPreview(null);
-            setStatus('Please choose an image file.');
+        if (VIDEO_TYPES.includes(file.type)) {
+            if (file.size === 0) return rejectFile('The video could not be recorded. Please try again.');
+            if (file.size > MAX_VIDEO_BYTES) {
+                return rejectFile(`This video is ${formatSize(file.size)}. Videos must be 25 MB or smaller, so record a shorter one.`);
+            }
+            setInputFile(input, file);
+            showPreview(file);
+            setStatus('');
             return;
+        }
+        if (!IMAGE_TYPES.includes(file.type)) {
+            return rejectFile('Please choose a photo (JPEG or PNG) or a video (MP4, MOV or WEBM).');
         }
 
         setStatus('Preparing photo...');
@@ -47,6 +91,8 @@ function initializePhotoField(field) {
         showPreview(prepared);
         setStatus('');
     };
+    additionalMedia?.addEventListener('change', updateAdditionalMedia);
+    updateAdditionalMedia();
 
     input.addEventListener('change', () => usePhoto(input.files[0]));
     gallery.addEventListener('change', () => {
@@ -54,6 +100,7 @@ function initializePhotoField(field) {
         gallery.value = '';
     });
 
+    // Laptops and desktops: open the in-page webcam instead of a file picker.
     const modal = field.querySelector('[data-camera-modal]');
     field.querySelectorAll('[data-photo-take]').forEach((trigger) => {
         trigger.addEventListener('click', async (event) => {
@@ -63,13 +110,22 @@ function initializePhotoField(field) {
                 const photo = await captureFromWebcam(modal);
                 if (photo) await usePhoto(photo);
             } catch (error) {
-                console.warn('Webcam unavailable; use gallery selection instead.', error);
-                setStatus('Camera unavailable. Choose a photo from the gallery instead.');
+                // No webcam or access denied: fall back to the file picker and say why.
+                console.warn('Webcam unavailable; falling back to the file picker.', error);
+                setStatus('No camera is available or access was blocked, so choose a photo or video file instead.');
+                input.click();
             }
         });
     });
 
-    field.querySelector('[data-photo-remove]').addEventListener('click', () => {
+    field.querySelector('[data-photo-remove]').addEventListener('click', async () => {
+        const isVideo = Boolean(input.files?.[0]?.type.startsWith('video/'));
+        const confirmed = await confirmAction({
+            title: isVideo ? 'Remove this video?' : 'Remove this photo?',
+            message: `The ${isVideo ? 'video' : 'photo'} will not be sent with your report. Additional photos or videos you picked are kept.`,
+            confirmLabel: 'Yes, remove',
+        });
+        if (!confirmed) return;
         input.value = '';
         showPreview(null);
         setStatus('');

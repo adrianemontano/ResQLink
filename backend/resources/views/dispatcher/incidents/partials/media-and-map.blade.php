@@ -55,6 +55,8 @@
                     :focus-incident-id="$incident->id"
                     :incident-status="$incident->status"
                     :show-search="false"
+                    :show-category-filter="false"
+                    :show-incident-overview="false"
                 />
             </div>
         @else

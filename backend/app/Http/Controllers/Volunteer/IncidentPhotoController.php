@@ -10,8 +10,9 @@ use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * Streams an incident photo back to the volunteer who reported the incident,
- * so they can see it on the Edit Incident page. Read-only.
+ * Streams an incident photo or video back to the volunteer who reported the
+ * incident, so they can see it on the Edit Incident page. Read-only; there is
+ * no volunteer download action (clicking a photo opens it full size).
  */
 class IncidentPhotoController extends Controller
 {
@@ -28,15 +29,6 @@ class IncidentPhotoController extends Controller
         );
     }
 
-    public function download(Incident $incident, IncidentPhoto $photo): StreamedResponse
-    {
-        $this->authorizePhoto($incident, $photo);
-
-        return Storage::disk('local')->download(
-            $photo->file_path,
-            $photo->original_name ?? "incident-{$incident->id}-photo.jpg",
-        );
-    }
 
     private function authorizePhoto(Incident $incident, IncidentPhoto $photo): void
     {

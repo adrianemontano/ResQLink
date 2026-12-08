@@ -5,13 +5,13 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Incident;
 use App\Models\User;
-use App\Services\TeamDispatchFrequencyService;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function __invoke(TeamDispatchFrequencyService $teamFrequency): View
+    public function __invoke(): View
     {
         $volunteerQuery = User::query()->whereRelation('role', 'name', 'volunteer');
 
@@ -21,7 +21,7 @@ class DashboardController extends Controller
                 ->subMonths($monthsAgo));
         $firstMonth = $months->first();
         $lastMonth = $months->last()->endOfMonth();
-        $driver = \Illuminate\Support\Facades\DB::connection()->getDriverName();
+        $driver = DB::connection()->getDriverName();
         $monthExpr = $driver === 'sqlite'
             ? "strftime('%Y-%m', COALESCE(reported_at, created_at))"
             : "DATE_FORMAT(COALESCE(reported_at, created_at), '%Y-%m')";
@@ -41,9 +41,10 @@ class DashboardController extends Controller
             'total' => $monthlyCounts->get($month->format('Y-m'), 0),
         ]);
 
+        $statusLabelExpression = "COALESCE(NULLIF(incident_statuses.name, ''), NULLIF(incidents.status, ''), ?)";
         $statusBreakdown = Incident::query()
             ->leftJoin('incident_statuses', 'incident_statuses.id', '=', 'incidents.status_id')
-            ->selectRaw("COALESCE(NULLIF(incident_statuses.name, ''), NULLIF(incidents.status, ''), ?) as label, COUNT(*) as total", ['Unassigned'])
+            ->selectRaw("{$statusLabelExpression} as label, COUNT(*) as total", ['Unassigned'])
             ->groupBy('label')
             ->orderByDesc('total')
             ->orderBy('label')
@@ -54,9 +55,10 @@ class DashboardController extends Controller
             ])
             ->values();
 
+        $categoryLabelExpression = "COALESCE(NULLIF(incident_categories.name, ''), NULLIF(incidents.category, ''), ?)";
         $categoryBreakdown = Incident::query()
             ->leftJoin('incident_categories', 'incident_categories.id', '=', 'incidents.category_id')
-            ->selectRaw("COALESCE(NULLIF(incident_categories.name, ''), NULLIF(incidents.category, ''), ?) as label, COUNT(*) as total", ['Other'])
+            ->selectRaw("{$categoryLabelExpression} as label, COUNT(*) as total", ['Other'])
             ->groupBy('label')
             ->orderByDesc('total')
             ->orderBy('label')
@@ -67,9 +69,10 @@ class DashboardController extends Controller
             ])
             ->values();
 
+        $severityLabelExpression = "COALESCE(NULLIF(severity_levels.name, ''), NULLIF(incidents.severity, ''), ?)";
         $severityBreakdown = Incident::query()
             ->leftJoin('severity_levels', 'severity_levels.id', '=', 'incidents.severity_id')
-            ->selectRaw("COALESCE(NULLIF(severity_levels.name, ''), NULLIF(incidents.severity, ''), ?) as label, COUNT(*) as total", ['Unspecified'])
+            ->selectRaw("{$severityLabelExpression} as label, COUNT(*) as total", ['Unspecified'])
             ->groupBy('label')
             ->orderByDesc('total')
             ->orderBy('label')
@@ -94,6 +97,20 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
+        // Single query for all incident counts instead of 3 separate COUNT queries
+        $completedStatusExpression = "COALESCE(NULLIF(incident_statuses.name, ''), NULLIF(incidents.status, ''), '')";
+        $incidentCounts = Incident::query()
+            ->leftJoin('incident_statuses', 'incident_statuses.id', '=', 'incidents.status_id')
+            ->selectRaw('COUNT(*) as total')
+            ->selectRaw(
+                "SUM(CASE WHEN {$completedStatusExpression} = ? THEN 1 ELSE 0 END) as completed",
+                [Incident::STATUS_COMPLETED]
+            )
+            ->first();
+        $totalIncidents = (int) $incidentCounts->total;
+        $completedIncidents = (int) $incidentCounts->completed;
+        $openIncidents = $totalIncidents - $completedIncidents;
+
         return view('admin.dashboard', [
             'totalVolunteers' => (clone $volunteerQuery)->count(),
             'verifiedVolunteers' => (clone $volunteerQuery)->whereHas('volunteerProfile', fn ($query) => $query->where('verification_status', 'verified'))->count(),
@@ -112,8 +129,6 @@ class DashboardController extends Controller
             'trendMaximum' => max(1, $incidentTrend->max('total')),
             'trendTotal' => max(1, $incidentTrend->sum('total')),
             'recentIncidents' => $recentIncidents,
-            'teamFrequency' => $teamFrequency->summary(),
-            'teamFrequencyDays' => TeamDispatchFrequencyService::WINDOW_DAYS,
         ]);
     }
 }

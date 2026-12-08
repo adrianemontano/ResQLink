@@ -7,20 +7,37 @@ use App\Models\IncidentPhoto;
 use Illuminate\Http\UploadedFile;
 
 /**
- * Stores an uploaded incident photo on the private local disk and records it
- * against the incident. Shared by incident submission and volunteer editing.
+ * Stores uploaded incident photos and videos on the private local disk and
+ * records them against the incident. Shared by incident submission and
+ * volunteer editing.
  */
 class IncidentPhotoService
 {
-    public function attach(Incident $incident, UploadedFile $photo): IncidentPhoto
+    public function attach(Incident $incident, UploadedFile $file): IncidentPhoto
     {
-        $path = $photo->store('incident-photos', 'local');
+        $mime = $file->getMimeType() ?: 'image/jpeg';
+        $path = $file->store('incident-photos', 'local');
 
         return $incident->photos()->create([
             'file_path' => $path,
-            'original_name' => $photo->getClientOriginalName(),
-            'mime_type' => $photo->getMimeType() ?: 'image/jpeg',
-            'size' => $photo->getSize(),
+            'original_name' => $file->getClientOriginalName(),
+            'mime_type' => $mime,
+            'media_type' => str_starts_with($mime, 'video/') ? 'video' : 'image',
+            'size' => $file->getSize(),
         ]);
+    }
+
+    /**
+     * Attach every uploaded file in the list, skipping anything that is not an upload.
+     *
+     * @param  iterable<mixed>|null  $files
+     */
+    public function attachAll(Incident $incident, ?iterable $files): void
+    {
+        foreach ($files ?? [] as $file) {
+            if ($file instanceof UploadedFile) {
+                $this->attach($incident, $file);
+            }
+        }
     }
 }

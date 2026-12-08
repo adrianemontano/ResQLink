@@ -271,6 +271,6 @@ class IncidentWorkflowService
 
         return $next === []
             ? "{$label} incidents can no longer change status."
-            : "{$label} incidents can only move to " . implode(' or ', $next) . ' next.';
+            : "{$label} incidents can only move to ".implode(' or ', $next).' next.';
     }
 }

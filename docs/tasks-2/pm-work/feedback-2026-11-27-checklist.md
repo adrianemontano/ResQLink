@@ -12,17 +12,37 @@ updated.
 | 1 | Consistent fonts and color scheme | All tasks | First pass done |
 | 2 | Cited reference for severity levels | TASK2 — Adriane | Not started |
 | 3 | Severity formula per incident category, with source and spreadsheet | TASK2 — Adriane | Not started |
-| 4 | Dispatch another team to the same incident | TASK3 — Angela | Implemented (see items 11–12), tests not yet run |
-| 5 | Admin creates teams and accounts and assigns team leads | TASK1 — Jassy | Implemented, tests not yet run |
+| 4 | Dispatch another team to the same incident | TASK3 — Angela | Replaced by the Bugais team system in the 2026-12-04 merge; recheck |
+| 5 | Admin creates teams and accounts and assigns team leads | TASK1 — Jassy | Replaced by the Bugais team system in the 2026-12-04 merge; recheck |
 | 6 | Incident data in a table view | TASK4 — Monique | Needs clarification |
 | 7 | Ask CCDRRMO: cancelled dispatches and additional-dispatch process | Team | Not started |
 | 8 | Volunteer: fix the barangay dropdown | TASK2 — Adriane | Fixed |
 | 9 | Dispatcher: "mark as unread" in the notification bell | TASK3 — Angela | Done |
-| 10 | Dispatcher: newest incidents first | TASK3 — Angela | Done |
-| 11 | Dispatcher: status dropdown that allows dispatching teams again | TASK3 — Angela | Implemented, tests not yet run |
-| 12 | Dispatcher: field showing which team was dispatched | TASK3 — Angela | Implemented, tests not yet run |
-| 13 | Admin has access to all data | TASK1 — Jassy | Dispatch data added; confirm nothing else is missing |
-| 14 | Admin needs the different reports | TASK4 — Monique | Per-team report added |
+| 10 | Dispatcher: newest incidents first | TASK3 — Angela | Reverted by the 2026-12-04 merge (queue is severity-first again); needs a decision |
+| 11 | Dispatcher: status dropdown that allows dispatching teams again | TASK3 — Angela | Replaced by the Bugais team system in the 2026-12-04 merge; recheck |
+| 12 | Dispatcher: field showing which team was dispatched | TASK3 — Angela | Replaced by the Bugais team system in the 2026-12-04 merge; recheck |
+| 13 | Admin has access to all data | TASK1 — Jassy | Replaced by the Bugais team system in the 2026-12-04 merge; recheck |
+| 14 | Admin needs the different reports | TASK4 — Monique | Replaced by the Bugais team system in the 2026-12-04 merge; recheck |
+
+## Merge note — 2026-12-04
+
+Merging the `Bugais` branch into `jassy` kept the Bugais team and dispatch
+system (`ResponseTeam`, the `incident_response_teams` pivot, the Dispatcher
+dispatch and cancel-dispatch pages, and Team Availability). The `jassy` system
+described under items 4, 5 and 11–14 below (`Team`, `team_user`,
+`IncidentDispatch`, `incident_dispatches`, `AvailableTeam`,
+`IncidentDispatchService`, `TeamDispatchReportService`,
+`TeamDispatchFrequencyService`, the `dispatcher.incidents.dispatches.*` and
+`admin.teams.activation` routes, and `IncidentDispatchTest`) was removed. The
+notes below describe that removed system and are kept for history. Recheck each
+of these items against the Bugais system before marking it done.
+
+Item 10 is also affected: the Bugais Dispatcher code orders the queue by
+severity, then status, then newest (`Incident::scopeOrderByDispatchPriority`),
+so newest-first is no longer in place. The TASK3 owner should confirm which
+order is wanted.
+
+Item 9 ("Mark as unread") was kept.
 
 ## Items
 

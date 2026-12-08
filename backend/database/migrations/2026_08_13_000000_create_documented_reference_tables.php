@@ -30,7 +30,7 @@ return new class extends Migration
                 continue;
             }
 
-            Schema::create($tableName, function (Blueprint $table) use ($label): void {
+            Schema::create($tableName, function (Blueprint $table): void {
                 $table->id();
                 $table->string('name', 20)->unique();
                 $table->unsignedInteger('sort_order')->unique();

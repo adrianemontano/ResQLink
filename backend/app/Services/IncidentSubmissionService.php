@@ -6,13 +6,15 @@ use App\Models\Incident;
 use App\Models\IncidentHistory;
 use App\Models\User;
 use App\Notifications\NewIncidentReportedNotification;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 
 class IncidentSubmissionService
 {
-    public function __construct(private IncidentSeverityService $severityService) {}
+    public function __construct(
+        private IncidentSeverityService $severityService,
+        private IncidentPhotoService $photoService,
+    ) {}
 
     public function submit(array $data, User $reporter, ?User $volunteer = null): Incident
     {
@@ -57,28 +59,8 @@ class IncidentSubmissionService
                 'changed_at' => now(),
             ]);
 
-            $uploads = [];
-            if ($photo instanceof UploadedFile) {
-                $uploads[] = $photo;
-            }
-            foreach (is_array($mediaFiles) ? $mediaFiles : [] as $file) {
-                if ($file instanceof UploadedFile) {
-                    $uploads[] = $file;
-                }
-            }
-
-            foreach ($uploads as $file) {
-                $mime = $file->getMimeType() ?: 'image/jpeg';
-                $mediaType = str_starts_with($mime, 'video/') ? 'video' : 'image';
-                $path = $file->store('incident-photos', 'local');
-                $incident->photos()->create([
-                    'file_path' => $path,
-                    'original_name' => $file->getClientOriginalName(),
-                    'mime_type' => $mime,
-                    'media_type' => $mediaType,
-                    'size' => $file->getSize(),
-                ]);
-            }
+            // The camera photo first, then any additional photos or videos.
+            $this->photoService->attachAll($incident, [$photo, ...(is_array($mediaFiles) ? $mediaFiles : [])]);
 
             return $incident;
         });
