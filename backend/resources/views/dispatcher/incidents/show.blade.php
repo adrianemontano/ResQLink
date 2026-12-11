@@ -340,10 +340,11 @@
                         </div>
                         <div id="history-notes-edit-error" class="status-modal-error" role="alert" hidden></div>
                         <div class="status-modal-actions">
+                            {{-- Dismiss buttons on the left, main action on the right, as in every modal. --}}
+                            <button type="button" id="history-notes-close-btn" class="button secondary dispatcher-view-button" data-modal-dismiss>Close</button>
+                            <button type="button" id="history-notes-cancel-btn" class="button secondary dispatcher-view-button" hidden>Cancel</button>
                             <button type="button" id="history-notes-edit-btn" class="button dispatcher-view-button">Edit</button>
                             <button type="button" id="history-notes-save-btn" class="button dispatcher-view-button status-confirm-button" hidden>Save</button>
-                            <button type="button" id="history-notes-cancel-btn" class="button secondary dispatcher-view-button" hidden>Cancel</button>
-                            <button type="button" id="history-notes-close-btn" class="button secondary dispatcher-view-button" data-modal-dismiss>Close</button>
                         </div>
                     </section>
                 </div>
