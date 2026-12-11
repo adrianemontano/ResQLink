@@ -23,7 +23,7 @@
     <link rel="stylesheet" href="{{ asset('css/resqlink-responsive.css') }}?v=20261204-merge">
     <link rel="stylesheet" href="{{ asset('css/resqlink-layout-scroll.css') }}?v=20261202-sidebar-scroll">
     <link rel="stylesheet" href="{{ asset('css/account.css') }}?v=20261204-redesign">
-    <link rel="stylesheet" href="{{ asset('css/user-profile-picture.css') }}?v=20261204-redesign">
+    <link rel="stylesheet" href="{{ asset('css/user-profile-picture.css') }}?v=20261211-buttons">
     <link rel="stylesheet" href="{{ asset('css/resqlink-profile-forms.css') }}?v=20261211-buttons">
     <link rel="stylesheet" href="{{ asset('css/resqlink-forms.css') }}?v=20261204-merge">
     <link rel="stylesheet" href="{{ asset('css/resqlink-footer.css') }}?v=20261123">
