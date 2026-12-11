@@ -2,10 +2,13 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\LimitsIncidentMedia;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreIncidentRequest extends FormRequest
 {
+    use LimitsIncidentMedia;
+
     public function authorize(): bool
     {
         $user = $this->user();
