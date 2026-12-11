@@ -79,7 +79,7 @@
 
             <div class="status-modal-actions">
                 <a href="{{ route('dispatcher.incidents.show', $incident) }}" class="button secondary dispatcher-view-button">Cancel</a>
-                <button type="submit" class="button secondary dispatcher-view-button" id="confirm-dispatch-btn">Confirm Dispatch</button>
+                <button type="submit" class="button dispatcher-view-button" id="confirm-dispatch-btn">Confirm Dispatch</button>
             </div>
         </form>
     </section>

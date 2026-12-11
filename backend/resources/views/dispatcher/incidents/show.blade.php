@@ -117,7 +117,7 @@
                         <p>This incident is now complete. Its status, dispatch, and activity notes can no longer be edited.</p>
                         <div class="status-modal-actions">
                             <button type="button" class="button secondary dispatcher-view-button" data-completion-dismiss>Continue viewing</button>
-                            <a class="button secondary dispatcher-view-button" href="{{ route('dispatcher.incidents.index') }}">Back to incidents</a>
+                            <a class="button dispatcher-view-button" href="{{ route('dispatcher.incidents.index') }}">Back to incidents</a>
                         </div>
                     </section>
                 </div>
@@ -168,7 +168,7 @@
                             <div id="status-modal-error" class="status-modal-error" role="alert" @if (! $errors->has('status')) hidden @endif>@error('status'){{ $message }}@enderror</div>
                             <div class="status-modal-actions">
                                 <button type="button" class="button secondary dispatcher-view-button" data-modal-dismiss>Cancel</button>
-                                <button id="status-confirm-button" type="submit" class="button secondary dispatcher-view-button status-confirm-button">Confirm</button>
+                                <button id="status-confirm-button" type="submit" class="button dispatcher-view-button status-confirm-button">Confirm</button>
                             </div>
                         </form>
                     </section>
@@ -217,7 +217,7 @@
                             <div id="update-modal-error" class="status-modal-error" role="alert" @if (! $errors->has('update')) hidden @endif>@error('update'){{ $message }}@enderror</div>
                             <div class="status-modal-actions">
                                 <button type="button" class="button secondary dispatcher-view-button" data-modal-dismiss>Cancel</button>
-                                <button id="update-confirm-button" type="submit" class="button secondary dispatcher-view-button status-confirm-button">Update</button>
+                                <button id="update-confirm-button" type="submit" class="button dispatcher-view-button status-confirm-button">Update</button>
                             </div>
                         </form>
                     </section>
@@ -340,8 +340,8 @@
                         </div>
                         <div id="history-notes-edit-error" class="status-modal-error" role="alert" hidden></div>
                         <div class="status-modal-actions">
-                            <button type="button" id="history-notes-edit-btn" class="button secondary dispatcher-view-button">Edit</button>
-                            <button type="button" id="history-notes-save-btn" class="button secondary dispatcher-view-button status-confirm-button" hidden>Save</button>
+                            <button type="button" id="history-notes-edit-btn" class="button dispatcher-view-button">Edit</button>
+                            <button type="button" id="history-notes-save-btn" class="button dispatcher-view-button status-confirm-button" hidden>Save</button>
                             <button type="button" id="history-notes-cancel-btn" class="button secondary dispatcher-view-button" hidden>Cancel</button>
                             <button type="button" id="history-notes-close-btn" class="button secondary dispatcher-view-button" data-modal-dismiss>Close</button>
                         </div>
