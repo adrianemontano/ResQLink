@@ -3,18 +3,20 @@
 namespace App\Http\Controllers\Dispatcher;
 
 use App\Http\Controllers\Controller;
+use App\Http\Responses\IncidentMediaResponse;
 use App\Models\Incident;
 use App\Models\IncidentPhoto;
-use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class IncidentPhotoController extends Controller
 {
     /**
-     * Securely stream an incident photo to authenticated dispatchers and admins.
+     * Securely send an incident photo or video to authenticated dispatchers and
+     * admins, with Range support so videos stream instead of downloading whole.
      */
-    public function show(Incident $incident, IncidentPhoto $photo): StreamedResponse|Response
+    public function show(Incident $incident, IncidentPhoto $photo): BinaryFileResponse
     {
         if ($photo->incident_id !== $incident->id) {
             abort(404);
@@ -24,15 +26,7 @@ class IncidentPhotoController extends Controller
             abort(404, 'Photo file not found on disk.');
         }
 
-        if (! Storage::disk('local')->exists($photo->file_path)) {
-            abort(404, 'Photo file not found on disk.');
-        }
-
-        return Storage::disk('local')->response(
-            $photo->file_path,
-            $photo->original_name ?? 'incident-photo.jpg',
-            ['Content-Type' => $photo->mime_type ?: 'image/jpeg'],
-        );
+        return IncidentMediaResponse::inline($photo);
     }
 
     /**

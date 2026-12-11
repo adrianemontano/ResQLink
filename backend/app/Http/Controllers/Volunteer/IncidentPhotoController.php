@@ -4,10 +4,11 @@ namespace App\Http\Controllers\Volunteer;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Volunteer\Concerns\AuthorizesVolunteerIncident;
+use App\Http\Responses\IncidentMediaResponse;
 use App\Models\Incident;
 use App\Models\IncidentPhoto;
 use Illuminate\Support\Facades\Storage;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
  * Streams an incident photo or video back to the volunteer who reported the
@@ -18,15 +19,11 @@ class IncidentPhotoController extends Controller
 {
     use AuthorizesVolunteerIncident;
 
-    public function show(Incident $incident, IncidentPhoto $photo): StreamedResponse
+    public function show(Incident $incident, IncidentPhoto $photo): BinaryFileResponse
     {
         $this->authorizePhoto($incident, $photo);
 
-        return Storage::disk('local')->response(
-            $photo->file_path,
-            $photo->original_name ?? 'incident-photo.jpg',
-            ['Content-Type' => $photo->mime_type ?: 'image/jpeg'],
-        );
+        return IncidentMediaResponse::inline($photo);
     }
 
 
