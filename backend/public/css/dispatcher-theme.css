@@ -9,34 +9,6 @@
     --bs-link-hover-color: var(--dispatcher-link-hover);
 }
 
-.dispatcher-ui .dashboard-main .button:not(.secondary):not(.danger),
-.dispatcher-ui .dashboard-main button:not([class]):not([style]),
-.dispatcher-ui .dashboard-main .btn-primary,
-.dispatcher-ui .dashboard-main .btn-info,
-.dispatcher-ui .dashboard-main .btn-outline-info {
-    background: var(--dispatcher-primary);
-    border-color: var(--dispatcher-primary);
-    color: var(--dispatcher-primary-text);
-}
-
-.dispatcher-ui .dashboard-main .button:not(.secondary):not(.danger):hover,
-.dispatcher-ui .dashboard-main button:not([class]):not([style]):hover,
-.dispatcher-ui .dashboard-main .btn-primary:hover,
-.dispatcher-ui .dashboard-main .btn-info:hover {
-    background: var(--dispatcher-primary-hover);
-    border-color: var(--dispatcher-primary-hover);
-    color: var(--surface);
-}
-
-.dispatcher-ui .dashboard-main .button:not(.secondary):not(.danger):active,
-.dispatcher-ui .dashboard-main button:not([class]):not([style]):active,
-.dispatcher-ui .dashboard-main .btn-primary:active,
-.dispatcher-ui .dashboard-main .btn-info:active {
-    background: var(--dispatcher-primary-active);
-    border-color: var(--dispatcher-primary-active);
-    color: var(--surface);
-}
-
 .dispatcher-ui .dashboard-main .button:not(.secondary):not(.danger):focus-visible,
 .dispatcher-ui .dashboard-main button:not([class]):not([style]):focus-visible,
 .dispatcher-ui .dashboard-main .btn-primary:focus-visible,
@@ -45,23 +17,6 @@
 .dispatcher-ui .dashboard-main .btn:focus-visible {
     box-shadow: var(--focus-ring);
     outline: none;
-}
-
-.dispatcher-ui .dashboard-main .button:not(.secondary):not(.danger):disabled,
-.dispatcher-ui .dashboard-main button:not([class]):not([style]):disabled,
-.dispatcher-ui .dashboard-main .btn-primary:disabled,
-.dispatcher-ui .dashboard-main .btn-info:disabled,
-.dispatcher-ui .dashboard-main .btn-outline-info:disabled,
-.dispatcher-ui .dashboard-main .btn-primary.disabled,
-.dispatcher-ui .dashboard-main .btn-info.disabled,
-.dispatcher-ui .dashboard-main .btn-outline-primary.disabled,
-.dispatcher-ui .dashboard-main .btn-outline-info.disabled,
-.dispatcher-ui .dashboard-main .btn:disabled {
-    background: var(--dispatcher-disabled-bg);
-    border-color: var(--dispatcher-disabled-border);
-    color: var(--dispatcher-disabled-text);
-    filter: none;
-    opacity: 1;
 }
 
 .dispatcher-ui .dashboard-main a:not(.button):not(.status-filter-chip):not(.rql-page-btn):not(.admin-team-name-link) {
@@ -301,24 +256,14 @@
 .dispatcher-ui .dashboard-main .button:not(.disabled):not(.admin-document-action):hover,
 .dispatcher-ui .dashboard-main .button:not(.secondary):not(.danger):not(.disabled):hover,
 .dispatcher-ui .dashboard-main button:not(:disabled):not(.notification-bell-btn):not(.dispatcher-dropdown-trigger):not(.dispatcher-dropdown-option):not(.status-dropdown-item):not(.admin-document-action):not([class*="maplibregl-ctrl"]):hover,
-.dispatcher-ui .dashboard-main .btn:not(:disabled):not(.disabled):hover {
-    background: var(--accent-light) !important;
-    border-color: var(--tangelo) !important;
-    box-shadow: inset 0 0 0 1px var(--tangelo) !important;
-    color: var(--rosewood) !important;
-    text-decoration: none !important;
+.dispatcher-ui .dashboard-main .btn:not(:disabled):not(.disabled):hover {    text-decoration: none !important;
     transform: none !important;
 }
 
 .dispatcher-ui .dashboard-main .button:not(.admin-document-action):active,
 .dispatcher-ui .dashboard-main .button:not(.secondary):not(.danger):not(.disabled):active,
 .dispatcher-ui .dashboard-main button:not(:disabled):not(.notification-bell-btn):not(.dispatcher-dropdown-trigger):not(.dispatcher-dropdown-option):not(.status-dropdown-item):not(.admin-document-action):not([class*="maplibregl-ctrl"]):active,
-.dispatcher-ui .dashboard-main .btn:not(:disabled):not(.disabled):active {
-    background: var(--accent-light) !important;
-    border-color: var(--tangelo) !important;
-    box-shadow: inset 0 0 0 1px var(--tangelo) !important;
-    color: var(--rosewood) !important;
-    transform: none !important;
+.dispatcher-ui .dashboard-main .btn:not(:disabled):not(.disabled):active {    transform: none !important;
 }
 
 .dispatcher-ui .dashboard-main .button:focus-visible,
