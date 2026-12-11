@@ -227,10 +227,8 @@ table { box-sizing: border-box; max-width: 100%; }
     }
     .card .header-row h2 { flex: 1 1 auto !important; font-size: 15px !important; min-width: 0 !important; white-space: nowrap !important; }
     .dispatcher-view-button, .header-row a.dispatcher-view-button {
-        align-items: center !important; border-radius: 6px !important; display: inline-flex !important;
-        flex-shrink: 0 !important; font-size: 12.5px !important; font-weight: 600 !important;
-        height: 32px !important; justify-content: center !important; min-height: 32px !important;
-        padding: 6px 12px !important; white-space: nowrap !important; width: auto !important;
+        align-items: center !important; display: inline-flex !important;
+        flex-shrink: 0 !important; justify-content: center !important; white-space: nowrap !important; width: auto !important;
     }
 
     /* Horizontally scrollable filter chips */
@@ -289,10 +287,7 @@ table { box-sizing: border-box; max-width: 100%; }
     /* General buttons (excludes icon buttons & pagination) */
     button:not(.mobile-menu-toggle):not(.notification-bell-btn):not(.sidebar-close):not(.rql-page-btn):not(.map-status-pill):not(.photo-lightbox-close):not(.password-toggle),
     .button:not(.dispatcher-view-button):not(.rql-page-btn),
-    input[type="submit"] {
-        border-radius: 8px !important; box-sizing: border-box !important; font-size: 13px !important;
-        font-weight: 600 !important; height: 36px !important; min-height: 36px !important;
-        padding: 6px 14px !important;
+    input[type="submit"] { box-sizing: border-box !important;
     }
     .form-grid { gap: 12px !important; grid-template-columns: 1fr !important; }
     .form-actions { flex-direction: column; gap: 8px; }
