@@ -108,3 +108,42 @@ button.danger,
     stroke: currentColor;
 }
 
+/* Shape and size ---------------------------------------------------------
+ * The Volunteer button design, for every role:
+ *   Standard — 40px high, 0 16px padding, 6px corners, 1px border, 14px/500.
+ *   Small    — 32px high, 0 12px padding, 13px; for buttons in table rows,
+ *              `.sm` buttons, and dense spots (notification list, inline
+ *              links in the dispatch form).
+ * Modal buttons use the standard size, as in the Volunteer confirm dialog.
+ * The auth page button (.auth-submit) and the remove-external "×" keep their
+ * own size. */
+:is(.button, button.primary, button.secondary, button.danger, button:not([class]), .rq-btn-maroon, .rq-btn-cancel, .btn-status-action, .btn-primary-status, .btn-dispatch-team, .btn-add-update, .btn-status-dropdown, .btn-manage-teams, .notification-read-button, .history-notes-view-btn, .show-busy-link, .add-external-team-link, .add-another-external, .btn-toggle-external, .view-all-teams-btn, .notification-mark-all) {
+    align-items: center !important;
+    border-radius: var(--radius-sm) !important;
+    border-style: solid !important;
+    border-width: 1px !important;
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    font-family: var(--font-body) !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    gap: var(--space-2) !important;
+    height: var(--control-height) !important;
+    justify-content: center !important;
+    letter-spacing: .01em !important;
+    line-height: 1 !important;
+    min-height: var(--control-height) !important;
+    padding: 0 var(--space-4) !important;
+    text-decoration: none !important;
+    text-transform: none !important;
+    white-space: nowrap !important;
+}
+
+:is(td, .button.sm, button.sm) :is(.button, button.primary, button.secondary, button.danger, button:not([class]), .history-notes-view-btn),
+:is(.button.sm, button.sm),
+:is(.notification-read-button, .notification-mark-all, .show-busy-link, .add-external-team-link, .add-another-external, .btn-toggle-external, .view-all-teams-btn) {
+    font-size: 13px !important;
+    height: var(--control-height-sm) !important;
+    min-height: var(--control-height-sm) !important;
+    padding: 0 var(--space-3) !important;
+}

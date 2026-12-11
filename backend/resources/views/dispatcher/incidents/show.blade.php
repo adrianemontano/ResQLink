@@ -368,5 +368,5 @@
 @push('styles')
     @include('dispatcher.incidents.partials.status-styles')
     <link rel="stylesheet" href="{{ asset('css/dispatcher-incident-history.css') }}?v=20261128-3">
-    <link rel="stylesheet" href="{{ asset('css/dispatcher-incident-ui.css') }}?v=20261130-2">
+    <link rel="stylesheet" href="{{ asset('css/dispatcher-incident-ui.css') }}?v=20261211-shape">
 @endpush

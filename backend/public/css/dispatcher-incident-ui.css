@@ -89,13 +89,8 @@
 .dispatcher-ui .dashboard-main .incident-details-card .status-actions-row button.btn-status-dropdown,
 .dispatcher-ui .dashboard-main .incident-details-card .status-actions-row button.btn-add-update {
     box-sizing: border-box;
-    border-radius: 10px !important;
     flex: 0 0 auto !important;
-    font-size: 14px !important;
-    height: 44px !important;
     max-width: 100%;
-    min-height: 44px !important;
-    padding: 0 14px !important;
 }
 
 .dispatcher-ui .dashboard-main .incident-details-card .status-actions-row button.btn-status-dropdown {
