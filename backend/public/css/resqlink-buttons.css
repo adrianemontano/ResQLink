@@ -1,0 +1,110 @@
+/* ResQLink buttons: one colour system for every role.
+ *
+ * Admin, Dispatcher, and Volunteer pages (and their modals) all use the
+ * Volunteer button colours:
+ *   Primary   — sangria fill, white text; hover/active rosewood.
+ *   Secondary — white, control border, rosewood text; hover light grey with a
+ *               sangria border.
+ *   Danger    — white, red border and text; hover red fill, white text.
+ * Modals follow the Volunteer confirm dialog: Cancel = secondary,
+ * Confirm = primary (Danger for destructive confirmations).
+ *
+ * Loaded last in layouts/app.blade.php. Colours use !important because older
+ * role and modal stylesheets set button colours with high-specificity rules;
+ * sizes and spacing still come from those stylesheets. Icon-only controls
+ * (bell, sidebar, map, pagination, dropdowns, close and eye buttons) are not
+ * listed here and keep their own styles. */
+
+:root {
+    --btn-primary-bg: var(--sangria);
+    --btn-primary-bg-hover: var(--rosewood);
+    --btn-primary-text: #FFFFFF;
+    --btn-secondary-bg: #FFFFFF;
+    --btn-secondary-bg-hover: var(--gray-100);
+    --btn-secondary-border: var(--control-border);
+    --btn-secondary-border-hover: var(--sangria);
+    --btn-secondary-text: var(--rosewood);
+    --btn-danger-color: var(--maximum-red);
+}
+
+/* Primary ---------------------------------------------------------------- */
+.button:not(.secondary):not(.danger),
+button.primary,
+button:not([class]),
+.rq-btn-maroon,
+.btn-status-action,
+.btn-primary-status,
+.btn-dispatch-team,
+.auth-submit {
+    background: var(--btn-primary-bg) !important;
+    border-color: var(--btn-primary-bg) !important;
+    box-shadow: none !important;
+    color: var(--btn-primary-text) !important;
+}
+
+:is(.button:not(.secondary):not(.danger), button.primary, button:not([class]), .rq-btn-maroon, .btn-status-action, .btn-primary-status, .btn-dispatch-team, .auth-submit):is(:hover, :active):not(:disabled):not(.disabled) {
+    background: var(--btn-primary-bg-hover) !important;
+    border-color: var(--btn-primary-bg-hover) !important;
+    color: var(--btn-primary-text) !important;
+}
+
+/* Secondary -------------------------------------------------------------- */
+.button.secondary,
+button.secondary,
+.rq-btn-cancel,
+.btn-add-update,
+.btn-status-dropdown,
+.btn-manage-teams,
+.notification-read-button,
+.history-notes-view-btn,
+.show-busy-link,
+.add-external-team-link,
+.add-another-external,
+.btn-toggle-external,
+.view-all-teams-btn,
+.notification-mark-all {
+    background: var(--btn-secondary-bg) !important;
+    border-color: var(--btn-secondary-border) !important;
+    box-shadow: none !important;
+    color: var(--btn-secondary-text) !important;
+}
+
+:is(.button.secondary, button.secondary, .rq-btn-cancel, .btn-add-update, .btn-status-dropdown, .btn-manage-teams, .notification-read-button, .history-notes-view-btn, .show-busy-link, .add-external-team-link, .add-another-external, .btn-toggle-external, .view-all-teams-btn, .notification-mark-all):is(:hover, :active, [aria-expanded="true"]):not(:disabled):not(.disabled) {
+    background: var(--btn-secondary-bg-hover) !important;
+    border-color: var(--btn-secondary-border-hover) !important;
+    color: var(--btn-secondary-text) !important;
+}
+
+/* Danger ----------------------------------------------------------------- */
+.button.danger,
+button.danger,
+.btn-remove-external {
+    background: #FFFFFF !important;
+    border-color: var(--btn-danger-color) !important;
+    box-shadow: none !important;
+    color: var(--btn-danger-color) !important;
+}
+
+:is(.button.danger, button.danger, .btn-remove-external):is(:hover, :active):not(:disabled):not(.disabled) {
+    background: var(--btn-danger-color) !important;
+    border-color: var(--btn-danger-color) !important;
+    color: #FFFFFF !important;
+}
+
+/* Shared states ---------------------------------------------------------- */
+:is(.button, button.primary, button.secondary, button.danger, button:not([class]), .rq-btn-maroon, .rq-btn-cancel, .btn-status-action, .btn-primary-status, .btn-dispatch-team, .btn-add-update, .btn-status-dropdown, .btn-manage-teams, .notification-read-button, .history-notes-view-btn, .show-busy-link, .add-external-team-link, .add-another-external, .btn-toggle-external, .view-all-teams-btn, .notification-mark-all, .btn-remove-external, .auth-submit):is(:disabled, .disabled, [aria-disabled="true"]) {
+    cursor: not-allowed;
+    filter: grayscale(.35);
+    opacity: .58;
+}
+
+:is(.button, button.primary, button.secondary, button.danger, button:not([class]), .rq-btn-maroon, .rq-btn-cancel, .btn-status-action, .btn-primary-status, .btn-dispatch-team, .btn-add-update, .btn-status-dropdown, .btn-manage-teams, .notification-read-button, .history-notes-view-btn, .show-busy-link, .add-external-team-link, .add-another-external, .btn-toggle-external, .view-all-teams-btn, .notification-mark-all, .btn-remove-external, .auth-submit):focus-visible {
+    box-shadow: var(--focus-ring) !important;
+    outline: none;
+}
+
+/* Text inside icon buttons follows the button colour. */
+:is(.button, .rq-btn-maroon, .rq-btn-cancel) svg {
+    stroke: currentColor;
+}
+
