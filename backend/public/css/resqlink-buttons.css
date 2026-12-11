@@ -13,7 +13,8 @@
  * role and modal stylesheets set button colours with high-specificity rules;
  * sizes and spacing still come from those stylesheets. Icon-only controls
  * (bell, sidebar, map, pagination, dropdowns, close and eye buttons) are not
- * listed here and keep their own styles. */
+ * listed here and keep their own styles. The sidebar Logout button (a plain
+ * <button> in .sidebar-footer) keeps its sidebar design. */
 
 :root {
     --btn-primary-bg: var(--sangria);
@@ -30,7 +31,7 @@
 /* Primary ---------------------------------------------------------------- */
 .button:not(.secondary):not(.danger),
 button.primary,
-button:not([class]),
+button:not([class]):not(.sidebar-footer *),
 .rq-btn-maroon,
 .btn-status-action,
 .btn-primary-status,
@@ -42,7 +43,7 @@ button:not([class]),
     color: var(--btn-primary-text) !important;
 }
 
-:is(.button:not(.secondary):not(.danger), button.primary, button:not([class]), .rq-btn-maroon, .btn-status-action, .btn-primary-status, .btn-dispatch-team, .auth-submit):is(:hover, :active):not(:disabled):not(.disabled) {
+:is(.button:not(.secondary):not(.danger), button.primary, button:not([class]):not(.sidebar-footer *), .rq-btn-maroon, .btn-status-action, .btn-primary-status, .btn-dispatch-team, .auth-submit):is(:hover, :active):not(:disabled):not(.disabled) {
     background: var(--btn-primary-bg-hover) !important;
     border-color: var(--btn-primary-bg-hover) !important;
     color: var(--btn-primary-text) !important;
@@ -92,13 +93,13 @@ button.danger,
 }
 
 /* Shared states ---------------------------------------------------------- */
-:is(.button, button.primary, button.secondary, button.danger, button:not([class]), .rq-btn-maroon, .rq-btn-cancel, .btn-status-action, .btn-primary-status, .btn-dispatch-team, .btn-add-update, .btn-status-dropdown, .btn-manage-teams, .notification-read-button, .history-notes-view-btn, .show-busy-link, .add-external-team-link, .add-another-external, .btn-toggle-external, .view-all-teams-btn, .notification-mark-all, .btn-remove-external, .auth-submit):is(:disabled, .disabled, [aria-disabled="true"]) {
+:is(.button, button.primary, button.secondary, button.danger, button:not([class]):not(.sidebar-footer *), .rq-btn-maroon, .rq-btn-cancel, .btn-status-action, .btn-primary-status, .btn-dispatch-team, .btn-add-update, .btn-status-dropdown, .btn-manage-teams, .notification-read-button, .history-notes-view-btn, .show-busy-link, .add-external-team-link, .add-another-external, .btn-toggle-external, .view-all-teams-btn, .notification-mark-all, .btn-remove-external, .auth-submit):is(:disabled, .disabled, [aria-disabled="true"]) {
     cursor: not-allowed;
     filter: grayscale(.35);
     opacity: .58;
 }
 
-:is(.button, button.primary, button.secondary, button.danger, button:not([class]), .rq-btn-maroon, .rq-btn-cancel, .btn-status-action, .btn-primary-status, .btn-dispatch-team, .btn-add-update, .btn-status-dropdown, .btn-manage-teams, .notification-read-button, .history-notes-view-btn, .show-busy-link, .add-external-team-link, .add-another-external, .btn-toggle-external, .view-all-teams-btn, .notification-mark-all, .btn-remove-external, .auth-submit):focus-visible {
+:is(.button, button.primary, button.secondary, button.danger, button:not([class]):not(.sidebar-footer *), .rq-btn-maroon, .rq-btn-cancel, .btn-status-action, .btn-primary-status, .btn-dispatch-team, .btn-add-update, .btn-status-dropdown, .btn-manage-teams, .notification-read-button, .history-notes-view-btn, .show-busy-link, .add-external-team-link, .add-another-external, .btn-toggle-external, .view-all-teams-btn, .notification-mark-all, .btn-remove-external, .auth-submit):focus-visible {
     box-shadow: var(--focus-ring) !important;
     outline: none;
 }
@@ -117,7 +118,7 @@ button.danger,
  * Modal buttons use the standard size, as in the Volunteer confirm dialog.
  * The auth page button (.auth-submit) and the remove-external "×" keep their
  * own size. */
-:is(.button, button.primary, button.secondary, button.danger, button:not([class]), .rq-btn-maroon, .rq-btn-cancel, .btn-status-action, .btn-primary-status, .btn-dispatch-team, .btn-add-update, .btn-status-dropdown, .btn-manage-teams, .notification-read-button, .history-notes-view-btn, .show-busy-link, .add-external-team-link, .add-another-external, .btn-toggle-external, .view-all-teams-btn, .notification-mark-all) {
+:is(.button, button.primary, button.secondary, button.danger, button:not([class]):not(.sidebar-footer *), .rq-btn-maroon, .rq-btn-cancel, .btn-status-action, .btn-primary-status, .btn-dispatch-team, .btn-add-update, .btn-status-dropdown, .btn-manage-teams, .notification-read-button, .history-notes-view-btn, .show-busy-link, .add-external-team-link, .add-another-external, .btn-toggle-external, .view-all-teams-btn, .notification-mark-all) {
     align-items: center !important;
     border-radius: var(--radius-sm) !important;
     border-style: solid !important;
@@ -139,7 +140,7 @@ button.danger,
     white-space: nowrap !important;
 }
 
-:is(td, .button.sm, button.sm) :is(.button, button.primary, button.secondary, button.danger, button:not([class]), .history-notes-view-btn),
+:is(td, .button.sm, button.sm) :is(.button, button.primary, button.secondary, button.danger, button:not([class]):not(.sidebar-footer *), .history-notes-view-btn),
 :is(.button.sm, button.sm),
 :is(.notification-read-button, .notification-mark-all, .show-busy-link, .add-external-team-link, .add-another-external, .btn-toggle-external, .view-all-teams-btn) {
     font-size: 13px !important;
@@ -147,3 +148,4 @@ button.danger,
     min-height: var(--control-height-sm) !important;
     padding: 0 var(--space-3) !important;
 }
+

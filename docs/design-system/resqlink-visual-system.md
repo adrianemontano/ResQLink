@@ -98,7 +98,9 @@ Every role uses the Volunteer button colours, defined once in
 - New button-like classes must be added to the Primary, Secondary, or Danger
   list in `resqlink-buttons.css`; do not set button colours in page CSS.
   Icon-only controls (bell, sidebar, map, pagination, dropdowns, close and eye
-  buttons) keep their own styles.
+  buttons) keep their own styles. The sidebar **Logout** button also keeps its own design
+  (transparent with a light outline on the dark sidebar, 36px); it is excluded
+  from the shared rules with `:not(.sidebar-footer *)`.
 
 ## Brand Identity and Sidebar Assets
 
