@@ -106,15 +106,11 @@ class AdminIncidentReportXlsxExporter
             ['Received Incidents', $report['incidentCounts']['received']],
             ['Dispatched Incidents', $report['incidentCounts']['dispatched']],
             ['Completed Incidents', $report['incidentCounts']['completed']],
-            ['Archived Incidents', $report['incidentCounts']['archived']],
-            ['Average Time to Receive', $report['responseMetrics']['avgReceiveMinutes'] === null ? 'N/A' : $report['responseMetrics']['avgReceiveMinutes'].' min'],
-            ['Average Time to Dispatch', $report['responseMetrics']['avgDispatchMinutes'] === null ? 'N/A' : $report['responseMetrics']['avgDispatchMinutes'].' min'],
-            ['Average Time to Complete', $report['responseMetrics']['avgCompleteMinutes'] === null ? 'N/A' : $report['responseMetrics']['avgCompleteMinutes'].' min'],
         ];
-        $metricColumns = [[1, 2], [4, 5], [7, 8]];
+        $metricColumns = [[1, 2], [4, 5]];
         foreach ($metrics as $index => [$label, $value]) {
-            $row = 9 + (intdiv($index, 3) * 2);
-            [$start, $end] = $metricColumns[$index % 3];
+            $row = 9 + (intdiv($index, 2) * 2);
+            [$start, $end] = $metricColumns[$index % 2];
             $this->mergedRow($rows, $merges, $row, $start, $end, $label, 7);
             $this->mergedRow($rows, $merges, $row + 1, $start, $end, $value, 8);
         }
@@ -122,7 +118,6 @@ class AdminIncidentReportXlsxExporter
         $panels = [
             ['Incidents by Category', $report['byCategory'], 1, 2],
             ['Incidents by Status', $report['byStatus'], 4, 5],
-            ['Incidents by Severity', $report['bySeverity'], 7, 8],
         ];
         $distributionEnd = 15;
         foreach ($panels as [$title, $values, $start, $end]) {
@@ -133,7 +128,6 @@ class AdminIncidentReportXlsxExporter
         $secondaryPanels = [
             ['Incident Trends by '.$this->trendUnit($report['period']), $this->trendRows($report), 1, 2],
             ['Incidents by Barangay', $report['byBarangay'], 4, 5],
-            ['Dispatches by Response Team', $report['byTeam'], 7, 8],
         ];
         $secondaryStart = $distributionEnd + 3;
         foreach ($secondaryPanels as [$title, $values, $start, $end]) {

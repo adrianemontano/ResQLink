@@ -12,16 +12,7 @@
         'legend' => 'Incidents', 'unit' => 'incidents',
     ])
     @include('admin.reports.partials.visual-chart-card', [
-        'title' => 'Incidents by Severity', 'type' => 'bar', 'series' => $severityChartData,
-        'legend' => 'Incidents', 'unit' => 'incidents', 'colorMode' => 'severity',
-    ])
-    @include('admin.reports.partials.visual-chart-card', [
         'title' => 'Incidents by Barangay', 'type' => 'horizontal-bar', 'series' => $barangayChartData,
         'legend' => 'Incidents', 'unit' => 'incidents',
-    ])
-    @include('admin.reports.partials.visual-chart-card', [
-        'title' => 'Dispatches by Response Team', 'type' => 'bar', 'series' => $teamChartData,
-        'legend' => 'Dispatches', 'unit' => 'dispatches', 'available' => $teamDispatchesAvailable,
-        'colorMode' => 'dispatch',
     ])
 </div>

@@ -25,7 +25,7 @@ retains it. Volunteer navigation remains unchanged.
 | --- | --- | --- |
 | `admin.incidents.index` | `GET /admin/incidents` | Searchable, filterable, paginated record log |
 | `admin.incidents.show` | `GET /admin/incidents/{incident}` | Read-only detail with status history |
-| `admin.reports.index` | `GET /admin/reports` | Daily, weekly, and monthly report summaries |
+| `admin.reports.index` | `GET /admin/reports` | Daily, weekly, and monthly incident reports |
 | `admin.reports.export` | `GET /admin/reports/export?format=csv` (or `xlsx` / `pdf`) | CSV, Excel, or PDF download of the selected report and matching incidents |
 
 ## Incident records
@@ -96,62 +96,45 @@ the dispatcher views so both workspaces display identical values.
 `GET /admin/reports` accepts `report_type`, `period`, `start_date`, `end_date`,
 and the advanced incident filters. Incident Category, Incident Status, Severity,
 Barangay, and Response Team accept multiple selections; Incident ID or keyword
-search matches existing incident and reporter fields. Report types are Incident
-Summary, Incident Details, Dispatch Performance, Response Time Analysis, and
-Incident Trends.
-Periods are daily, weekly, monthly, quarterly, yearly, or custom. Start and end
-dates are inclusive; the end date must not precede the start date. Missing dates
-default to the selected period containing today's Asia/Manila date. The legacy
-`date=YYYY-MM-DD` parameter remains supported and selects the corresponding
-daily, weekly, monthly, quarterly, or yearly range.
+search matches existing incident and reporter fields. Report types are Daily Incident Report, Weekly Incident Report, and Monthly
+Incident Report. The selected report type determines the date range: daily
+covers one calendar day, weekly covers Monday through Sunday, and monthly covers
+the full calendar month of the selected date.
 The report type and period selectors use the shared dropdown component. Advanced
 filters use the existing form colors, typography, borders, and checkbox tokens.
 
 Reports explicitly use `Asia/Manila` for date selection, window boundaries, and
 incident time display; the application-wide timezone setting is unchanged.
 Database queries use a start-inclusive/end-exclusive window, with the end
-boundary set to midnight after the selected end date. Daily, weekly,
-monthly, quarterly, and yearly selections also set their matching date range
-presets from the selected start-date anchor; admins can refine the start and end
-dates afterward. Daily, weekly, monthly, and custom trend results retain daily
-counts; quarterly and yearly trend results group by month. The page displays
-the timezone and window boundaries. Queries use `reported_at`, falling back to
-`created_at` for legacy incidents where `reported_at` is null.
+boundary set to midnight after the selected end date. The date parameter anchors
+the period: daily uses the selected date, weekly uses the Monday–Sunday week
+containing the date, and monthly uses the full month containing the date.
+Queries use `reported_at`, falling back to `created_at` for legacy incidents
+where `reported_at` is null.
 
-Reports calculate total incidents and distributions by category, barangay, and
-status and severity from persisted incidents in the selected window. The page
-also shows total, active, received, dispatched, completed, and archived incident
-counts plus response-time averages and team dispatch counts. Every KPI uses the
-same date and filter scope as the report. Active is the filtered total less
-completed; the existing admin records scope treats Completed incidents as
-archived/history, so the completed and archived counts are equal. Response-time
-averages use only valid recorded timestamp pairs, and an unavailable average is
-shown as a dash. Daily, weekly, monthly, and custom frequency uses
-calendar dates; quarterly and yearly frequency uses months. Empty buckets are
-included as zero totals, and an empty window returns an explicit empty state.
+Reports calculate distributions by category, barangay, and status from persisted
+incidents in the selected window. The page also shows total, active, received,
+dispatched, and completed incident counts. Every count uses the same date and
+filter scope as the report. Active is the filtered total less completed. Empty
+buckets are included as zero totals, and an empty window returns an explicit
+empty state.
 
-The report configuration groups report type, reporting period, start/end dates,
-Generate Report, Reset Filters, and Export Report controls with expandable
-advanced filters for incident category, incident status, severity, barangay,
-response team, and incident ID or keyword search. Apply Filters submits all
-selected filters together; Clear Filters removes those advanced selections
-while keeping the selected report type and date range. Selected filters are
-applied to all report totals, charts, response metrics, team dispatch counts,
-incident details, and CSV export. Incident Summary retains the overview, status,
-distribution, trend, and details sections; Incident Details focuses on matching records;
-Dispatch Performance shows response-team dispatches and dispatch timing;
-Response Time Analysis shows response averages and per-incident timestamps;
-Incident Trends shows grouped incident frequency. KPI cards use the shared
-stat-card style. The report page displays six period- and filter-scoped
-visualizations: incident trends (line), category and barangay (horizontal bars),
-status (donut), severity, and response-team dispatches (bars). They use persisted
-aggregates returned by the report service, update when a report is generated, and
-show labels, legends, and percentages calculated from each selected chart series,
-plus empty states when the selected scope has no matching totals. The team chart
-retains its unavailable-data message when response-team storage is not available.
-Charts render as responsive inline SVG using the shared chart and status tokens;
-no chart package or sample data is added. The report chart grid collapses from
-two columns to one on narrow screens. The Incident Details table uses the shared
+The report configuration groups report type, report date, Generate Report,
+Reset Filters, and Export Report controls with expandable advanced filters for
+incident category, incident status, severity, barangay, response team, and
+incident ID or keyword search. Apply Filters submits all selected filters
+together; Clear Filters removes those advanced selections while keeping the
+selected report type and date range. Selected filters are applied to all report
+totals, charts, incident detail rows, pagination, and CSV export. KPI cards use
+the shared stat-card style. The report page displays four period- and
+filter-scoped visualizations: incident trends (line), category (horizontal bar),
+status (donut), and barangay (horizontal bar). They use persisted aggregates
+returned by the report service, update when a report is generated, and show
+labels, legends, and percentages calculated from each selected chart series,
+plus empty states when the selected scope has no matching totals. Charts render
+as responsive inline SVG using the shared chart and status tokens; no chart
+package or sample data is added. The report chart grid collapses from two
+columns to one on narrow screens. The Incident Details table uses the shared
 admin record table styling and supports the standard 10/25/50 row pagination.
 Its existing report search matches incident ID, reporter, category, and barangay
 (as well as the other supported report keyword fields). Reported date, category,
@@ -167,30 +150,25 @@ actions share the existing button height and spacing, and stack on narrow
 screens.
 
 `GET /admin/reports/export` uses the same generated report parameters as the
-page, including its validated period and applied advanced filters, independent
-of table pagination. The `format` query parameter accepts `csv`, `xlsx`, or
-`pdf`; an omitted format preserves CSV as the default. CSV retains its report
-summary and all matching incident rows. Excel creates a branded Summary sheet
-with report metrics, distributions, trend data bars, and a ResQLink logo, plus
-an Incident Records sheet with the eight report fields, filters, freeze panes,
-formatted dates, alternating rows, and status/severity conditional formatting.
-PDF includes the ResQLink logo, generated timestamp, period and filters, KPI
-summary, six vector visualizations, and paginated incident detail rows. These
-exporters reuse persisted report aggregates and the same incident query. XLSX
-uses PHP `ZipArchive`, matching the existing workbook writer, and PDF uses a
-small report-specific vector writer; no Composer package is added. Both report
-routes inherit the `auth` and `role:admin` middleware from the admin route group.
+page, including its validated report type, date, and applied advanced filters,
+independent of table pagination. The `format` query parameter accepts `csv`,
+`xlsx`, or `pdf`; an omitted format preserves CSV as the default. CSV retains
+its report summary and all matching incident rows. Excel creates a branded
+Summary sheet with report metrics, distributions, trend data bars, and a
+ResQLink logo, plus an Incident Records sheet with the report fields, filters,
+freeze panes, formatted dates, alternating rows, and status conditional
+formatting. PDF includes the ResQLink logo, generated timestamp, period and
+filters, KPI summary, four vector visualizations, and paginated incident detail
+rows. These exporters reuse persisted report aggregates and the same incident
+query. XLSX uses PHP `ZipArchive`, matching the existing workbook writer, and
+PDF uses a small report-specific vector writer; no Composer package is added.
+Both report routes inherit the `auth` and `role:admin` middleware from the
+admin route group.
 
 The Reports page also offers browser printing. Its print stylesheet keeps the
 current report title, period, filters, KPIs, charts, and visible incident table
 while hiding the dashboard navigation, report controls, pagination, and action
 buttons. It uses the current report page and does not alter report data.
-
-The response-team summary requires the `response_teams` table and the
-`incident_histories.response_team_id` column. If either is missing, the report
-page still renders and explains that pending database migrations are needed;
-other report summaries remain available. Once the response-team migrations are
-applied, the chart reports dispatch counts or its normal no-dispatches state.
 
 ## Task 4 implementation-step mapping
 

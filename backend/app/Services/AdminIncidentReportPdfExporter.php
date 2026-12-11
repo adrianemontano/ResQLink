@@ -81,16 +81,12 @@ class AdminIncidentReportPdfExporter
             ['Received Incidents', $report['incidentCounts']['received']],
             ['Dispatched Incidents', $report['incidentCounts']['dispatched']],
             ['Completed Incidents', $report['incidentCounts']['completed']],
-            ['Archived Incidents', $report['incidentCounts']['archived']],
-            ['Average Time to Receive', $this->minutes($report['responseMetrics']['avgReceiveMinutes'])],
-            ['Average Time to Dispatch', $this->minutes($report['responseMetrics']['avgDispatchMinutes'])],
-            ['Average Time to Complete', $this->minutes($report['responseMetrics']['avgCompleteMinutes'])],
         ];
         $gap = 10;
-        $width = (self::WIDTH - 2 * self::MARGIN - 2 * $gap) / 3;
+        $width = (self::WIDTH - 2 * self::MARGIN - 2 * $gap) / 2;
         foreach ($metrics as $index => [$label, $value]) {
-            $column = $index % 3;
-            $row = intdiv($index, 3);
+            $column = $index % 2;
+            $row = intdiv($index, 2);
             $x = self::MARGIN + $column * ($width + $gap);
             $top = 115 + $row * 34;
             $this->rectangle($stream, $x, $top, $width, 28, [0.98, 0.96, 0.94]);
@@ -107,15 +103,13 @@ class AdminIncidentReportPdfExporter
             ['Incident Trends', 'line', $this->trendRows($report)],
             ['Incidents by Category', 'bar', $report['byCategory']],
             ['Incidents by Status', 'donut', $report['byStatus']],
-            ['Incidents by Severity', 'severity', $report['bySeverity']],
             ['Incidents by Barangay', 'bar', $report['byBarangay']],
-            ['Dispatches by Response Team', 'team', $report['byTeam']],
         ];
         $gap = 10;
-        $width = (self::WIDTH - 2 * self::MARGIN - 2 * $gap) / 3;
+        $width = (self::WIDTH - 2 * self::MARGIN - 2 * $gap) / 2;
         foreach ($charts as $index => [$title, $type, $values]) {
-            $column = $index % 3;
-            $row = intdiv($index, 3);
+            $column = $index % 2;
+            $row = intdiv($index, 2);
             $x = self::MARGIN + $column * ($width + $gap);
             $top = 224 + $row * 128;
             $this->rectangle($stream, $x, $top, $width, 119, [1, 1, 1], [0.93, 0.89, 0.85]);
@@ -362,17 +356,8 @@ class AdminIncidentReportPdfExporter
                 default => [0.35, 0.00, 0.02],
             };
         }
-        if ($type === 'severity') {
-            return match (strtolower($label)) {
-                'low' => [0.99, 0.77, 0.00],
-                'moderate' => [0.99, 0.55, 0.00],
-                'high' => [0.86, 0.00, 0.00],
-                'critical' => [0.47, 0.00, 0.00],
-                default => [0.35, 0.00, 0.02],
-            };
-        }
 
-        return $type === 'team' ? [0.95, 0.44, 0.00] : [0.35, 0.00, 0.02];
+        return [0.35, 0.00, 0.02];
     }
 
     private function badgeColor(string $type, string $label): array
@@ -380,8 +365,6 @@ class AdminIncidentReportPdfExporter
         $rgb = $this->chartColor($type, $label);
         $foreground = match (strtolower($label)) {
             'received' => [0.35, 0.00, 0.02],
-            'low' => [0.23, 0.18, 0.00],
-            'moderate' => [0.23, 0.12, 0.00],
             default => [1, 1, 1],
         };
         return [$rgb, $foreground];

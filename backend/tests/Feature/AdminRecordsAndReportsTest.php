@@ -7,6 +7,9 @@ use App\Models\IncidentStatus;
 use App\Models\ResponseTeam;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\AdminIncidentReportFilterService;
+use App\Services\AdminIncidentReportService;
+use Carbon\CarbonImmutable;
 use Database\Seeders\ReferenceDataSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -203,7 +206,7 @@ class AdminRecordsAndReportsTest extends TestCase
         ]);
 
         $response = $this->actingAs($admin)->get(route('admin.reports.index', [
-            'period' => 'daily',
+            'report_type' => 'daily',
             'date' => '2026-08-10',
         ]));
 
@@ -219,6 +222,35 @@ class AdminRecordsAndReportsTest extends TestCase
         $this->assertSame([['date' => '2026-08-10', 'total' => 3]], $response->viewData('byFrequency'));
     }
 
+    public function test_distribution_groups_incidents_by_label_and_total(): void
+    {
+        $this->admin();
+        Incident::factory()->create(['reported_at' => '2026-08-10 10:00:00', 'category' => 'Flood', 'barangay' => 'Lahug', 'status' => 'Reported']);
+        Incident::factory()->create(['reported_at' => '2026-08-10 11:00:00', 'category' => 'Flood', 'barangay' => 'Lahug', 'status' => 'Completed']);
+        Incident::factory()->create(['reported_at' => '2026-08-10 12:00:00', 'category' => 'Earthquake', 'barangay' => 'Mabolo', 'status' => 'Completed']);
+
+        $service = new AdminIncidentReportService(new AdminIncidentReportFilterService());
+        $report = $service->summarize(
+            'daily', 'daily',
+            CarbonImmutable::parse('2026-08-10', 'Asia/Manila'),
+            CarbonImmutable::parse('2026-08-10', 'Asia/Manila'),
+        );
+
+        $this->assertSame(3, $report['totalIncidents']);
+
+        foreach ([
+            'byCategory' => ['Flood' => 2, 'Earthquake' => 1],
+            'byBarangay' => ['Lahug' => 2, 'Mabolo' => 1],
+            'byStatus' => ['Completed' => 2, 'Reported' => 1],
+        ] as $key => $expected) {
+            $actual = [];
+            foreach ($report[$key] as $row) {
+                $actual[$row->label] = (int) $row->total;
+            }
+            $this->assertSame($expected, $actual, $key);
+        }
+    }
+
     public function test_weekly_report_uses_monday_to_monday_exclusive_boundaries(): void
     {
         $admin = $this->admin();
@@ -228,7 +260,7 @@ class AdminRecordsAndReportsTest extends TestCase
         Incident::factory()->create(['reported_at' => '2026-08-17 00:00:00']);
 
         $response = $this->actingAs($admin)->get(route('admin.reports.index', [
-            'period' => 'weekly',
+            'report_type' => 'weekly',
             'date' => '2026-08-12',
         ]));
 
@@ -240,12 +272,13 @@ class AdminRecordsAndReportsTest extends TestCase
     public function test_report_shows_status_and_frequency_totals_for_selected_period(): void
     {
         $this->actingAs($this->admin())->get(route('admin.reports.index', [
-            'period' => 'daily', 'date' => '2026-08-10',
+            'report_type' => 'daily', 'date' => '2026-08-10',
         ]))->assertOk()
             ->assertSee('Total Incidents')
             ->assertSee('Active Incidents')
-            ->assertSee('Archived Incidents')
-            ->assertSee('Days With Incidents');
+            ->assertSee('Received Incidents')
+            ->assertSee('Dispatched Incidents')
+            ->assertSee('Completed Incidents');
     }
 
     public function test_monthly_report_includes_full_month_and_excludes_neighboring_dates(): void
@@ -257,7 +290,7 @@ class AdminRecordsAndReportsTest extends TestCase
         Incident::factory()->create(['reported_at' => '2026-09-01 00:00:00']);
 
         $response = $this->actingAs($admin)->get(route('admin.reports.index', [
-            'period' => 'monthly',
+            'report_type' => 'monthly',
             'date' => '2026-08-01',
         ]));
 
@@ -276,7 +309,7 @@ class AdminRecordsAndReportsTest extends TestCase
         DB::table('incidents')->where('id', $incident->id)->update(['reported_at' => null]);
 
         $response = $this->actingAs($admin)->get(route('admin.reports.index', [
-            'period' => 'daily',
+            'report_type' => 'daily',
             'date' => '2026-08-10',
         ]));
 
@@ -286,7 +319,7 @@ class AdminRecordsAndReportsTest extends TestCase
     public function test_empty_report_period_returns_zeroes_and_an_explicit_empty_state(): void
     {
         $response = $this->actingAs($this->admin())->get(route('admin.reports.index', [
-            'period' => 'monthly',
+            'report_type' => 'monthly',
             'date' => '2030-01-01',
         ]));
 
@@ -345,46 +378,37 @@ class AdminRecordsAndReportsTest extends TestCase
         }
 
         $reportUrl = route('admin.reports.index', [
-            'period' => 'custom',
-            'start_date' => '2026-08-10',
-            'end_date' => '2026-08-10',
+            'report_type' => 'daily',
+            'date' => '2026-08-10',
         ]);
         $response = $this->actingAs($admin)->get($reportUrl)->assertOk();
         $this->assertSame(2, $response->viewData('totalIncidents'));
 
         $document = $this->reportDocument($response);
         $charts = (new \DOMXPath($document))->query('//*[@data-chart-card]');
-        $this->assertSame(6, $charts->length);
+        $this->assertSame(4, $charts->length);
         $this->assertSame(2, array_sum(array_column($this->chartSeries($response, 'line'), 'value')));
         $this->assertEquals(['Fire' => 1, 'Flood' => 1], array_column($this->chartSeries($response, 'horizontal-bar', 0), 'value', 'label'));
         $this->assertEquals(['Dispatched' => 1, 'Completed' => 1], array_column($this->chartSeries($response, 'donut'), 'value', 'colorKey'));
-        $this->assertEquals(['High' => 1, 'Moderate' => 1], array_column($this->chartSeries($response, 'bar', 0), 'value', 'label'));
         $this->assertEquals(['Lahug' => 1, 'Mabolo' => 1], array_column($this->chartSeries($response, 'horizontal-bar', 1), 'value', 'label'));
-        $this->assertEquals([
-            $teams[0]->name => 1,
-            $teams[1]->name => 1,
-        ], array_column($this->chartSeries($response, 'bar', 1), 'value', 'label'));
 
         $chartFilters = [
             'category' => ['Flood'],
             'status' => ['Dispatched'],
-            'severity' => ['High'],
             'barangay' => ['Lahug'],
-            'response_team' => [(string) $teams[0]->id],
             'search' => 'INC-'.str_pad((string) $floodIncident->id, 4, '0', STR_PAD_LEFT),
         ];
         $filtered = $this->get($reportUrl.'&'.http_build_query($chartFilters))->assertOk();
 
         $this->assertSame(1, $filtered->viewData('totalIncidents'));
-        foreach (['line', 'horizontal-bar', 'donut', 'bar'] as $type) {
+        foreach (['line', 'horizontal-bar', 'donut'] as $type) {
             $this->assertSame(1, array_sum(array_column($this->chartSeries($filtered, $type), 'value')));
         }
         $this->assertSame([['label' => 'Flood', 'value' => 1]], $this->chartSeries($filtered, 'horizontal-bar', 0));
         $this->assertSame([['label' => 'Lahug', 'value' => 1]], $this->chartSeries($filtered, 'horizontal-bar', 1));
-        $this->assertSame([['label' => $teams[0]->name, 'value' => 1]], $this->chartSeries($filtered, 'bar', 1));
 
         $export = $this->get(route('admin.reports.export', [
-            'period' => 'custom', 'start_date' => '2026-08-10', 'end_date' => '2026-08-10',
+            'report_type' => 'daily', 'date' => '2026-08-10',
             ...$chartFilters,
         ]))->assertOk()->assertHeader('content-type', 'text/csv; charset=UTF-8');
         $csv = $export->streamedContent();

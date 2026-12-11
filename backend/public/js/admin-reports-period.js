@@ -11,9 +11,6 @@
         daily: 'Daily reports show totals for one calendar day.',
         weekly: 'Weekly reports show daily totals from Monday through Sunday.',
         monthly: 'Monthly reports show daily totals for the selected month.',
-        quarterly: 'Quarterly reports show monthly totals for the selected quarter.',
-        yearly: 'Yearly reports show monthly totals for the selected year.',
-        custom: 'Custom reports show daily totals across the selected date range.',
     };
 
     const updatePeriodDescription = () => {
@@ -50,8 +47,6 @@
     };
 
     const applyPeriodRange = () => {
-        if (period.value === 'custom') return updateDateLimits();
-
         const anchorValue = startDate.value || endDate.value;
         if (!anchorValue) return;
 
@@ -68,13 +63,6 @@
         } else if (period.value === 'monthly') {
             start = new Date(Date.UTC(year, month, 1));
             end = new Date(Date.UTC(year, month + 1, 0));
-        } else if (period.value === 'quarterly') {
-            const firstQuarterMonth = Math.floor(month / 3) * 3;
-            start = new Date(Date.UTC(year, firstQuarterMonth, 1));
-            end = new Date(Date.UTC(year, firstQuarterMonth + 3, 0));
-        } else if (period.value === 'yearly') {
-            start = new Date(Date.UTC(year, 0, 1));
-            end = new Date(Date.UTC(year, 11, 31));
         }
 
         startDate.value = formatDate(start);
