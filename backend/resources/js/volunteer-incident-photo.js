@@ -12,13 +12,13 @@
  */
 import { captureFromWebcam, shouldUseWebcam } from './volunteer-incident-webcam';
 import { confirmAction } from './volunteer-confirm';
+import { formatSize, MAX_FILE_BYTES, RECORDING_MAX_BYTES, RECORDING_MAX_SECONDS } from './incident-media-limits';
 
 const MAX_DIMENSION = 1920;
 const TARGET_BYTES = 1.5 * 1024 * 1024;
 const JPEG_QUALITIES = [0.85, 0.7, 0.55];
 const IMAGE_TYPES = ['image/jpeg', 'image/png'];
 const VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/quicktime'];
-const MAX_VIDEO_BYTES = 25 * 1024 * 1024;
 
 document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('[data-incident-photo]').forEach(initializePhotoField);
@@ -49,6 +49,8 @@ function initializePhotoField(field) {
     };
 
     const showPreview = (file) => {
+        // Let the per-report attachment check recount (files set from script fire no change event).
+        input.dispatchEvent(new Event('incident-media-change', { bubbles: true }));
         if (previewUrl) URL.revokeObjectURL(previewUrl);
         previewUrl = file ? URL.createObjectURL(file) : null;
         const isVideo = Boolean(file?.type.startsWith('video/'));
@@ -73,8 +75,8 @@ function initializePhotoField(field) {
         if (!file) return;
         if (VIDEO_TYPES.includes(file.type)) {
             if (file.size === 0) return rejectFile('The video could not be recorded. Please try again.');
-            if (file.size > MAX_VIDEO_BYTES) {
-                return rejectFile(`This video is ${formatSize(file.size)}. Videos must be 25 MB or smaller, so record a shorter one.`);
+            if (file.size > MAX_FILE_BYTES) {
+                return rejectFile(`This video is ${formatSize(file.size)}. Videos must be ${formatSize(MAX_FILE_BYTES)} or smaller, so record a shorter one (about 20 seconds on most phones).`);
             }
             setInputFile(input, file);
             showPreview(file);
@@ -109,6 +111,11 @@ function initializePhotoField(field) {
             try {
                 const photo = await captureFromWebcam(modal);
                 if (photo) await usePhoto(photo);
+                if (photo?.limitReached === 'size') {
+                    setStatus(`Recording stopped automatically at the ${formatSize(RECORDING_MAX_BYTES)} video limit.`);
+                } else if (photo?.limitReached === 'time') {
+                    setStatus(`Recording stopped automatically at the ${RECORDING_MAX_SECONDS}-second limit.`);
+                }
             } catch (error) {
                 // No webcam or access denied: fall back to the file picker and say why.
                 console.warn('Webcam unavailable; falling back to the file picker.', error);
@@ -181,8 +188,3 @@ function setInputFile(input, file) {
     input.files = transfer.files;
 }
 
-function formatSize(bytes) {
-    return bytes >= 1024 * 1024
-        ? `${(bytes / 1024 / 1024).toFixed(1)} MB`
-        : `${Math.round(bytes / 1024)} KB`;
-}

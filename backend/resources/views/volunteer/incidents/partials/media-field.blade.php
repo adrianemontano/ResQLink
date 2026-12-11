@@ -11,7 +11,8 @@
 <span class="volunteer-photo-label" id="media-heading">Additional photos or videos <span class="volunteer-photo-optional">(Optional)</span></span>
 <div class="volunteer-media-picker" data-media-picker>
     <input id="media" class="volunteer-photo-input" aria-labelledby="media-heading" type="file" name="media[]"
-        accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" multiple data-media-input data-incident-media aria-describedby="media-hint media-validation">
+        accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" multiple data-media-input data-incident-media aria-describedby="media-hint media-validation"
+        data-existing-videos="{{ $existingVideos ?? 0 }}" data-existing-bytes="{{ $existingBytes ?? 0 }}">
     <label for="media" class="button secondary volunteer-photo-camera-button">
         <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
