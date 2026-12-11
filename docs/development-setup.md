@@ -187,6 +187,21 @@ LOCAL_MAP_STYLE_URL=http://localhost:8080/styles/basic-preview/style.json
 After changing `.env`, refresh the app. If Laravel has cached configuration,
 clear it from the `backend/` directory with `php artisan config:clear`.
 
+## Upload limits in local development
+
+`public/.user.ini` and `public/.htaccess` raise PHP's upload limits for incident
+photos and videos (25 MB per file, 130 MB per request), but only Apache and
+PHP-FPM read them. `php artisan serve` starts a child `php -S` process that does
+**not** inherit `-d` options either, so it keeps PHP's defaults (2 MB per file,
+8 MB per request) and video uploads fail with "could not be uploaded" or HTTP 413.
+To test uploads locally, run PHP's built-in server directly from `backend/public`:
+
+```bash
+cd backend/public
+php -d upload_max_filesize=25M -d post_max_size=130M -S 127.0.0.1:8000 \
+    ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php
+```
+
 ## Development accounts
 
 After successful seeding, use these accounts:
