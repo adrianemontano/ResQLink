@@ -52,6 +52,8 @@ export async function captureFromWebcam(modal) {
     video.srcObject = stream;
     recordButton.hidden = !recordingType;
     recordButton.textContent = 'Record video';
+    recordButton.classList.add('secondary');
+    captureButton.hidden = false;
     recordingStatus.hidden = true;
     modal.hidden = false;
     document.body.classList.add('status-modal-open');
@@ -136,8 +138,11 @@ export async function captureFromWebcam(modal) {
             tick();
             timer = setInterval(tick, 500);
             recordingStatus.hidden = false;
+            // While recording, Stop is the main action: show it as primary and
+            // hide Capture photo (it cannot be used mid-recording).
             recordButton.textContent = 'Stop recording';
-            captureButton.disabled = true;
+            recordButton.classList.remove('secondary');
+            captureButton.hidden = true;
         };
         const onCancel = () => finish(null);
         const onKeydown = (event) => {

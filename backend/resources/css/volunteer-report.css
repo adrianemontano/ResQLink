@@ -201,3 +201,36 @@
 .volunteer-media-viewer-nav,.volunteer-media-viewer-nav:active{align-items:center;background:#fff;border:0;box-shadow:0 4px 14px rgba(0,0,0,.5);color:var(--text-primary);cursor:pointer;display:flex;height:56px!important;justify-content:center;position:absolute;top:50%;transform:translateY(-50%);transition:background .15s,color .15s,transform .15s;width:56px}.volunteer-media-viewer-nav:hover{background:var(--rosewood);color:#fff;transform:translateY(-50%) scale(1.08)}.volunteer-media-viewer-nav:focus-visible{outline:3px solid #fff;outline-offset:3px}.volunteer-media-viewer-nav svg{fill:none;height:28px;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:3;width:28px}
 .volunteer-media-viewer-dots{display:flex;gap:var(--space-2);justify-content:center;margin-top:var(--space-3)}.volunteer-media-viewer-dots[hidden]{display:none}.volunteer-media-viewer-dot,.volunteer-media-viewer-dot:hover,.volunteer-media-viewer-dot:active{background:rgba(255,255,255,.4);border:0;border-radius:50%!important;cursor:pointer;height:10px!important;min-height:0!important;padding:0!important;width:10px}.volunteer-media-viewer-dot:hover{background:rgba(255,255,255,.75)}.volunteer-media-viewer-dot[aria-current="true"]{background:#fff;transform:scale(1.25)}.volunteer-media-viewer-dot:focus-visible{outline:2px solid #fff;outline-offset:2px}.volunteer-media-viewer-nav.is-prev{left:var(--space-4)}.volunteer-media-viewer-nav.is-next{right:var(--space-4)}.volunteer-media-viewer-nav[hidden]{display:none}
 @media (max-width:600px){.volunteer-media-viewer-stage{padding:48px var(--space-4) 96px}.volunteer-media-viewer-media img,.volunteer-media-viewer-media video{max-height:calc(100vh - 200px);max-width:calc(100vw - 32px)}.volunteer-media-viewer-close{right:-8px;top:-8px}.volunteer-media-viewer-nav{bottom:var(--space-5);height:48px!important;top:auto;transform:none;width:48px}.volunteer-media-viewer-nav:hover{transform:scale(1.08)}}
+
+/* Camera window on phones and narrow screens: a full-screen sheet with a large
+ * preview, the main action (Capture photo / Stop recording) full width on top,
+ * and Cancel | Record video below, so nothing overflows. */
+@media (max-width: 600px) {
+    .volunteer-camera-modal { align-items: stretch; padding: 0; }
+    .volunteer-camera-dialog {
+        border-radius: 0;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        height: 100dvh;
+        padding: var(--space-4) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom));
+        width: 100%;
+    }
+    .volunteer-camera-dialog video {
+        flex: 1 1 auto;
+        height: 100%;
+        max-height: none;
+        min-height: 0;
+        object-fit: contain;
+    }
+    .volunteer-camera-recording { text-align: center; }
+    .volunteer-camera-actions {
+        display: grid;
+        gap: var(--space-2);
+        grid-template-columns: 1fr 1fr;
+    }
+    .volunteer-camera-actions > * { min-width: 0; width: 100%; }
+    .volunteer-camera-actions [data-camera-capture] { grid-column: 1 / -1; order: -1; }
+    .volunteer-camera-actions > [hidden] { display: none !important; }
+}

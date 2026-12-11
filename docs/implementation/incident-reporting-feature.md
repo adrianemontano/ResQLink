@@ -172,7 +172,12 @@ step: `resources/js/incident-media-limits.js` (browser) and
 - The webcam shows "● Recording 0:12 / 0:30 · 3.6 MB / 14.0 MB" and, after an
   automatic stop, "Recording stopped automatically at the 30-second limit" or
   "... at the 14.0 MB video limit". Pressing Stop before 3 seconds shows "Keep
-  recording: videos must be at least 3 seconds" and recording continues. The size limit covers browsers that ignore
+  recording: videos must be at least 3 seconds" and recording continues.
+- Camera window layout: on screens up to 600px wide it is a full-screen sheet
+  with a large preview, **Capture photo** full width on top and **Cancel |
+  Record video** below. While recording, Capture photo is hidden and **Stop
+  recording** becomes the primary button, so only **Cancel | Stop recording**
+  show. The size limit covers browsers that ignore
   the bitrate hint (Safari records at about 10 Mbps).
 - Submit is disabled with a message while a limit is exceeded; the server
   rejects the same cases with a `media` error.
