@@ -68,6 +68,9 @@ buttons, and valid markup. Rules are recorded in
 Remaining: about 120 hard-coded colours that do not match a token (mostly
 white, tints, and one-off shades) — review them per page with each owner.
 
+
+Buttons (2026-12-11): all roles and modals use the Volunteer button colours from `resqlink-buttons.css`; see `docs/design-system/resqlink-visual-system.md`.
+
 ### 2. Cited reference for severity levels — TASK2, Adriane
 
 Feedback: the severity classification needs a reference.

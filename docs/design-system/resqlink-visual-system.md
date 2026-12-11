@@ -63,6 +63,43 @@ map marker, legend, and report bar for the same value. Completed is grey
 - `public/css/resqlink-login.css` is not loaded by any page; the login page
   uses `login.css`. Confirm with its owner before removing it.
 
+### Buttons (2026-12-11)
+
+Every role uses the Volunteer button colours, defined once in
+`public/css/resqlink-buttons.css` (loaded last in `layouts/app.blade.php`):
+
+| Kind | Classes | Look | Hover |
+| --- | --- | --- | --- |
+| Primary | `button` (no class), `.button` | Sangria fill, white text | Rosewood |
+| Secondary | `.button.secondary` | White, control border, rosewood text | Light grey, sangria border |
+| Danger | `.button.danger` | White, red border and text | Red fill, white text |
+
+- Modals follow the Volunteer confirm dialog: the main action is **primary**
+  (Confirm, Update, Save, Edit, Yes proceed, Back to incidents), buttons that
+  only close the modal are **secondary** (Cancel, Close, Continue viewing), and
+  destructive confirmations (e.g. Confirm Cancellation) are **danger**.
+  Order is always dismiss on the left, main action on the right (e.g.
+  "Stay | Leave page", "Close | Edit", "Cancel | Confirm").
+- Shape and size are the Volunteer design too, for every role: **standard**
+  40px high, 0 16px padding, 6px corners, 1px border, Poppins 14px/500;
+  **small** 32px high, 0 12px padding, 13px, used for buttons in table rows,
+  `.sm` buttons, the notification list, and inline links in the dispatch form.
+  Modal buttons use the standard size. On screens up to 767px the shared `--control-height`
+  token is 44px (touch size, matching inputs), so standard buttons are 44px
+  there; table-row buttons stay 32px. `resqlink-responsive.css` no longer sets
+  its own button height, corners, or font. Filter chips keep their pill shape but
+  use the same colours (secondary, primary when active).
+- Dispatcher status actions (`.btn-status-action`) are primary; status colour
+  stays on badges and the stepper, not on buttons.
+- Admin and Dispatcher no longer recolour buttons orange: the button colour
+  rules in `dispatcher-theme.css`, `dispatcher-status-modal.css`, and
+  `resqlink-profile-forms.css` were removed. The login button uses the same
+  primary colours in `login.css`.
+- New button-like classes must be added to the Primary, Secondary, or Danger
+  list in `resqlink-buttons.css`; do not set button colours in page CSS.
+  Icon-only controls (bell, sidebar, map, pagination, dropdowns, close and eye
+  buttons) keep their own styles.
+
 ## Brand Identity and Sidebar Assets
 
 - **Official Brand Logo (public/images/resqlink-logo.png)**: Full horizontal brand logo with Rosewood pin and Philippine Orange text, displayed in a high-contrast white card on the Rosewood sidebar when open across all user roles (Admin, Dispatcher, Volunteer).
