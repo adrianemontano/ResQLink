@@ -42,7 +42,7 @@
     <link rel="stylesheet" href="{{ asset('css/resqlink-pagination.css') }}?v=20261128-2">
     @stack('styles')
     {{-- One button colour system for every role; loaded last so it wins over role and page styles. --}}
-    <link rel="stylesheet" href="{{ asset('css/resqlink-buttons.css') }}?v=20261211-logout">
+    <link rel="stylesheet" href="{{ asset('css/resqlink-buttons.css') }}?v=20261211-hidden">
     <script src="{{ asset('js/responsive-tables.js') }}" defer></script>
     <script src="{{ asset('js/resqlink-row-navigation.js') }}?v=20261202" defer></script>
     <script src="{{ asset('js/resqlink-forms.js') }}?v=20261128-dropdown-validation" defer></script>

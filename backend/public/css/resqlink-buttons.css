@@ -149,3 +149,10 @@ button.danger,
     padding: 0 var(--space-3) !important;
 }
 
+/* The display rule above must never un-hide a button hidden with the hidden
+ * attribute (e.g. the notes modal's Save/Cancel outside edit mode, Capture
+ * photo while recording). `:not(#none)` adds ID-level specificity so this
+ * outranks every button selector above. */
+:is(.button, button, .rq-btn-maroon, .rq-btn-cancel)[hidden]:not(#none) {
+    display: none !important;
+}
