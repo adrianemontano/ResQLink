@@ -70,24 +70,26 @@
 }
 
 .type-filter-chip {
-    background: var(--surface-alt, #F5F0EB);
-    border: 1px solid var(--border, #EDE2D8);
+    /* Filter chip: pill shape, Volunteer button colours (secondary / primary when active). */
+    background: #FFFFFF;
+    border: 1px solid var(--control-border, #8A766A);
     border-radius: 20px;
     padding: 6px 16px;
     font-size: 13px;
     font-weight: 500;
-    color: var(--text-primary, #2B1D1B);
+    color: var(--rosewood, #5A0006);
     cursor: pointer;
     transition: background 0.15s, border-color 0.15s;
 }
 
 .type-filter-chip:hover {
-    background: var(--border, #EDE2D8);
+    background: var(--gray-100, #F5EDE5);
+    border-color: var(--sangria, #920004);
 }
 
 .type-filter-chip.active {
-    background: var(--dispatcher-primary, var(--philippine-orange));
-    border-color: var(--dispatcher-primary, var(--philippine-orange));
+    background: var(--sangria, #920004);
+    border-color: var(--sangria, #920004);
     color: #ffffff;
 }
 
@@ -149,7 +151,7 @@
 }
 
 .selected-team-chip {
-    background: var(--dispatcher-primary, var(--philippine-orange));
+    background: var(--sangria, #920004);
     color: #ffffff;
     border-radius: 20px;
     padding: 6px 12px;
@@ -222,7 +224,7 @@
     width: 20px;
     height: 20px;
     cursor: pointer;
-    accent-color: var(--dispatcher-primary, var(--philippine-orange));
+    accent-color: var(--sangria, #920004);
 }
 
 .team-list-row.disabled input[type="checkbox"] {
