@@ -38,7 +38,7 @@
         {{-- Hidden until the first photo or video is added above (volunteer-incident-photo.js); shown straight away when it has an error. --}}
         <div class="volunteer-field" data-additional-media @if ($errors->has('media') || $errors->has('media.*')) data-has-errors @else hidden @endif>
             @include('volunteer.incidents.partials.media-field', [
-                'hint' => 'Upload up to 5 additional photos (JPG, PNG, WEBP) or videos (MP4, MOV, WEBM), max 25 MB each.',
+                'hint' => 'Upload up to 5 additional photos (JPG, PNG, WEBP) or videos (MP4, MOV, WEBM). Photos up to 25 MB; videos 3 seconds or longer, up to 15 MB; at most 2 videos per report.',
             ])
         </div>
         <x-volunteer-field label="Notes" name="notes" type="textarea" :placeholder="$notesPlaceholder ?? 'Anything dispatchers should know before they respond'" required />

@@ -6,7 +6,7 @@
     the in-page webcam window below instead, with Capture photo and Record video
     (resources/js/volunteer-incident-webcam.js), falling back to a file picker.
     Large photos are resized in the browser to about 1.5 MB before upload;
-    videos are sent as they are, up to 25 MB
+    videos are sent as they are: 3 seconds to 15 MB
     (resources/js/volunteer-incident-photo.js).
 --}}
 <div class="volunteer-field volunteer-photo-field" data-incident-photo>
@@ -40,7 +40,7 @@
         </figcaption>
     </figure>
 
-    <small class="volunteer-photo-hint">Photo (JPEG or PNG) or video (MP4, MOV or WEBM, max 25 MB). Large photos are resized before upload.</small>
+    <small class="volunteer-photo-hint">Photo (JPEG or PNG) or video (MP4, MOV or WEBM, 3 seconds or longer, max 15 MB). Large photos are resized before upload.</small>
     <small class="volunteer-photo-status" data-photo-status role="status" hidden></small>
     @error('photo')
         <small role="alert">{{ $message }}</small>

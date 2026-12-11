@@ -8,14 +8,19 @@ use Illuminate\Support\Collection;
 use Illuminate\Validation\Validator;
 
 /**
- * Per-report limits on incident attachments, on top of the per-file rules
- * (25 MB each, up to 5 extra files plus the photo or video):
+ * Limits on incident attachments, on top of the per-file rules (25 MB each, up
+ * to 5 extra files plus the photo or video):
+ *  - each video at most MAX_VIDEO_BYTES (the browser also refuses videos
+ *    shorter than 3 seconds; the server cannot read video length without
+ *    ffprobe);
  *  - at most MAX_VIDEOS_PER_REPORT videos, counting ones already attached;
  *  - at most MAX_REPORT_BYTES in total, counting ones already attached.
  * The same numbers are used in the browser (resources/js/incident-media-limits.js).
  */
 trait LimitsIncidentMedia
 {
+    public const MAX_VIDEO_BYTES = 15 * 1024 * 1024;
+
     public const MAX_VIDEOS_PER_REPORT = 2;
 
     public const MAX_REPORT_BYTES = 100 * 1024 * 1024;
@@ -29,7 +34,20 @@ trait LimitsIncidentMedia
             ));
             $existing = $this->existingIncidentMedia();
 
-            $newVideos = count(array_filter($uploads, fn (UploadedFile $file): bool => str_starts_with((string) $file->getMimeType(), 'video/')));
+            $isVideo = fn (UploadedFile $file): bool => str_starts_with((string) $file->getMimeType(), 'video/');
+            $photo = $this->file('photo');
+            foreach ($uploads as $file) {
+                if ($isVideo($file) && $file->getSize() > self::MAX_VIDEO_BYTES) {
+                    $validator->errors()->add($file === $photo ? 'photo' : 'media', sprintf(
+                        'Videos must be %d MB or smaller (%s is %.1f MB). Record a shorter clip.',
+                        self::MAX_VIDEO_BYTES / 1024 / 1024,
+                        $file->getClientOriginalName(),
+                        $file->getSize() / 1024 / 1024,
+                    ));
+                }
+            }
+
+            $newVideos = count(array_filter($uploads, $isVideo));
             $videoCount = $newVideos + $existing->where('media_type', 'video')->count();
             if ($videoCount > self::MAX_VIDEOS_PER_REPORT) {
                 $validator->errors()->add('media', sprintf(

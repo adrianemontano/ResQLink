@@ -8,8 +8,9 @@
  * stops by itself at RECORDING_MAX_SECONDS or RECORDING_MAX_BYTES, whichever
  * comes first, so a clip stays light (about 9 MB for 30 s at 2.5 Mbps). The
  * size limit also covers browsers that ignore the bitrate hint (Safari records
- * at about 10 Mbps). The returned File has `limitReached` = 'time' | 'size'
- * when a limit stopped the recording.
+ * at about 10 Mbps). Stop is refused until MIN_VIDEO_SECONDS so accidental
+ * half-second clips are not recorded. The returned File has `durationSeconds`
+ * and `limitReached` = 'time' | 'size' when a limit stopped the recording.
  *
  * Browsers only allow camera access on secure origins: HTTPS, or
  * http://localhost / http://127.0.0.1 during development.
@@ -22,6 +23,7 @@ import {
     RECORDING_MAX_BYTES,
     RECORDING_MAX_SECONDS,
     RECORDING_WIDTH,
+    MIN_VIDEO_SECONDS,
 } from './incident-media-limits';
 
 const RECORDING_TYPES = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'];
@@ -58,6 +60,9 @@ export async function captureFromWebcam(modal) {
     return new Promise((resolve, reject) => {
         let recorder = null;
         let timer = null;
+        let startedAt = 0;
+        let minLengthWarning = false;
+        const elapsedSeconds = () => (Date.now() - startedAt) / 1000;
 
         const finish = (file, error = null) => {
             clearInterval(timer);
@@ -87,6 +92,11 @@ export async function captureFromWebcam(modal) {
         };
         const onRecord = () => {
             if (recorder?.state === 'recording') {
+                // No half-second clips: keep recording until the minimum length.
+                if (elapsedSeconds() < MIN_VIDEO_SECONDS) {
+                    minLengthWarning = true;
+                    return;
+                }
                 recorder.stop();
                 return;
             }
@@ -109,15 +119,18 @@ export async function captureFromWebcam(modal) {
             recorder.onstop = () => {
                 const file = chunksToFile(chunks, recordingType);
                 file.limitReached = limitReached;
+                file.durationSeconds = elapsedSeconds();
                 finish(file);
             };
             recorder.start(1000);
 
-            const startedAt = Date.now();
+            startedAt = Date.now();
             const tick = () => {
                 const seconds = Math.floor((Date.now() - startedAt) / 1000);
-                recordingStatus.textContent = `● Recording ${formatTime(seconds)} / ${formatTime(RECORDING_MAX_SECONDS)}`
-                    + ` · ${formatSize(recordedBytes)} / ${formatSize(RECORDING_MAX_BYTES)}`;
+                recordingStatus.textContent = minLengthWarning && seconds < MIN_VIDEO_SECONDS
+                    ? `Keep recording: videos must be at least ${MIN_VIDEO_SECONDS} seconds (${formatTime(seconds)} / ${formatTime(MIN_VIDEO_SECONDS)}).`
+                    : `● Recording ${formatTime(seconds)} / ${formatTime(RECORDING_MAX_SECONDS)}`
+                        + ` · ${formatSize(recordedBytes)} / ${formatSize(RECORDING_MAX_BYTES)}`;
                 if (seconds >= RECORDING_MAX_SECONDS) stopAt('time');
             };
             tick();

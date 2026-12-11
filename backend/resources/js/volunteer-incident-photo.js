@@ -5,14 +5,14 @@
  * The camera input (capture="environment") is the one submitted as `photo`.
  * A gallery pick is copied into it, so the server always receives one file.
  * Photos larger than the limits below are re-encoded as JPEG, because phone
- * camera photos are often 3–10 MB. Videos are sent as they are, up to 25 MB.
+ * camera photos are often 3–10 MB. Videos are sent as they are: at least 3 seconds and at most 15 MB.
  *
  * The form's "Additional photos or videos" field ([data-additional-media]) is
  * hidden until this first photo or video is added.
  */
 import { captureFromWebcam, shouldUseWebcam } from './volunteer-incident-webcam';
 import { confirmAction } from './volunteer-confirm';
-import { formatSize, MAX_FILE_BYTES, RECORDING_MAX_BYTES, RECORDING_MAX_SECONDS } from './incident-media-limits';
+import { formatSize, MAX_VIDEO_BYTES, MIN_VIDEO_SECONDS, RECORDING_MAX_BYTES, RECORDING_MAX_SECONDS, videoDuration } from './incident-media-limits';
 
 const MAX_DIMENSION = 1920;
 const TARGET_BYTES = 1.5 * 1024 * 1024;
@@ -75,8 +75,13 @@ function initializePhotoField(field) {
         if (!file) return;
         if (VIDEO_TYPES.includes(file.type)) {
             if (file.size === 0) return rejectFile('The video could not be recorded. Please try again.');
-            if (file.size > MAX_FILE_BYTES) {
-                return rejectFile(`This video is ${formatSize(file.size)}. Videos must be ${formatSize(MAX_FILE_BYTES)} or smaller, so record a shorter one (about 20 seconds on most phones).`);
+            if (file.size > MAX_VIDEO_BYTES) {
+                return rejectFile(`This video is ${formatSize(file.size)}. Videos must be ${formatSize(MAX_VIDEO_BYTES)} or smaller, so record a shorter one (about 12 seconds on most phones).`);
+            }
+            setStatus('Checking video length...');
+            const seconds = await videoDuration(file);
+            if (seconds !== null && seconds < MIN_VIDEO_SECONDS) {
+                return rejectFile(`This video is only ${seconds.toFixed(1)} seconds long. Videos must be at least ${MIN_VIDEO_SECONDS} seconds.`);
             }
             setInputFile(input, file);
             showPreview(file);

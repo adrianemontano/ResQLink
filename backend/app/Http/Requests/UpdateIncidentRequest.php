@@ -64,7 +64,7 @@ class UpdateIncidentRequest extends FormRequest
     {
         return [
             'photo.mimetypes' => 'The photo must be JPEG or PNG, or the video MP4, MOV, or WEBM.',
-            'photo.max' => 'The photo or video must not exceed 25 MB.',
+            'photo.max' => 'The photo must not exceed 25 MB, and a video must not exceed 15 MB.',
             'photo.uploaded' => 'The photo or video could not be uploaded, usually because it is too large. Please take it again.',
         ];
     }
