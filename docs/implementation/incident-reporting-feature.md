@@ -145,6 +145,39 @@ to 25 MB:
 - Coverage: `tests/Feature/VolunteerIncidentPhotoTest.php` (written, not yet
   executed).
 
+### Video size limits and streaming (2026-12-11)
+
+Limits keep reports light. They are defined once per side and must stay in
+step: `resources/js/incident-media-limits.js` (browser) and
+`App\Http\Requests\Concerns\LimitsIncidentMedia` plus the request rules
+(server).
+
+| Limit | Value | Enforced in |
+| --- | --- | --- |
+| Per photo or video | 25 MB | Request rules (`max:25600`), photo field, media picker |
+| Videos per report | 2 (photo/video field + extra media, counting saved ones on Edit) | `LimitsIncidentMedia`, `volunteer-incident-attachments.js` |
+| Total per report | 100 MB (counting saved attachments on Edit) | `LimitsIncidentMedia`, `volunteer-incident-attachments.js` |
+| Laptop webcam recording | 720p at 2.5 Mbps; stops automatically at **30 s or 15 MB**, whichever comes first | `volunteer-incident-webcam.js` |
+
+- Why 25 MB: phone cameras record about 60 MB per minute at 1080p (HEVC) and
+  40–60 MB at 720p, so 25 MB is about 20–30 seconds of video — enough to show a
+  scene. Phone videos come from the phone's own camera app, so their length
+  cannot be capped while recording; the 25 MB check explains how to retake a
+  shorter clip.
+- The webcam shows "● Recording 0:12 / 0:30 · 3.6 MB / 15.0 MB" and, after an
+  automatic stop, "Recording stopped automatically at the 30-second limit" or
+  "... at the 15.0 MB video limit". The size limit covers browsers that ignore
+  the bitrate hint (Safari records at about 10 Mbps).
+- Submit is disabled with a message while a limit is exceeded; the server
+  rejects the same cases with a `media` error.
+- **Streaming:** photos and videos are sent by `App\Http\Responses\IncidentMediaResponse`
+  with HTTP Range support (206 Partial Content), so players load only the
+  metadata and the part being watched, can seek, and play in Safari on iPhone
+  and iPad (which requires Range). Responses are `Cache-Control: private,
+  max-age=3600`. Downloads still use the download routes.
+- `public/.user.ini` / `.htaccess` allow 25 MB per file and 130 MB per request
+  (100 MB of attachments plus form fields).
+
 ### Report details page
 
 `GET /volunteer/incidents/{incident}` (`volunteer.incidents.show`,
