@@ -294,6 +294,16 @@ npx.cmd tileserver-gl-light public/maps/osm-2020-02-10-v3.11_philippines_cebu.mb
 
 The `Test-Path` command should return `True`.
 
+On Linux or macOS, when `node_modules/tileserver-gl-styles` already exists at the
+project root, a symlink avoids a second download (run from `backend/`):
+
+```bash
+ln -s ../../tileserver-gl-styles node_modules/tileserver-gl-light/node_modules/tileserver-gl-styles
+```
+
+If the server instead fails with `Could not locate the bindings file`, rebuild
+SQLite first: `npm rebuild sqlite3 --ignore-scripts=false`.
+
 ## Common cautions
 
 - Do not commit `.env` or disclose its generated `APP_KEY` and passwords.
