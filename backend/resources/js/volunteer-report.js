@@ -65,7 +65,9 @@ function bindBarangaySearch(map, wrapper, data) {
     const features = data.features
         .map((feature) => ({ feature, name: barangayName(feature) }))
         .filter(({ name }) => name);
-    if (dropdown) populateBarangayDropdown(dropdown, features, formField?.value || '');
+    if (dropdown && !dropdown.querySelector('[data-dropdown-option]')) {
+        populateBarangayDropdown(dropdown, features, formField?.value || '');
+    }
 
     const select = (value) => {
         const match = features.find(({ name }) => name.toLowerCase() === value.trim().toLowerCase());

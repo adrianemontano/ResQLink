@@ -23,7 +23,7 @@
                     <x-dropdown
                         id="barangay-dropdown"
                         name="barangay"
-                        :options="[]"
+                        :options="$barangays"
                         :value="old('barangay', '')"
                         placeholder="Search a barangay"
                         searchable

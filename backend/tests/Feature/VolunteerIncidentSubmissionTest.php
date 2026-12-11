@@ -25,7 +25,8 @@ class VolunteerIncidentSubmissionTest extends TestCase
             ->assertOk()
             ->assertSee('enctype="multipart/form-data"', false)
             ->assertSee('capture="environment"', false)
-            ->assertSee('Take photo');
+            ->assertSee('Take photo')
+            ->assertSee('Mabolo');
 
         $response = $this->actingAs($volunteer)->post(
             route('volunteer.incidents.store'),
