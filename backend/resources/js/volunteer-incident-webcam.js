@@ -4,15 +4,26 @@
  * tablets keep using their native camera through the file input.
  *
  * The window offers Capture photo (a JPEG frame) and Record video
- * (MediaRecorder, WEBM or MP4 depending on the browser). Recording stops by
- * itself after MAX_RECORDING_SECONDS so the video stays under the 25 MB limit.
+ * (MediaRecorder, WEBM or MP4 depending on the browser) at 720p. Recording
+ * stops by itself at RECORDING_MAX_SECONDS or RECORDING_MAX_BYTES, whichever
+ * comes first, so a clip stays light (about 9 MB for 30 s at 2.5 Mbps). The
+ * size limit also covers browsers that ignore the bitrate hint (Safari records
+ * at about 10 Mbps). The returned File has `limitReached` = 'time' | 'size'
+ * when a limit stopped the recording.
  *
  * Browsers only allow camera access on secure origins: HTTPS, or
  * http://localhost / http://127.0.0.1 during development.
  */
 
-const MAX_RECORDING_SECONDS = 60;
-const VIDEO_BITS_PER_SECOND = 2_500_000;
+import {
+    formatSize,
+    RECORDING_BITS_PER_SECOND,
+    RECORDING_HEIGHT,
+    RECORDING_MAX_BYTES,
+    RECORDING_MAX_SECONDS,
+    RECORDING_WIDTH,
+} from './incident-media-limits';
+
 const RECORDING_TYPES = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'];
 
 /** Whether "Take photo or video" should use the in-page webcam window. */
@@ -80,16 +91,34 @@ export async function captureFromWebcam(modal) {
                 return;
             }
             const chunks = [];
-            recorder = new MediaRecorder(stream, { mimeType: recordingType, videoBitsPerSecond: VIDEO_BITS_PER_SECOND });
-            recorder.ondataavailable = (event) => { if (event.data.size) chunks.push(event.data); };
-            recorder.onstop = () => finish(chunksToFile(chunks, recordingType));
+            let recordedBytes = 0;
+            let limitReached = null;
+            const stopAt = (reason) => {
+                if (recorder.state !== 'recording') return;
+                limitReached = reason;
+                recorder.stop();
+            };
+            recorder = new MediaRecorder(stream, { mimeType: recordingType, videoBitsPerSecond: RECORDING_BITS_PER_SECOND });
+            // Data arrives every second, so the size check overshoots by at most one second of video.
+            recorder.ondataavailable = (event) => {
+                if (!event.data.size) return;
+                chunks.push(event.data);
+                recordedBytes += event.data.size;
+                if (recordedBytes >= RECORDING_MAX_BYTES) stopAt('size');
+            };
+            recorder.onstop = () => {
+                const file = chunksToFile(chunks, recordingType);
+                file.limitReached = limitReached;
+                finish(file);
+            };
             recorder.start(1000);
 
             const startedAt = Date.now();
             const tick = () => {
                 const seconds = Math.floor((Date.now() - startedAt) / 1000);
-                recordingStatus.textContent = `● Recording ${formatTime(seconds)} / ${formatTime(MAX_RECORDING_SECONDS)}`;
-                if (seconds >= MAX_RECORDING_SECONDS && recorder.state === 'recording') recorder.stop();
+                recordingStatus.textContent = `● Recording ${formatTime(seconds)} / ${formatTime(RECORDING_MAX_SECONDS)}`
+                    + ` · ${formatSize(recordedBytes)} / ${formatSize(RECORDING_MAX_BYTES)}`;
+                if (seconds >= RECORDING_MAX_SECONDS) stopAt('time');
             };
             tick();
             timer = setInterval(tick, 500);
@@ -111,7 +140,8 @@ export async function captureFromWebcam(modal) {
 
 /** Camera with microphone for video sound; camera only if the microphone is missing or blocked. */
 async function openCamera() {
-    const video = { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } };
+    // 720p: sharp enough to read a scene, and light at the recording bitrate.
+    const video = { facingMode: 'environment', width: { ideal: RECORDING_WIDTH }, height: { ideal: RECORDING_HEIGHT } };
     try {
         return await navigator.mediaDevices.getUserMedia({ video, audio: true });
     } catch (error) {
