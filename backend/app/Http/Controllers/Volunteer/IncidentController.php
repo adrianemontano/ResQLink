@@ -10,13 +10,39 @@ use App\Services\IncidentSubmissionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 class IncidentController extends Controller
 {
     public function create(): View
     {
-        return view('volunteer.incidents.create');
+        return view('volunteer.incidents.create', [
+            'barangays' => $this->barangayOptions(),
+        ]);
+    }
+
+    /**
+     * Barangay choices for the incident form, loaded from the local map dataset.
+     *
+     * @return list<string>
+     */
+    private function barangayOptions(): array
+    {
+        return Cache::remember('cebu_city_barangays', 3600, function (): array {
+            $contents = file_get_contents(public_path('maps/cebu-city-barangays.geojson'));
+            $features = json_decode($contents ?: '', true)['features'] ?? [];
+
+            $barangays = array_map(
+                fn (array $feature): string => $feature['properties']['ADM4_EN'] ?? '',
+                $features,
+            );
+
+            $barangays = array_values(array_unique(array_filter($barangays)));
+            sort($barangays, SORT_NATURAL | SORT_FLAG_CASE);
+
+            return $barangays;
+        });
     }
 
     public function store(

@@ -15,7 +15,7 @@ class IncidentWorkflowService
 {
     private const ALLOWED_TRANSITIONS = [
         'Reported' => ['Received'],
-        'Received' => ['Dispatched'],
+        'Received' => ['Dispatched', 'Completed'],
         'Dispatched' => ['Received', 'Dispatched', 'Completed'],
         'Completed' => [],
     ];

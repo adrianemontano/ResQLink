@@ -181,6 +181,12 @@
         if (viewButton) openHistoryNotesModal(viewButton);
     });
 
+    historyNotesModal.addEventListener('click', event => {
+        if (event.target.closest('[data-modal-dismiss]') || event.target.closest('.status-modal-backdrop')) {
+            closeHistoryNotesModal();
+        }
+    });
+
     window.addEventListener('resqlink:incident-history-entry', event => {
         addHistoryEntry(event.detail);
     });
