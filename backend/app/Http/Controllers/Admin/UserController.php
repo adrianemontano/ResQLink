@@ -304,8 +304,14 @@ class UserController extends Controller
     /** @param array<string, mixed> $data */
     private function normalizeNameFields(array &$data): void
     {
-        $data['first_name'] = trim((string) $data['first_name']);
-        $data['last_name'] = trim((string) $data['last_name']);
+        if (! isset($data['first_name']) && isset($data['name'])) {
+            $nameParts = explode(' ', trim((string) $data['name']), 2);
+            $data['first_name'] = $nameParts[0] ?? '';
+            $data['last_name'] = $nameParts[1] ?? null;
+        }
+
+        $data['first_name'] = trim((string) ($data['first_name'] ?? ''));
+        $data['last_name'] = trim((string) ($data['last_name'] ?? ''));
 
         if (Schema::hasColumn('users', 'middle_name')) {
             $data['middle_name'] = isset($data['middle_name']) && trim((string) $data['middle_name']) !== ''

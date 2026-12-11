@@ -13,6 +13,13 @@ are development-only and may be overridden by the documented environment values.
 - Session login/logout and role-protected Admin, Dispatcher, and Volunteer routes.
 - Admin user listing, creation, editing, password reset, activation, and
   volunteer verification.
+- Structured first/middle/last name and suffix fields, with required first and
+  last names, plus private profile-picture upload, preview, replacement,
+  removal, and display.
+- My Account now opens in read-only profile mode; the signed-in user must choose
+  Edit Profile to show the prefilled form (including self-service profile picture
+  upload, preview, replacement, and removal), with save and cancel returning to
+  the read-only view.
 - Volunteer profiles and document metadata relationships.
 - Upload of the three required document types: endorsement letter, barangay
   clearance, and certificate of residency.
@@ -74,6 +81,7 @@ Added from the 2026-11-27 feedback checklist
 | `admin.users.verification` | `PATCH /admin/users/{user}/verification` | Verify or revert a volunteer |
 | `admin.users.documents.store` | `POST /admin/users/{user}/documents` | Upload a volunteer document |
 | `admin.teams.*` | `/admin/teams...` | Response teams (from the Bugais branch; see `docs/implementation/user-access-feature.md`) |
+| `users.avatar` | `GET /users/{user}/avatar` | Serve an authorized user's private profile picture |
 
 ## Verification status
 

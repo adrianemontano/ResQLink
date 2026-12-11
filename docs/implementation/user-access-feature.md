@@ -97,16 +97,45 @@ those requests are used.
 | `admin.users.documents.review.show` | `GET /admin/users/{user}/documents/{document}/review` | View document details and review controls |
 | `admin.users.documents.preview` | `GET /admin/users/{user}/documents/{document}/preview` | Privately preview an owned PDF or image document |
 | `admin.users.documents.review` | `PATCH /admin/users/{user}/documents/{document}/review` | Approve or reject a document |
+| `users.avatar` | `GET /users/{user}/avatar` | Serve a private profile picture to authenticated users |
+| `admin.account.edit` / `dispatcher.account.edit` / `volunteer.account.edit` | `GET /{role}/account` | Read-only profile view; `?edit=1` opens the signed-in user's edit form |
+| `admin.account.update` / `dispatcher.account.update` / `volunteer.account.update` | `PUT /{role}/account` | Update only the signed-in user's profile |
+| `admin.account.password` / `dispatcher.account.password` / `volunteer.account.password` | `PUT /{role}/account/password` | Change the signed-in user's password |
 
 Admin user and document routes sit in the `auth` + `role:admin` group. Volunteer
 routes sit in the `auth` + `role:volunteer` group.
 
+## My Account profile view
+
+The role-specific My Account route opens in read-only mode and displays the
+signed-in user's profile picture, name fields, username, email, contact number,
+role, account availability, and volunteer barangay/verification details when
+present. `Edit Profile` adds `?edit=1` and shows the existing prefilled account
+form. Cancel returns to read-only mode; successful updates redirect there as
+well. Validation redirects preserve edit mode and old form values. Password
+change remains available separately on the account page. Admin user-management
+routes and screens are unaffected.
+
 ## Validation rules
 
-- **User:** name required; username required, unique, `alpha_dash`; email
-  required and unique; `role_id` must be an existing `admin`/`dispatcher`/
-  `volunteer` role; `barangay` required when the role is volunteer; password
-  required, minimum 8 characters, and confirmed (on create).
+- **User:** first and last names required (up to 75 characters); middle name
+  optional (up to 75 characters); suffix optional (up to 20 characters);
+  username required, unique, `alpha_dash`; email required and unique; `role_id`
+  must be an existing `admin`/`dispatcher`/`volunteer` role; `barangay` required
+  when the role is volunteer; password required, minimum 8 characters, and
+  confirmed (on create).
+- **Profile picture:** optional JPG, JPEG, PNG, or WebP image up to 20 MB. The
+  browser preview checks the same file extensions and size before submission;
+  server-side image and MIME validation remains authoritative. Files are stored
+  under `profile-pictures` on Laravel's private `local` disk, and the user row
+  stores the generated path. The authenticated `users.avatar` route streams the
+  image for active, authorized users; it is not placed on the public disk.
+  Admins can replace or remove the picture on the user edit form, and signed-in
+  users can upload, preview, replace, or remove their own picture in My Account
+  using the shared `x-profile-picture-field` component and `UpdateAccountRequest`.
+  Apply the new
+  `2026_12_04_000000_add_profile_details_and_picture_to_users_table` migration
+  with the normal `php artisan migrate` deployment step.
 - **Document:** `document_type` must be one of the three types and unique per
   volunteer (field error on `document_type`); `document` must be a PDF/JPG/PNG up
   to 5 MB (field error on `document`).
@@ -154,6 +183,20 @@ models, requests, and queries.
   action, and the `Active`/`Inactive` display in the users table.
 - `TASK1-007` (validation and safe errors): the admin form requests return
   field-level errors; passwords are never displayed or logged.
+- `TASK1-008` (structured names and profile pictures): the shared user form
+  partial, `x-profile-picture-field`, `HasUserProfileRules` (including optional
+  `contact_number`), `ProfilePictureStorage`, the users migration, and the
+  authenticated avatar route handle validation, private persistence, drag-and-drop
+  preview, replacement, removal, and display in shared avatars and account profiles.
+- `TASK1-009` (read-only My Profile and explicit editing): `AccountController`
+  loads profile details for the account view; `account.edit` renders the
+  two-column read-only profile and Change Password layout or the prefilled edit
+  form (`?edit=1`), and successful `account.update` redirects to the read-only
+  state (including self-service profile picture upload, replacement, and removal
+  via `UpdateAccountRequest` and `ProfilePictureStorage`). Admin user-management
+  views (`create` and `edit`) share the same two-column layout, icon-prefixed
+  fields, `PH +63` contact prefix, status toggle, and `x-profile-picture-field`
+  component.
 
 ## Verification status
 
