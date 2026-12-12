@@ -10,11 +10,9 @@ class AdminIncidentReportExportFormatter
 {
     /** @var array<string, string> */
     private const REPORT_TYPES = [
-        'incident_summary' => 'Incident Summary',
-        'incident_details' => 'Incident Details',
-        'dispatch_performance' => 'Dispatch Performance',
-        'response_time_analysis' => 'Response Time Analysis',
-        'incident_trends' => 'Incident Trends',
+        'daily' => 'Daily Incident Report',
+        'weekly' => 'Weekly Incident Report',
+        'monthly' => 'Monthly Incident Report',
     ];
 
     /** @var array<string, string> */

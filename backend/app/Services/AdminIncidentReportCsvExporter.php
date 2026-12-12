@@ -76,18 +76,11 @@ class AdminIncidentReportCsvExporter
         $this->writeRow($stream, ['Received incidents', $report['incidentCounts']['received']]);
         $this->writeRow($stream, ['Dispatched incidents', $report['incidentCounts']['dispatched']]);
         $this->writeRow($stream, ['Completed incidents', $report['incidentCounts']['completed']]);
-        $this->writeRow($stream, ['Archived incidents', $report['incidentCounts']['archived']]);
-        $this->writeRow($stream, ['Days with incidents', $report['daysWithIncidents']]);
-        $this->writeRow($stream, ['Average time to receive (minutes)', $report['responseMetrics']['avgReceiveMinutes'] ?? 'N/A']);
-        $this->writeRow($stream, ['Average time to dispatch (minutes)', $report['responseMetrics']['avgDispatchMinutes'] ?? 'N/A']);
-        $this->writeRow($stream, ['Average time to complete (minutes)', $report['responseMetrics']['avgCompleteMinutes'] ?? 'N/A']);
 
         foreach ([
             'Incidents by category' => $report['byCategory'],
             'Incidents by status' => $report['byStatus'],
-            'Incidents by severity' => $report['bySeverity'],
             'Incidents by barangay' => $report['byBarangay'],
-            'Dispatches by response team' => $report['byTeam'],
         ] as $heading => $rows) {
             $this->writeRow($stream, []);
             $this->writeRow($stream, [$heading]);

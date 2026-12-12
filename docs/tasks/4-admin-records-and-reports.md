@@ -36,9 +36,9 @@ The page structure follows the Admin Control Panel in
 | Admin — Incident Records tab | Search field, category filter, status filter, archived/history access, and incident table |
 | Admin — Incident Records table | Incident ID, reporter, category, affected persons, barangay, landmark, reported time, status, severity, and view action |
 | Admin — Incident detail view | Full incident data and read-only status/history information; no dispatcher status controls |
-| Admin — Reports tab | Report type and six-period selector, start/end dates, expandable advanced filters, and report summary area |
-| Admin — Reports summary cards | Total incidents, response-time averages, active days, and status totals for the selected period |
-| Admin — Reports charts/tables | Responsive incident distribution charts, incident details table, PDF, Excel, CSV, and print actions |
+| Admin — Reports tab | Report type selector (Daily, Weekly, Monthly), report date, expandable advanced filters, and report summary area |
+| Admin — Reports summary cards | Total incidents, active incidents, received incidents, dispatched incidents, completed incidents for the selected period |
+| Admin — Reports charts/tables | Responsive incident distribution charts (trends, category, status, barangay), incident details table, PDF, Excel, CSV, and print actions |
 | Shared dashboard footer | Logged-in admin identity and Logout action |
 
 The HTML reference presents `Incident Records` and `Reports` as Admin sidebar
@@ -74,8 +74,8 @@ Task 1; dispatcher operations belong to Task 3.
 - `TASK4-005` The system can generate daily incident reports.
 - `TASK4-006` The system can generate weekly incident reports.
 - `TASK4-007` The system can generate monthly incident reports.
-- `TASK4-008` Reports include incident trends, category, status, severity,
-  barangay, and response-team dispatch visualizations.
+- `TASK4-008` Reports include incident trends, category, status, and barangay
+  distributions, plus incident frequency statistics.
 - `TASK4-009` Report results use persisted incident data and respect the
   selected reporting period.
 - `TASK4-010` Unauthorized users cannot access admin records or reports.
@@ -83,10 +83,11 @@ Task 1; dispatcher operations belong to Task 3.
   barangay, response team, and incident ID or keyword report filters.
 - `TASK4-012` Admins can review matching incident details and export or print
   the selected report as PDF, Excel, or CSV.
-- `TASK4-013` Admins can choose Incident Summary, Incident Details, Dispatch
-  Performance, Response Time Analysis, or Incident Trends.
-- `TASK4-014` Admins can select daily, weekly, monthly, quarterly, yearly, or
-  custom reporting periods with a validated start and end date in Asia/Manila.
+- `TASK4-013` Admins can choose Daily Incident Report, Weekly Incident Report,
+  or Monthly Incident Report.
+- `TASK4-014` Admins can select a report date in Asia/Manila; the report type
+  determines the date range (daily = one day, weekly = Monday–Sunday,
+  monthly = full month).
 
 ## Expected implementation outputs
 
@@ -111,7 +112,7 @@ The feature is complete when:
 - Archived and historical records can be accessed without changing their data.
 - Daily, weekly, and monthly report periods produce the correct scoped results.
 - Reports include category distribution, barangay distribution, status summary,
-  and frequency statistics.
+  and frequency statistics from persisted incident data.
 - Advanced report filters apply to all summaries and matching incident details.
 - Admins can review paginated incident details, download PDF/Excel/CSV exports,
   and print the selected report.
@@ -136,8 +137,8 @@ records page, where the terminal `Completed` status marks archived records; no
 incident data is changed and no migration is required.
 
 Reports are built by `App\Services\AdminIncidentReportService` and support
-five report types and daily, weekly, monthly, quarterly, yearly, and custom
-date periods with category, barangay, status, severity, and trend aggregations.
+Daily Incident Report, Weekly Incident Report, and Monthly Incident Report
+types with category, barangay, status, and frequency aggregations.
 Empty periods return zero totals and an explicit empty state. Date windows use
 Asia/Manila, inclusive selected dates, and start-inclusive/end-exclusive query
 boundaries; `created_at` remains the fallback for legacy incidents without
@@ -216,7 +217,7 @@ each approved TASK4 requirement.
   - Frontend: Provide a monthly period selector and results view.
   - Backend: Generate monthly results from persisted data.
 - **`TASK4-008`** Reports include category, barangay, status, and frequency statistics.
-  - Frontend: Display labeled trend, category, status, severity, barangay, and response-team charts with legends and empty states.
+  - Frontend: Display labeled trend, category, status, and barangay charts with legends and empty states.
   - Backend: Aggregate the chart series from persisted, period-scoped and filtered records.
 - **`TASK4-009`** Report results are scoped to the selected reporting period.
   - Frontend: Show the selected period and result scope.
@@ -232,9 +233,9 @@ each approved TASK4 requirement.
   - Frontend: Show a paginated incident table and an export action.
   - Backend: Export matching persisted rows as CSV, Excel, or PDF and retain
     admin-only access; browser printing uses the current report view.
-- **`TASK4-013`** Admins can select one of five report types.
+- **`TASK4-013`** Admins can select Daily Incident Report, Weekly Incident Report, or Monthly Incident Report.
   - Frontend: Provide the report type selector and matching report content.
-  - Backend: Build selected output from persisted incidents and dispatch history.
-- **`TASK4-014`** Admins can select a report period and date range.
-  - Frontend: Provide period presets and start/end date controls.
-  - Backend: Validate the inclusive date range and scope it to Asia/Manila.
+  - Backend: Build selected output from persisted incidents.
+- **`TASK4-014`** Admins can select a report date in Asia/Manila.
+  - Frontend: Provide a date picker; the report type determines the date range.
+  - Backend: Validate the date and scope it to Asia/Manila.
