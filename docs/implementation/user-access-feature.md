@@ -193,15 +193,10 @@ models, requests, and queries.
   two-column read-only profile and Change Password layout or the prefilled edit
   form (`?edit=1`), and successful `account.update` redirects to the read-only
   state (including self-service profile picture upload, replacement, and removal
-  via `UpdateAccountRequest` and `ProfilePictureStorage`). The Admin `create`
-  user view shares the same two-column layout, icon-prefixed fields, `PH +63`
-  contact prefix, status toggle, and `x-profile-picture-field` component via the
-  shared `admin.users.partials.form` partial. The Admin `edit` user view keeps
-  its existing View/Review toggle layout (`data-user-edit-toggle`,
-  `admin-user-edit.js`) instead, so the existing coverage in
-  `AdminUserAccessTest` (View/Review text, disabled fields until Edit is
-  pressed) keeps passing; it does not yet use the shared partial or expose
-  profile-picture editing.
+  via `UpdateAccountRequest` and `ProfilePictureStorage`). Admin user-management
+  views (`create` and `edit`) share the same two-column layout, icon-prefixed
+  fields, `PH +63` contact prefix, status toggle, and `x-profile-picture-field`
+  component.
 
 ## Verification status
 

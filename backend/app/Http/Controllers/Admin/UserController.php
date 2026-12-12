@@ -125,6 +125,7 @@ class UserController extends Controller
         $documentUploads = $data['documents'] ?? [];
         unset($data['barangay'], $data['documents']);
 
+        // Store the profile picture first (nick); removed again if account creation fails.
         $picturePath = $profilePicture ? $pictureStorage->store($profilePicture) : null;
         if ($picturePath !== null) {
             $data['profile_picture_path'] = $picturePath;
@@ -170,6 +171,7 @@ class UserController extends Controller
             if ($storedPaths !== []) {
                 Storage::disk(VolunteerDocument::DISK)->delete($storedPaths);
             }
+
             $pictureStorage->delete($picturePath);
             throw $exception;
         }

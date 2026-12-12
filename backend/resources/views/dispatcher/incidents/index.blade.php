@@ -66,7 +66,7 @@
 @endsection
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('css/dispatcher-incident-ui.css') }}?v=20261130-2">
+    <link rel="stylesheet" href="{{ asset('css/dispatcher-incident-ui.css') }}?v=20261211-shape">
 @endpush
 
 @push('scripts')

@@ -15,7 +15,7 @@
         <a class="button secondary dispatcher-view-button" href="{{ route('admin.users.index') }}">Back to Users</a>
     </div>
 
-    <form method="POST" action="{{ route('admin.users.store') }}" enctype="multipart/form-data" novalidate data-admin-user-create data-volunteer-role-id="{{ $volunteerRoleId }}">
+    <form class="admin-user-create-form" method="POST" action="{{ route('admin.users.store') }}" enctype="multipart/form-data" novalidate data-admin-user-create data-volunteer-role-id="{{ $volunteerRoleId }}">
         @csrf
         <div class="profile-shell-grid">
             <section class="profile-form-card">
@@ -56,8 +56,8 @@
                     </div>
                 </section>
 
-                <section class="profile-form-card" data-volunteer-document-fields>
-                    <h2 class="profile-card-title">Upload Documents</h2>
+                <section class="card admin-user-create-documents" data-volunteer-document-fields>
+                    <h2>Upload Documents</h2>
                     <p data-volunteer-documents-hint @if ($showVolunteerDocuments) hidden @endif>Select the Barangay Responder role above to enable document uploads.</p>
                     <p data-volunteer-documents-description @if (!$showVolunteerDocuments) hidden @endif>Attach any available required volunteer documents here. Each upload will be marked pending review.</p>
                     @error('documents')
@@ -66,7 +66,7 @@
 
                     <div class="admin-user-create-document-grid" data-volunteer-document-grid @if (!$showVolunteerDocuments) hidden @endif>
                         @foreach (\App\Models\VolunteerDocument::TYPES as $documentType => $documentLabel)
-                            <div class="rq-field">
+                            <div class="field">
                                 <label class="admin-document-dropzone" for="document-{{ $documentType }}" data-document-dropzone>
                                     <input
                                         id="document-{{ $documentType }}"

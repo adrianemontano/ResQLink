@@ -5,20 +5,20 @@
  * The camera input (capture="environment") is the one submitted as `photo`.
  * A gallery pick is copied into it, so the server always receives one file.
  * Photos larger than the limits below are re-encoded as JPEG, because phone
- * camera photos are often 3–10 MB. Videos are sent as they are, up to 25 MB.
+ * camera photos are often 3–10 MB. Videos are sent as they are: at least 3 seconds and at most 15 MB.
  *
  * The form's "Additional photos or videos" field ([data-additional-media]) is
  * hidden until this first photo or video is added.
  */
 import { captureFromWebcam, shouldUseWebcam } from './volunteer-incident-webcam';
 import { confirmAction } from './volunteer-confirm';
+import { formatSize, MAX_VIDEO_BYTES, MIN_VIDEO_SECONDS, RECORDING_MAX_BYTES, RECORDING_MAX_SECONDS, videoDuration } from './incident-media-limits';
 
 const MAX_DIMENSION = 1920;
 const TARGET_BYTES = 1.5 * 1024 * 1024;
 const JPEG_QUALITIES = [0.85, 0.7, 0.55];
 const IMAGE_TYPES = ['image/jpeg', 'image/png'];
 const VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/quicktime'];
-const MAX_VIDEO_BYTES = 25 * 1024 * 1024;
 
 document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('[data-incident-photo]').forEach(initializePhotoField);
@@ -49,6 +49,8 @@ function initializePhotoField(field) {
     };
 
     const showPreview = (file) => {
+        // Let the per-report attachment check recount (files set from script fire no change event).
+        input.dispatchEvent(new Event('incident-media-change', { bubbles: true }));
         if (previewUrl) URL.revokeObjectURL(previewUrl);
         previewUrl = file ? URL.createObjectURL(file) : null;
         const isVideo = Boolean(file?.type.startsWith('video/'));
@@ -74,7 +76,12 @@ function initializePhotoField(field) {
         if (VIDEO_TYPES.includes(file.type)) {
             if (file.size === 0) return rejectFile('The video could not be recorded. Please try again.');
             if (file.size > MAX_VIDEO_BYTES) {
-                return rejectFile(`This video is ${formatSize(file.size)}. Videos must be 25 MB or smaller, so record a shorter one.`);
+                return rejectFile(`This video is ${formatSize(file.size)}. Videos must be ${formatSize(MAX_VIDEO_BYTES)} or smaller, so record a shorter one (about 12 seconds on most phones).`);
+            }
+            setStatus('Checking video length...');
+            const seconds = await videoDuration(file);
+            if (seconds !== null && seconds < MIN_VIDEO_SECONDS) {
+                return rejectFile(`This video is only ${seconds.toFixed(1)} seconds long. Videos must be at least ${MIN_VIDEO_SECONDS} seconds.`);
             }
             setInputFile(input, file);
             showPreview(file);
@@ -109,6 +116,11 @@ function initializePhotoField(field) {
             try {
                 const photo = await captureFromWebcam(modal);
                 if (photo) await usePhoto(photo);
+                if (photo?.limitReached === 'size') {
+                    setStatus(`Recording stopped automatically at the ${formatSize(RECORDING_MAX_BYTES)} video limit.`);
+                } else if (photo?.limitReached === 'time') {
+                    setStatus(`Recording stopped automatically at the ${RECORDING_MAX_SECONDS}-second limit.`);
+                }
             } catch (error) {
                 // No webcam or access denied: fall back to the file picker and say why.
                 console.warn('Webcam unavailable; falling back to the file picker.', error);
@@ -181,8 +193,3 @@ function setInputFile(input, file) {
     input.files = transfer.files;
 }
 
-function formatSize(bytes) {
-    return bytes >= 1024 * 1024
-        ? `${(bytes / 1024 / 1024).toFixed(1)} MB`
-        : `${Math.round(bytes / 1024)} KB`;
-}

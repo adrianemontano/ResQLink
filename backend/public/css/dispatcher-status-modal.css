@@ -104,42 +104,20 @@
 .status-modal-actions button,
 .status-modal-actions .button,
 .status-confirm-button,
-.dispatcher-view-button {
-    background: #ffffff !important;
-    border: 1px solid var(--control-border, #8A766A) !important;
-    border-radius: var(--radius-sm, 6px) !important;
-    color: var(--rosewood, #5A0006) !important;
-    cursor: pointer !important;
+.dispatcher-view-button {    cursor: pointer !important;
     display: inline-flex !important;
-    font: inherit !important;
-    font-size: 14px !important;
-    font-weight: 600 !important;
-    height: var(--control-height, 40px) !important;
     justify-content: center !important;
-    line-height: 1 !important;
     min-width: 80px !important;
-    padding: 0 var(--space-4, 16px) !important;
     text-decoration: none !important;
     transition: background .15s, border-color .15s, color .15s !important;
     align-items: center !important;
     box-sizing: border-box !important;
 }
 
-.status-modal-actions button:hover,
-.status-modal-actions .button:hover,
-.status-confirm-button:hover,
-.dispatcher-view-button:hover {
-    background: var(--surface-alt, #F5F0EB) !important;
-    border-color: var(--rosewood, #5A0006) !important;
-    color: var(--rosewood, #5A0006) !important;
-}
-
 .status-modal-actions button:active,
 .status-modal-actions .button:active,
 .status-confirm-button:active,
-.dispatcher-view-button:active {
-    background: var(--border, #EDE2D8) !important;
-    transform: translateY(1px) !important;
+.dispatcher-view-button:active {    transform: translateY(1px) !important;
 }
 
 .status-modal-actions button:disabled,

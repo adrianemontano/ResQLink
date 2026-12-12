@@ -268,3 +268,9 @@
     display: block;
     font-size: 12px;
 }
+
+/* Keep the native picker hidden: page form styles set display on file inputs,
+ * which overrides the hidden attribute. "Choose Image" opens it instead. */
+.profile-picture-input[hidden] {
+    display: none !important;
+}

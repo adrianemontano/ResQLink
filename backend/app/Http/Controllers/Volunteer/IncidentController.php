@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Volunteer;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Volunteer\Concerns\AuthorizesVolunteerIncident;
 use App\Http\Requests\StoreIncidentRequest;
 use App\Http\Requests\UpdateIncidentRequest;
 use App\Models\Incident;
@@ -15,6 +16,8 @@ use Illuminate\View\View;
 
 class IncidentController extends Controller
 {
+    use AuthorizesVolunteerIncident;
+
     public function create(): View
     {
         return view('volunteer.incidents.create');
@@ -25,6 +28,7 @@ class IncidentController extends Controller
         IncidentSubmissionService $submissionService,
     ): RedirectResponse {
         $incident = $submissionService->submit($request->validated(), $request->user());
+
         $reference = 'INC-'.str_pad((string) $incident->getKey(), 4, '0', STR_PAD_LEFT);
 
         return redirect()->route('volunteer.incidents.create')
@@ -97,16 +101,5 @@ class IncidentController extends Controller
 
         return redirect()->route('volunteer.incidents.show', $incident)
             ->with('status', 'Incident report updated successfully.');
-    }
-
-    protected function verifyVolunteerOwnsIncident(Incident $incident): void
-    {
-        $user = Auth::user();
-
-        if (! $user?->hasRole('volunteer')
-            || $incident->volunteer_id !== $user->id
-        ) {
-            abort(403, 'Unauthorized action.');
-        }
     }
 }

@@ -187,6 +187,21 @@ LOCAL_MAP_STYLE_URL=http://localhost:8080/styles/basic-preview/style.json
 After changing `.env`, refresh the app. If Laravel has cached configuration,
 clear it from the `backend/` directory with `php artisan config:clear`.
 
+## Upload limits in local development
+
+`public/.user.ini` and `public/.htaccess` raise PHP's upload limits for incident
+photos and videos (25 MB per file, 130 MB per request), but only Apache and
+PHP-FPM read them. `php artisan serve` starts a child `php -S` process that does
+**not** inherit `-d` options either, so it keeps PHP's defaults (2 MB per file,
+8 MB per request) and video uploads fail with "could not be uploaded" or HTTP 413.
+To test uploads locally, run PHP's built-in server directly from `backend/public`:
+
+```bash
+cd backend/public
+php -d upload_max_filesize=25M -d post_max_size=130M -S 127.0.0.1:8000 \
+    ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php
+```
+
 ## Development accounts
 
 After successful seeding, use these accounts:
@@ -226,6 +241,14 @@ still pending; Laravel's Sanctum endpoints are documented in the
 development.
 
 ## Pending database migrations
+
+`2026_12_04_000001_add_review_columns_to_volunteer_documents_table` (TASK1,
+Jassy) repairs older local databases whose `volunteer_documents` table was
+created with `uploaded_at` / `verified_at` and no review columns. Symptom:
+Admin → edit a Barangay Responder fails with `Unknown column 'review_status'`.
+It adds `mime_type`, `review_status`, `reviewed_by`, and `reviewed_at` only when
+missing and marks documents with `verified_at` as `approved`; fresh databases
+are unaffected. Run `php artisan migrate`.
 
 This merge adds Sanctum's personal access-token table, removes the retired
 custom mobile-token table, and adds response-team and dispatch-tracking schema.
@@ -285,6 +308,16 @@ npx.cmd tileserver-gl-light public/maps/osm-2020-02-10-v3.11_philippines_cebu.mb
 ```
 
 The `Test-Path` command should return `True`.
+
+On Linux or macOS, when `node_modules/tileserver-gl-styles` already exists at the
+project root, a symlink avoids a second download (run from `backend/`):
+
+```bash
+ln -s ../../tileserver-gl-styles node_modules/tileserver-gl-light/node_modules/tileserver-gl-styles
+```
+
+If the server instead fails with `Could not locate the bindings file`, rebuild
+SQLite first: `npm rebuild sqlite3 --ignore-scripts=false`.
 
 ## Common cautions
 

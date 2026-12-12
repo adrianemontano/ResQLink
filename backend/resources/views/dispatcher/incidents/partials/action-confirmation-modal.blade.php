@@ -5,7 +5,7 @@
         <p id="action-confirm-message" style="margin: 0 0 20px; font-size: 14px; color: var(--text-primary, #2B1D1B); line-height: 1.5;">Are you sure you want to proceed?</p>
         <div class="status-modal-actions" style="display: flex; justify-content: flex-end; gap: 8px;">
             <button type="button" class="button secondary" id="action-confirm-cancel-btn">Cancel</button>
-            <button type="button" class="button secondary dispatcher-view-button" id="action-confirm-proceed-btn">Yes, proceed</button>
+            <button type="button" class="button dispatcher-view-button" id="action-confirm-proceed-btn">Yes, proceed</button>
         </div>
     </section>
 </div>

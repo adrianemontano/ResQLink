@@ -145,6 +145,50 @@ to 25 MB:
 - Coverage: `tests/Feature/VolunteerIncidentPhotoTest.php` (written, not yet
   executed).
 
+### Video size limits and streaming (2026-12-11)
+
+Limits keep reports light. They are defined once per side and must stay in
+step: `resources/js/incident-media-limits.js` (browser) and
+`App\Http\Requests\Concerns\LimitsIncidentMedia` plus the request rules
+(server).
+
+| Limit | Value | Enforced in |
+| --- | --- | --- |
+| Per photo | 25 MB (photos are resized to about 1.5 MB first) | Request rules (`max:25600`), photo field, media picker |
+| Per video | **3 seconds minimum, 15 MB maximum** | 15 MB: `LimitsIncidentMedia`, photo field, media picker. 3 s: photo field, media picker, webcam recorder (browser only) |
+| Videos per report | 2 (photo/video field + extra media, counting saved ones on Edit) | `LimitsIncidentMedia`, `volunteer-incident-attachments.js` |
+| Total per report | 100 MB (counting saved attachments on Edit) | `LimitsIncidentMedia`, `volunteer-incident-attachments.js` |
+| Laptop webcam recording | 720p at 2.5 Mbps; stops automatically at **30 s or 14 MB** (just under 15 MB, since the last 1-second chunk can overshoot); Stop is refused before 3 s | `volunteer-incident-webcam.js` |
+
+- Why 15 MB: phone cameras record about 60 MB per minute at 1080p (HEVC) and
+  40–60 MB at 720p, so 15 MB is about 12–15 seconds of video — enough to show a
+  scene, about 2 minutes to upload on a weak 1 Mbps connection, and light to
+  store when there are many reports.
+- Why 3 seconds minimum: refuses accidental half-second clips. The server
+  cannot read video length (no `ffprobe`/ffmpeg installed), so this is checked
+  in the browser only; installing ffmpeg would allow a server-side check. Phone videos come from the phone's own camera app, so their length
+  cannot be capped while recording; the 25 MB check explains how to retake a
+  shorter clip.
+- The webcam shows "● Recording 0:12 / 0:30 · 3.6 MB / 14.0 MB" and, after an
+  automatic stop, "Recording stopped automatically at the 30-second limit" or
+  "... at the 14.0 MB video limit". Pressing Stop before 3 seconds shows "Keep
+  recording: videos must be at least 3 seconds" and recording continues.
+- Camera window layout: on screens up to 600px wide it is a full-screen sheet
+  with a large preview, **Capture photo** full width on top and **Cancel |
+  Record video** below. While recording, Capture photo is hidden and **Stop
+  recording** becomes the primary button, so only **Cancel | Stop recording**
+  show. The size limit covers browsers that ignore
+  the bitrate hint (Safari records at about 10 Mbps).
+- Submit is disabled with a message while a limit is exceeded; the server
+  rejects the same cases with a `media` error.
+- **Streaming:** photos and videos are sent by `App\Http\Responses\IncidentMediaResponse`
+  with HTTP Range support (206 Partial Content), so players load only the
+  metadata and the part being watched, can seek, and play in Safari on iPhone
+  and iPad (which requires Range). Responses are `Cache-Control: private,
+  max-age=3600`. Downloads still use the download routes.
+- `public/.user.ini` / `.htaccess` allow 25 MB per file and 130 MB per request
+  (100 MB of attachments plus form fields).
+
 ### Report details page
 
 `GET /volunteer/incidents/{incident}` (`volunteer.incidents.show`,

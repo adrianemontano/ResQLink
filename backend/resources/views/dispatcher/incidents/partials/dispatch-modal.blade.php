@@ -65,7 +65,7 @@
 
             <footer class="dispatch-modal-footer">
                 <button type="button" class="button secondary dispatcher-view-button" data-modal-dismiss>Cancel</button>
-                <button type="submit" class="button secondary dispatcher-view-button" id="btn-submit-dispatch" disabled>Confirm Dispatch</button>
+                <button type="submit" class="button dispatcher-view-button" id="btn-submit-dispatch" disabled>Confirm Dispatch</button>
             </footer>
         </form>
     </section>

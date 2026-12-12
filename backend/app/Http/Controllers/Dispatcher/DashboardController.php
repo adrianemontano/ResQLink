@@ -25,9 +25,8 @@ class DashboardController extends Controller
         $selectedStatus = is_string($requestedStatus) ? strtolower($requestedStatus) : 'all';
         $selectedStatus = array_key_exists($selectedStatus, $statusOptions) ? $selectedStatus : 'all';
         $statusCounts = Incident::query()
-            ->join('incident_statuses', 'incident_statuses.id', '=', 'incidents.status_id')
-            ->selectRaw('incident_statuses.name as status, COUNT(*) as total')
-            ->groupBy('incident_statuses.name')
+            ->selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
             ->pluck('total', 'status');
         $statusFilters = collect($statusOptions)->map(
             fn (string $label, string $slug): array => [
@@ -38,11 +37,10 @@ class DashboardController extends Controller
         );
 
         $incidents = Incident::query()
-            ->withReferenceLabels()
             ->with(['reporter.volunteerProfile'])
             ->when(
                 $selectedStatus !== 'all',
-                fn ($query) => $query->where('incident_statuses.name', $statusOptions[$selectedStatus]),
+                fn ($query) => $query->where('status', $statusOptions[$selectedStatus]),
             )
             ->orderByDispatchPriority()
             ->paginate($perPage)

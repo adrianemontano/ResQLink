@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Models\VolunteerDocument;
 use App\Http\Requests\Concerns\HasUserProfileRules;
 use App\Models\Role;
 use Illuminate\Foundation\Http\FormRequest;
@@ -9,9 +10,7 @@ use Illuminate\Validation\Rule;
 
 class StoreUserRequest extends FormRequest
 {
-    use HasUserProfileRules {
-        messages as profilePictureMessages;
-    }
+    use HasUserProfileRules;
 
     public function authorize(): bool
     {
@@ -47,7 +46,7 @@ class StoreUserRequest extends FormRequest
      */
     public function messages(): array
     {
-        return $this->profilePictureMessages() + [
+        return [
             'documents.*.max' => 'Each document must not be larger than 5 MB.',
             'documents.*.mimes' => 'Each document must be a PDF, JPG, or PNG file.',
         ];

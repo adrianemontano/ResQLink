@@ -58,7 +58,9 @@
             {{-- With attachments already, always shown. Without any, hidden until the first photo or video is added, as on Submit Incident. --}}
             <div class="volunteer-field" @if ($incident->photos->isEmpty()) data-additional-media @if ($errors->has('media') || $errors->has('media.*')) data-has-errors @else hidden @endif @endif>
                 @include('volunteer.incidents.partials.media-field', [
-                    'hint' => 'Upload up to 5 additional photos (JPG, PNG, WEBP) or videos (MP4, MOV, WEBM), max 25 MB each. Existing attachments ('.$incident->photos->count().') are kept.',
+                    'existingVideos' => $incident->photos->where('media_type', 'video')->count(),
+                    'existingBytes' => (int) $incident->photos->sum('size'),
+                    'hint' => 'Upload up to 5 additional photos (JPG, PNG, WEBP) or videos (MP4, MOV, WEBM). Photos up to 25 MB; videos 3 seconds or longer, up to 15 MB; at most 2 videos per report. Existing attachments ('.$incident->photos->count().') are kept.',
                 ])
             </div>
             <x-volunteer-field label="Notes" name="notes" type="textarea" placeholder="Describe the situation and anything dispatchers should know before they respond" :value="old('notes', $incident->notes)" required />

@@ -2,10 +2,23 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\LimitsIncidentMedia;
+use App\Models\Incident;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Collection;
 
 class UpdateIncidentRequest extends FormRequest
 {
+    use LimitsIncidentMedia;
+
+    /** Count the report's saved attachments toward the per-report limits. */
+    protected function existingIncidentMedia(): Collection
+    {
+        $incident = $this->route('incident');
+
+        return $incident instanceof Incident ? $incident->photos()->get(['id', 'media_type', 'size']) : collect();
+    }
+
     public function authorize(): bool
     {
         $user = $this->user();
@@ -47,16 +60,11 @@ class UpdateIncidentRequest extends FormRequest
         ];
     }
 
-    public function attributes(): array
-    {
-        return ['notes' => 'situation'];
-    }
-
     public function messages(): array
     {
         return [
             'photo.mimetypes' => 'The photo must be JPEG or PNG, or the video MP4, MOV, or WEBM.',
-            'photo.max' => 'The photo or video must not exceed 25 MB.',
+            'photo.max' => 'The photo must not exceed 25 MB, and a video must not exceed 15 MB.',
             'photo.uploaded' => 'The photo or video could not be uploaded, usually because it is too large. Please take it again.',
         ];
     }

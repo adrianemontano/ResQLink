@@ -141,7 +141,7 @@
                 </label>
                 <div class="admin-team-modal-actions">
                     <button type="button" class="button secondary" data-team-modal-close>Cancel</button>
-                    <button type="submit" class="button secondary dispatcher-view-button">Create Team</button>
+                    <button type="submit" class="button dispatcher-view-button">Create Team</button>
                 </div>
             </form>
         </div>
