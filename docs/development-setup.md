@@ -106,6 +106,16 @@ DB_USERNAME=root
 DB_PASSWORD=your_mysql_password
 ```
 
+After fetching changes that affect incident reporting or dashboards, run the
+pending migrations against the same MySQL database configured in `.env`:
+
+```bash
+php artisan migrate
+```
+
+This is required when the database was imported through phpMyAdmin and does
+not yet contain the incident compatibility columns used by the application.
+
 Clear cached configuration and initialize the database:
 
 ```powershell
@@ -232,13 +242,57 @@ must use the laptop's reachable LAN address; `localhost` refers to the phone.
 Never put credentials, bearer tokens, database details, or Laravel secrets in
 Expo public environment variables.
 
-MapLibre requires an Expo Development Build, so Expo Go cannot verify the map.
-After configuring Android tooling, build with
-`npx.cmd expo run:android --device` and start Metro with
-`npx.cmd expo start --dev-client`. The mobile interface and API integration are
-still pending; Laravel's Sanctum endpoints are documented in the
-[migration guide](mobile/sanctum-migration-guide.md). Use HTTPS outside local
-development.
+### Run the UI with Expo Go
+
+Expo Go can run the current welcome, sign-in, volunteer home, and incident
+report screens. It cannot load the native MapLibre map; use the development
+build workflow below when validating map features.
+
+From the repository root, start Laravel first so a phone can reach the API:
+
+```powershell
+cd backend
+php artisan serve --host=0.0.0.0 --port=8000
+```
+
+In a second terminal, find the laptop's LAN IPv4 address with
+`ipconfig`, then configure `mobile/.env.local`:
+
+```env
+EXPO_PUBLIC_API_BASE_URL=http://<LAPTOP_LAN_IP>:8000/api
+EXPO_PUBLIC_MAP_STYLE_URL=http://<LAPTOP_LAN_IP>:8080/styles/basic-preview/style.json
+```
+
+Keep the phone and laptop on the same Wi-Fi network. Then start Expo from the
+`mobile/` directory:
+
+```powershell
+cd mobile
+npm.cmd install
+npx.cmd expo start
+```
+
+Scan the QR code with Expo Go on Android, or press `a` to open an available
+Android emulator. If the device cannot connect, verify the LAN IP, firewall
+port 8000, and that Laravel was started with `--host=0.0.0.0`. Use `npx.cmd
+expo start --tunnel` only for Metro connectivity; it does not expose Laravel
+or the local TileServer automatically.
+
+### Run with the Expo development build
+
+MapLibre requires an Expo Development Build, so use this workflow for map
+features and native configuration:
+
+```powershell
+cd mobile
+npx.cmd expo run:android --device
+npx.cmd expo start --dev-client
+```
+
+Rebuild after native dependency, config-plugin, Expo/React Native runtime, or
+native configuration changes. Laravel's Sanctum endpoints are documented in
+the [migration guide](mobile/sanctum-migration-guide.md). Use HTTPS outside
+local development.
 
 ## Pending database migrations
 

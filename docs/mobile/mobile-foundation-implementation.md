@@ -36,3 +36,12 @@ the remaining foundation work.
 - [Implementation guide](mobile-implementation-guide.md)
 - [Verification and handoff](mobile-verification-and-handoff-guide.md)
 - [Sanctum migration guide](sanctum-migration-guide.md)
+
+## Mobile visual system
+
+The Expo client now uses the shared ResQLink visual language from the web app:
+rosewood and sangria primary actions, Philippine orange accents, warm neutral
+surfaces, compact card radii, 48px touch controls, and reusable screen, card,
+button, brand-mark, and form-field components. The welcome, sign-in, volunteer
+home, and incident-report routes compose these shared components so later API
+integration does not duplicate visual constants.
